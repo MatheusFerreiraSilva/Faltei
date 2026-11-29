@@ -104,15 +104,17 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
   if (materias.length === 0) {
     return (
       <div className="bento-card p-8 text-center space-y-4">
-        <h1 className="text-xl font-black text-[#0E1A59]">Simulador "Posso Faltar?"</h1>
-        <p className="text-sm text-[#475569] max-w-md mx-auto">
+        <h1 className="text-xl font-black text-[#0E1A59] dark:text-[#F8FAFC]">
+          Simulador "Posso Faltar?"
+        </h1>
+        <p className="text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
           Carregue suas disciplinas na aba Grade primeiro para simular o impacto de faltas ou
           emendas de feriado.
         </p>
         <button
           type="button"
           onClick={onOpenGrade}
-          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0E1A59] text-white text-xs font-extrabold"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] transition-colors"
         >
           Configurar Grade
         </button>
@@ -124,8 +126,8 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
     resultado.vereditoRisco === 'perigo'
       ? 'bg-[#EC1580] text-white border-[#EC1580]'
       : resultado.vereditoRisco === 'atencao'
-      ? 'bg-[#FCE7F3] text-[#0E1A59] border-[#EC1580]/50'
-      : 'bg-white text-[#0E1A59] border-[#CBD5E1]';
+      ? 'bg-[#FCE7F3] dark:bg-[#EC1580]/15 text-[#0E1A59] dark:text-[#F8FAFC] border-[#EC1580]/50 dark:border-[#EC1580]'
+      : 'bg-white dark:bg-[#0D1644] text-[#0E1A59] dark:text-[#F8FAFC] border-[#CBD5E1] dark:border-[#24368A]';
 
   return (
     <div className="space-y-4">
@@ -133,15 +135,15 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
       <section className="bento-card p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg sm:text-xl font-black tracking-tight text-[#0E1A59] leading-tight">
+            <h1 className="text-lg sm:text-xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC] leading-tight">
               Simulador "Posso Faltar?"
             </h1>
-            <p className="text-xs font-semibold text-[#475569]">
+            <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
               Cruze folgas ou viagens com sua grade sem correr risco na chamada.
             </p>
           </div>
 
-          <div className="inline-flex p-1 rounded-xl bg-[#E6E9F0] border border-[#CBD5E1]">
+          <div className="inline-flex p-1 rounded-xl bg-[#E6E9F0] dark:bg-[#091036] border border-[#CBD5E1] dark:border-[#24368A]">
             <button
               type="button"
               onClick={() => {
@@ -150,8 +152,8 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
               }}
               className={`min-h-[38px] px-3.5 rounded-lg text-xs font-extrabold transition-colors whitespace-nowrap ${
                 modoIntervalo === 'unico'
-                  ? 'bg-white text-[#0E1A59] shadow-sm'
-                  : 'text-[#475569]'
+                  ? 'bg-white dark:bg-[#2563EB] text-[#0E1A59] dark:text-white shadow-sm'
+                  : 'text-[#475569] dark:text-[#A5B4FC]'
               }`}
             >
               Data única
@@ -164,8 +166,8 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
               }}
               className={`min-h-[38px] px-3.5 rounded-lg text-xs font-extrabold transition-colors whitespace-nowrap ${
                 modoIntervalo === 'intervalo'
-                  ? 'bg-white text-[#0E1A59] shadow-sm'
-                  : 'text-[#475569]'
+                  ? 'bg-white dark:bg-[#2563EB] text-[#0E1A59] dark:text-white shadow-sm'
+                  : 'text-[#475569] dark:text-[#A5B4FC]'
               }`}
             >
               Intervalo / Viagem
@@ -178,21 +180,21 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
           <button
             type="button"
             onClick={() => handlePreset('amanha')}
-            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] bg-[#E6E9F0]/60 text-xs font-extrabold text-[#0E1A59] hover:border-[#94A3B8]"
+            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-[#E6E9F0]/60 dark:bg-[#142263] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#94A3B8] dark:hover:border-[#3B52B8]"
           >
             Amanhã
           </button>
           <button
             type="button"
             onClick={() => handlePreset('sexta')}
-            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] bg-[#E6E9F0]/60 text-xs font-extrabold text-[#0E1A59] hover:border-[#94A3B8]"
+            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-[#E6E9F0]/60 dark:bg-[#142263] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#94A3B8] dark:hover:border-[#3B52B8]"
           >
             Próxima Sexta
           </button>
           <button
             type="button"
             onClick={() => handlePreset('emenda')}
-            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] bg-[#E6E9F0]/60 text-xs font-extrabold text-[#0E1A59] hover:border-[#94A3B8]"
+            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-[#E6E9F0]/60 dark:bg-[#142263] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#94A3B8] dark:hover:border-[#3B52B8]"
           >
             Emenda de 4 dias
           </button>
@@ -200,7 +202,10 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="sim-start" className="block text-xs font-bold text-[#475569] mb-1">
+            <label
+              htmlFor="sim-start"
+              className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
+            >
               {modoIntervalo === 'unico' ? 'Data da folga' : 'Início do intervalo'}
             </label>
             <input
@@ -211,13 +216,16 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                 setStartDate(e.target.value);
                 setSavedSummary(null);
               }}
-              className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-sm font-mono tabular-nums text-[#0E1A59]"
+              className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
             />
           </div>
 
           {modoIntervalo === 'intervalo' && (
             <div>
-              <label htmlFor="sim-end" className="block text-xs font-bold text-[#475569] mb-1">
+              <label
+                htmlFor="sim-end"
+                className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
+              >
                 Fim do intervalo
               </label>
               <input
@@ -229,7 +237,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                   setEndDate(e.target.value);
                   setSavedSummary(null);
                 }}
-                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3.5 text-sm font-mono tabular-nums text-[#0E1A59]"
+                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
               />
             </div>
           )}
@@ -240,16 +248,19 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
       {savedSummary ? (
         <section
           role="status"
-          className="bento-card p-6 border-[#15803D]/40 bg-[#DCFCE7]/40 space-y-3"
+          className="bento-card p-6 border-[#15803D]/40 dark:border-emerald-400/50 bg-[#DCFCE7]/40 dark:bg-emerald-500/15 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-[#15803D] shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle2
+                className="w-6 h-6 text-[#15803D] dark:text-emerald-400 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <div className="space-y-1">
-                <h2 className="text-base sm:text-lg font-black text-[#0E1A59]">
+                <h2 className="text-base sm:text-lg font-black text-[#0E1A59] dark:text-[#F8FAFC]">
                   {savedSummary.count} falta(s) programada(s) e salva(s) no seu radar!
                 </h2>
-                <p className="text-xs font-semibold text-[#475569] font-mono tabular-nums">
+                <p className="text-xs font-semibold text-[#475569] dark:text-emerald-200 font-mono tabular-nums">
                   Período agendado: {formatDatePtBr(savedSummary.startDate)}
                   {savedSummary.endDate !== savedSummary.startDate
                     ? ` até ${formatDatePtBr(savedSummary.endDate)}`
@@ -261,7 +272,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
             <button
               type="button"
               onClick={() => setSavedSummary(null)}
-              className="min-h-[40px] px-4 rounded-xl bg-[#0E1A59] text-white text-xs font-extrabold hover:bg-[#14267D] whitespace-nowrap"
+              className="min-h-[40px] px-4 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] whitespace-nowrap"
             >
               Nova simulação
             </button>
@@ -279,18 +290,20 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                   ) : (
                     <Compass
                       className={`w-5 h-5 shrink-0 ${
-                        resultado.vereditoRisco === 'atencao' ? 'text-[#EC1580]' : 'text-[#0E1A59]'
+                        resultado.vereditoRisco === 'atencao'
+                          ? 'text-[#EC1580] dark:text-[#FF70B8]'
+                          : 'text-[#0E1A59] dark:text-[#60A5FA]'
                       }`}
                       aria-hidden="true"
                     />
                   )}
-                  <h2 className="text-lg font-black tracking-tight">
-                    {resultado.vereditoTitulo}
-                  </h2>
+                  <h2 className="text-lg font-black tracking-tight">{resultado.vereditoTitulo}</h2>
                 </div>
                 <p
                   className={`text-sm font-semibold ${
-                    resultado.vereditoRisco === 'perigo' ? 'text-white/95' : 'text-[#475569]'
+                    resultado.vereditoRisco === 'perigo'
+                      ? 'text-white/95'
+                      : 'text-[#475569] dark:text-[#A5B4FC]'
                   }`}
                 >
                   {resultado.vereditoTexto}
@@ -305,7 +318,9 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
             {resultado.feriadosNoPeriodo.length > 0 && (
               <p
                 className={`text-xs pt-1 ${
-                  resultado.vereditoRisco === 'perigo' ? 'text-white/85' : 'text-[#475569]'
+                  resultado.vereditoRisco === 'perigo'
+                    ? 'text-white/85'
+                    : 'text-[#475569] dark:text-[#94A3B8]'
                 }`}
               >
                 Feriados ignorados automaticamente:{' '}
@@ -319,7 +334,9 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                 <span
                   className={`text-xs font-semibold ${
-                    resultado.vereditoRisco === 'perigo' ? 'text-white/90' : 'text-[#475569]'
+                    resultado.vereditoRisco === 'perigo'
+                      ? 'text-white/90'
+                      : 'text-[#475569] dark:text-[#94A3B8]'
                   }`}
                 >
                   {resultado.itens.length} matéria(s) afetada(s) no intervalo
@@ -346,7 +363,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
           {/* Relatório de Impacto por Matéria */}
           {resultado.itens.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-sm font-extrabold text-[#0E1A59] px-1">
+              <h3 className="text-sm font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] px-1">
                 Impacto nas matérias afetadas ({resultado.itens.length})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -356,22 +373,20 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                   return (
                     <div
                       key={item.materia.id}
-                      style={{ borderLeftColor: pStyle.borderColor }}
-                      className="bento-card border-l-4 p-5 space-y-3"
+                      className={`bento-card border-l-4 ${pStyle.leftBorderClass} p-5 space-y-3`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span
-                            style={{ backgroundColor: pStyle.badgeBg, color: pStyle.badgeText }}
-                            className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold mb-1.5"
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold mb-1.5 ${pStyle.badgeClass}`}
                           >
                             {pStyle.label}
                           </span>
-                          <h4 className="text-[15px] font-extrabold text-[#0E1A59] leading-snug line-clamp-2">
+                          <h4 className="text-[15px] font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] leading-snug line-clamp-2">
                             {item.materia.nome}
                           </h4>
                         </div>
-                        <span className="font-mono tabular-nums text-xs font-extrabold text-[#EC1580] whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-xs font-extrabold text-[#EC1580] dark:text-[#FF70B8] whitespace-nowrap">
                           −
                           {item.antes.unidade === 'h'
                             ? `${formatNumberClean(item.horasSimuladas)}h`
@@ -379,19 +394,21 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                         </span>
                       </div>
 
-                      <div className="rounded-xl bg-[#E6E9F0]/50 border border-[#CBD5E1] p-3 grid grid-cols-2 gap-3 text-xs">
+                      <div className="rounded-xl bg-[#E6E9F0]/50 dark:bg-[#142263] border border-[#CBD5E1] dark:border-[#24368A] p-3 grid grid-cols-2 gap-3 text-xs">
                         <div>
-                          <p className="text-[#475569] font-semibold">Antes</p>
-                          <p className="font-mono tabular-nums font-bold text-[#0E1A59] mt-0.5">
+                          <p className="text-[#475569] dark:text-[#94A3B8] font-semibold">Antes</p>
+                          <p className="font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#F8FAFC] mt-0.5">
                             {formatNumberClean(item.antes.restanteLivre)}
                             {unit} livres · {item.antes.status}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[#475569] font-semibold">Depois</p>
+                          <p className="text-[#475569] dark:text-[#94A3B8] font-semibold">Depois</p>
                           <p
                             className={`font-mono tabular-nums font-bold mt-0.5 ${
-                              item.depois.zonaCriticaTerracota ? 'text-[#EC1580]' : 'text-[#0E1A59]'
+                              item.depois.zonaCriticaTerracota
+                                ? 'text-[#EC1580] dark:text-[#FF70B8]'
+                                : 'text-[#0E1A59] dark:text-[#60A5FA]'
                             }`}
                           >
                             {formatNumberClean(item.depois.restanteLivre)}
@@ -400,8 +417,11 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                         </div>
                       </div>
 
-                      <p className="text-[11px] font-mono tabular-nums text-[#475569]">
-                        Datas: {item.datasAfetadas.map((d) => `${formatDatePtBr(d.data)} (${formatNumberClean(d.horas)}h)`).join(', ')}
+                      <p className="text-[11px] font-mono tabular-nums text-[#475569] dark:text-[#A5B4FC]">
+                        Datas:{' '}
+                        {item.datasAfetadas
+                          .map((d) => `${formatDatePtBr(d.data)} (${formatNumberClean(d.horas)}h)`)
+                          .join(', ')}
                       </p>
                     </div>
                   );
@@ -410,8 +430,11 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
 
               {/* Botão Único de Confirmação */}
               <div className="bento-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569]">
-                  <CalendarRange className="w-4 h-4 text-[#0E1A59]" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
+                  <CalendarRange
+                    className="w-4 h-4 text-[#0E1A59] dark:text-[#60A5FA]"
+                    aria-hidden="true"
+                  />
                   <span>
                     Todas as {resultado.totalFaltasAGerar} aula(s) serão marcadas como programadas.
                   </span>

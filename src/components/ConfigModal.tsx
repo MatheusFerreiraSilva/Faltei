@@ -11,9 +11,12 @@ import {
   LogIn,
   LogOut,
   Mail,
+  Monitor,
+  Moon,
   Settings,
   ShieldCheck,
   Sparkles,
+  Sun,
   Upload,
   User,
   X,
@@ -23,6 +26,7 @@ import {
   NotificationPreferences,
   PeriodoId,
   SemestreConfig,
+  ThemeMode,
   UserEvento,
   UserFalta,
   UserMateria,
@@ -43,12 +47,15 @@ interface ConfigModalProps {
   materias: UserMateria[];
   faltas: UserFalta[];
   eventos: UserEvento[];
+  themeMode: ThemeMode;
+  onChangeTheme: (mode: ThemeMode) => void;
   notificationPrefs: NotificationPreferences;
   hasLocalPreviewToMigrate: boolean;
   onSavePreferences: (updates: {
     displayName?: string;
     periodoAtual?: PeriodoId;
     percentualPadrao?: number;
+    tema?: ThemeMode;
   }) => Promise<void>;
   onUpdateNotificationPrefs: (
     patch: Partial<NotificationPreferences>
@@ -76,6 +83,12 @@ interface ConfigModalProps {
 
 const PERIODOS: PeriodoId[] = ['1', '2', '3', '4', '5', '6', '7', '8', 'optativa'];
 
+const THEME_OPTIONS: Array<{ id: ThemeMode; label: string; icon: 'sun' | 'moon' | 'system' }> = [
+  { id: 'light', label: 'Claro', icon: 'sun' },
+  { id: 'dark', label: 'Escuro', icon: 'moon' },
+  { id: 'system', label: 'Automático', icon: 'system' },
+];
+
 export const ConfigModal: React.FC<ConfigModalProps> = ({
   open,
   onClose,
@@ -86,6 +99,8 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
   materias,
   faltas,
   eventos,
+  themeMode,
+  onChangeTheme,
   notificationPrefs,
   hasLocalPreviewToMigrate,
   onSavePreferences,
@@ -148,6 +163,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
         displayName: previewAuthorName,
         periodoAtual,
         percentualPadrao,
+        tema: themeMode,
       });
       setDisplayName(previewAuthorName);
       setFeedback(
@@ -285,7 +301,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#09113B]/55 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#09113B]/60 backdrop-blur-sm p-0 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -294,23 +310,23 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="config-modal-title"
-        className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl border-[1.5px] border-[#CBD5E1] shadow-2xl p-5 sm:p-6 space-y-5"
+        className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#142263] rounded-t-3xl sm:rounded-3xl border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] shadow-2xl p-5 sm:p-6 space-y-5"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#0E1A59] text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#0E1A59] dark:bg-[#2563EB] text-white flex items-center justify-center shrink-0">
               <Settings className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="config-modal-title"
-                className="text-lg font-black text-[#0E1A59] leading-tight"
+                className="text-lg font-black text-[#0E1A59] dark:text-[#F8FAFC] leading-tight"
               >
                 Configurações e Sincronização
               </h2>
-              <p className="text-xs font-semibold text-[#475569]">
-                Nome público nos avisos, vínculo de e-mail e preferências da grade
+              <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                Tema visual, nome público nos avisos, e-mail e preferências da grade
               </p>
             </div>
           </div>
@@ -318,24 +334,69 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar configurações"
-            className="min-h-[40px] min-w-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] text-[#475569] hover:text-[#0E1A59] hover:border-[#0E1A59] flex items-center justify-center shrink-0"
+            className="min-h-[40px] min-w-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-white dark:bg-[#0D1644] text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59] dark:hover:text-white flex items-center justify-center shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
+        {/* Institutional Theme Selector (Claro / Escuro / Automático) */}
+        <section
+          className="rounded-2xl bg-[#E6E9F0]/65 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-4 space-y-2.5"
+          aria-label="Aparência do aplicativo"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
+                Aparência (Tema Claro / Plantão Noturno UNIRIO)
+              </h3>
+              <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                Escolha entre Claro, Escuro institucional ou seguir o sistema do aparelho.
+              </p>
+            </div>
+          </div>
+          <div
+            className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white dark:bg-[#091036] border border-[#CBD5E1] dark:border-[#24368A]"
+            role="group"
+            aria-label="Selecionar tema"
+          >
+            {THEME_OPTIONS.map((opt) => {
+              const active = themeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`config-theme-${opt.id}`}
+                  aria-pressed={active}
+                  onClick={() => onChangeTheme(opt.id)}
+                  className={`min-h-[38px] px-2 rounded-lg text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                    active
+                      ? 'bg-[#0E1A59] text-white dark:bg-[#2563EB]'
+                      : 'text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59] dark:hover:text-white'
+                  }`}
+                >
+                  {opt.icon === 'sun' && <Sun className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {opt.icon === 'moon' && <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {opt.icon === 'system' && <Monitor className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Account & Email Sync Card */}
-        <section className="rounded-2xl bg-[#E6E9F0]/65 border-[1.5px] border-[#CBD5E1] p-4 space-y-3">
+        <section className="rounded-2xl bg-[#E6E9F0]/65 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Mail className="w-4 h-4 text-[#0E1A59] shrink-0" aria-hidden="true" />
-              <span className="text-xs font-extrabold text-[#0E1A59] truncate">
+              <Mail className="w-4 h-4 text-[#0E1A59] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
+              <span className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] truncate">
                 {userProfile?.email || 'Preview local (sem e-mail)'}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               {isAdmin && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCE7F3] text-[#BE185D] text-[10px] font-extrabold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCE7F3] dark:bg-[#EC1580]/20 text-[#BE185D] dark:text-[#FF70B8] text-[10px] font-extrabold">
                   <ShieldCheck className="w-3 h-3" aria-hidden="true" />
                   Admin
                 </span>
@@ -343,8 +404,8 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                   isPreviewMode
-                    ? 'bg-[#FEF3C7] text-[#B45309]'
-                    : 'bg-[#DCFCE7] text-[#15803D]'
+                    ? 'bg-[#FEF3C7] text-[#B45309] dark:bg-amber-500/20 dark:text-amber-200'
+                    : 'bg-[#DCFCE7] text-[#15803D] dark:bg-emerald-500/20 dark:text-emerald-200'
                 }`}
               >
                 <Cloud className="w-3 h-3" aria-hidden="true" />
@@ -353,7 +414,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             </div>
           </div>
 
-          <p className="text-xs text-[#475569] leading-relaxed">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             {isPreviewMode
               ? 'Você está testando em modo preview local. Entre com seu e-mail ou Google para acessar suas faltas, calendário e nome em qualquer celular ou computador.'
               : 'Tudo o que você marca no Dashboard, Calendário e Grade é sincronizado em tempo real com sua conta de e-mail para acesso em qualquer dispositivo.'}
@@ -369,7 +430,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
               className={`min-h-[38px] px-3.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors ${
                 isPreviewMode
                   ? 'bg-[#EC1580] text-white hover:bg-[#d11170]'
-                  : 'bg-white border-[1.5px] border-[#CBD5E1] text-[#0E1A59] hover:border-[#0E1A59]'
+                  : 'bg-white dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] dark:hover:border-[#60A5FA]'
               }`}
             >
               {isPreviewMode ? (
@@ -389,14 +450,14 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
 
         {/* Optional Preview -> Cloud Migration Banner */}
         {!isPreviewMode && hasLocalPreviewToMigrate && (
-          <section className="rounded-2xl bg-[#FCE7F3]/65 border-[1.5px] border-[#EC1580]/40 p-4 space-y-2.5">
+          <section className="rounded-2xl bg-[#FCE7F3]/65 dark:bg-[#EC1580]/15 border-[1.5px] border-[#EC1580]/40 p-4 space-y-2.5">
             <div className="flex items-start gap-2">
               <CloudUpload className="w-4 h-4 text-[#EC1580] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
-                <p className="text-xs font-extrabold text-[#0E1A59]">
+                <p className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
                   Encontramos dados salvos no preview local deste dispositivo
                 </p>
-                <p className="text-[11px] text-[#475569]">
+                <p className="text-[11px] text-[#475569] dark:text-[#A5B4FC]">
                   Você pode importar suas matérias, faltas e provas do preview diretamente para a
                   sua conta sincronizada na nuvem.
                 </p>
@@ -414,7 +475,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
               <button
                 type="button"
                 onClick={onDismissMigrationBanner}
-                className="min-h-[38px] px-3 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:text-[#0E1A59]"
+                className="min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#0D1644] border border-[#CBD5E1] dark:border-[#24368A] text-xs font-bold text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59]"
               >
                 Ignorar
               </button>
@@ -427,13 +488,13 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="cfg-display-name"
-              className="block text-xs font-extrabold text-[#0E1A59]"
+              className="block text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]"
             >
               Seu nome sincronizado (aparece nos avisos coletivos)
             </label>
             <div className="relative">
               <User
-                className="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2"
+                className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -445,14 +506,14 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Ex.: Matheus Henrique"
-                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white pl-10 pr-3.5 text-sm font-bold text-[#0E1A59] focus:border-[#0E1A59]"
+                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] pl-10 pr-3.5 text-sm font-bold text-[#0E1A59] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
               />
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6E9F0]/70 px-3 py-1.5 text-[11px] font-semibold text-[#475569]">
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6E9F0]/70 dark:bg-[#0D1644] px-3 py-1.5 text-[11px] font-semibold text-[#475569] dark:text-[#A5B4FC]">
               <Sparkles className="w-3.5 h-3.5 text-[#EC1580] shrink-0" aria-hidden="true" />
               <span>
                 Nos avisos coletivos aparecerá:{' '}
-                <strong className="text-[#0E1A59] font-extrabold">
+                <strong className="text-[#0E1A59] dark:text-[#F8FAFC] font-extrabold">
                   Enviado por {previewAuthorName}
                 </strong>
               </span>
@@ -463,7 +524,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             <div>
               <label
                 htmlFor="cfg-periodo-atual"
-                className="block text-xs font-extrabold text-[#0E1A59] mb-1"
+                className="block text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] mb-1"
               >
                 Período padrão na Grade
               </label>
@@ -471,7 +532,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 id="cfg-periodo-atual"
                 value={periodoAtual}
                 onChange={(e) => setPeriodoAtual(e.target.value as PeriodoId)}
-                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3 text-xs font-extrabold text-[#0E1A59]"
+                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]"
               >
                 {PERIODOS.map((p) => (
                   <option key={p} value={p}>
@@ -484,7 +545,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             <div>
               <label
                 htmlFor="cfg-percentual-padrao"
-                className="block text-xs font-extrabold text-[#0E1A59] mb-1"
+                className="block text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] mb-1"
               >
                 Limite padrão de faltas (%)
               </label>
@@ -495,20 +556,23 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 max={99}
                 value={percentualPadrao}
                 onChange={(e) => setPercentualPadrao(Number(e.target.value))}
-                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3 text-sm font-mono tabular-nums font-bold text-[#0E1A59]"
+                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-sm font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#F8FAFC]"
               />
             </div>
           </div>
 
           {feedback && (
-            <p className="flex items-start gap-2 text-xs font-bold text-[#15803D] bg-[#DCFCE7] rounded-xl p-3">
+            <p className="flex items-start gap-2 text-xs font-bold text-[#15803D] dark:text-emerald-200 bg-[#DCFCE7] dark:bg-emerald-500/20 rounded-xl p-3">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{feedback}</span>
             </p>
           )}
 
           {errorMsg && (
-            <p role="alert" className="text-xs font-bold text-[#EC1580] bg-[#FCE7F3] rounded-xl p-3">
+            <p
+              role="alert"
+              className="text-xs font-bold text-[#EC1580] dark:text-[#FF70B8] bg-[#FCE7F3] dark:bg-[#EC1580]/15 rounded-xl p-3"
+            >
               {errorMsg}
             </p>
           )}
@@ -517,7 +581,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             <button
               type="submit"
               disabled={savingPrefs || previewAuthorName.length < 2}
-              className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#0E1A59] text-white text-xs font-extrabold hover:bg-[#14267D] disabled:opacity-60 transition-colors"
+              className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] disabled:opacity-60 transition-colors"
             >
               {savingPrefs ? 'Sincronizando...' : 'Salvar nome e preferências'}
             </button>
@@ -526,7 +590,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 type="button"
                 disabled={applyingAll}
                 onClick={handleApplyAllClick}
-                className="min-h-[44px] px-3.5 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-xs font-extrabold text-[#0E1A59] hover:border-[#0E1A59] transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] dark:hover:border-[#60A5FA] transition-colors whitespace-nowrap"
               >
                 {applyingAll
                   ? 'Aplicando...'
@@ -537,17 +601,17 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
         </form>
 
         {/* Notificações do Cúmplice ("Plantão Noturno") */}
-        <section className="rounded-2xl bg-[#E6E9F0]/55 border-[1.5px] border-[#CBD5E1] p-4 space-y-3">
+        <section className="rounded-2xl bg-[#E6E9F0]/55 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-[#0E1A59] text-white flex items-center justify-center shrink-0">
-                <Bell className="w-4 h-4 text-[#EC1580]" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white flex items-center justify-center shrink-0">
+                <Bell className="w-4 h-4 text-[#EC1580] dark:text-white" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-xs font-extrabold text-[#0E1A59]">
+                <h3 className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
                   Notificações do Cúmplice
                 </h3>
-                <p className="text-[11px] font-semibold text-[#475569]">
+                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
                   Briefing noturno com seu saldo e agenda de amanhã
                 </p>
               </div>
@@ -561,7 +625,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
               className={`min-h-[36px] px-3 rounded-xl text-[11px] font-extrabold transition-colors whitespace-nowrap ${
                 notificationPrefs.ativo
                   ? 'bg-[#EC1580] text-white'
-                  : 'bg-white border-[1.5px] border-[#CBD5E1] text-[#0E1A59]'
+                  : 'bg-white dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-[#0E1A59] dark:text-[#F8FAFC]'
               }`}
             >
               {notificationPrefs.ativo ? 'Ativo no Celular' : 'Ativar Notificações no Celular'}
@@ -572,7 +636,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             <div>
               <label
                 htmlFor="cfg-notif-horario"
-                className="block text-[11px] font-extrabold text-[#0E1A59] mb-1"
+                className="block text-[11px] font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] mb-1"
               >
                 Briefing Noturno
               </label>
@@ -582,7 +646,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 onChange={(e) =>
                   void onUpdateNotificationPrefs({ horarioNoturno: e.target.value })
                 }
-                className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3 text-xs font-mono tabular-nums font-bold text-[#0E1A59]"
+                className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#F8FAFC]"
               >
                 {NIGHTLY_TIME_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -597,9 +661,9 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 type="button"
                 disabled={testingNotif}
                 onClick={handleTestNotifClick}
-                className="w-full sm:w-auto min-h-[40px] px-3.5 rounded-xl bg-[#0E1A59] text-white text-[11px] font-extrabold hover:bg-[#14267D] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[40px] px-3.5 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-[11px] font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
-                <BellRing className="w-3.5 h-3.5 text-[#EC1580]" aria-hidden="true" />
+                <BellRing className="w-3.5 h-3.5 text-[#EC1580] dark:text-white" aria-hidden="true" />
                 <span>{testingNotif ? 'Enviando...' : 'Testar Notificação Agora'}</span>
               </button>
             </div>
@@ -625,7 +689,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             ].map((item) => (
               <label
                 key={item.key}
-                className="flex items-center justify-between gap-2 rounded-xl bg-white border border-[#CBD5E1] px-3 py-2 text-[11px] font-bold text-[#0E1A59] cursor-pointer"
+                className="flex items-center justify-between gap-2 rounded-xl bg-white dark:bg-[#142263] border border-[#CBD5E1] dark:border-[#24368A] px-3 py-2 text-[11px] font-bold text-[#0E1A59] dark:text-[#F8FAFC] cursor-pointer"
               >
                 <span>{item.label}</span>
                 <input
@@ -640,8 +704,8 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
           </div>
 
           {showIosInstallHint && (
-            <div className="rounded-xl bg-amber-100 border border-amber-400 px-3 py-2 text-[11px] font-bold text-amber-900 flex items-start gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-800" aria-hidden="true" />
+            <div className="rounded-xl bg-amber-100 dark:bg-amber-500/15 border border-amber-400 dark:border-amber-400/50 px-3 py-2 text-[11px] font-bold text-amber-900 dark:text-amber-200 flex items-start gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-800 dark:text-amber-300" aria-hidden="true" />
               <span>
                 No iPhone, toque em Compartilhar &gt; Adicionar à Tela de Início e abra o app pelo
                 ícone para liberar as notificações.
@@ -650,21 +714,21 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
           )}
 
           {notifFeedback && (
-            <p className="text-[11px] font-bold text-[#0E1A59] bg-white border border-[#CBD5E1] rounded-xl px-3 py-2">
+            <p className="text-[11px] font-bold text-[#0E1A59] dark:text-[#F8FAFC] bg-white dark:bg-[#142263] border border-[#CBD5E1] dark:border-[#24368A] rounded-xl px-3 py-2">
               {notifFeedback}
             </p>
           )}
         </section>
 
         {/* Grade & Backup Footer Actions */}
-        <div className="pt-3 border-t-[1.5px] border-[#CBD5E1] flex flex-wrap items-center justify-between gap-2">
+        <div className="pt-3 border-t-[1.5px] border-[#CBD5E1] dark:border-[#24368A] flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
               onClose();
               onOpenGrade();
             }}
-            className="min-h-[40px] px-3.5 rounded-xl bg-[#E6E9F0] text-[#0E1A59] text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#CBD5E1]/70 transition-colors"
+            className="min-h-[40px] px-3.5 rounded-xl bg-[#E6E9F0] dark:bg-[#0D1644] text-[#0E1A59] dark:text-[#A5B4FC] border border-transparent dark:border-[#24368A] text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#CBD5E1]/70 transition-colors"
           >
             <Layers className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Configurar grade e matérias</span>
@@ -683,7 +747,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
               type="button"
               disabled={importingBackup}
               onClick={() => backupInputRef.current?.click()}
-              className="min-h-[40px] px-3.5 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-[#0E1A59] hover:border-[#0E1A59] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
+              className="min-h-[40px] px-3.5 rounded-xl bg-white dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
             >
               <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{importingBackup ? 'Restaurando...' : 'Importar Backup (.json)'}</span>
@@ -692,7 +756,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             <button
               type="button"
               onClick={handleExportJson}
-              className="min-h-[40px] px-3.5 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-[#475569] hover:text-[#0E1A59] hover:border-[#0E1A59] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[40px] px-3.5 rounded-xl bg-white dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59] dark:hover:text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Exportar Backup (.json)</span>

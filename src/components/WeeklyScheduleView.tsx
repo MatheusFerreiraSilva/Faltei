@@ -81,9 +81,11 @@ interface WeeklyScheduleViewProps {
 
 const QUICK_EVAL_OPTIONS: Array<{ tipo: UserEventoTipo; label: string }> = [
   { tipo: 'prova', label: 'Prova' },
+  { tipo: 'teste', label: 'Teste' },
   { tipo: 'trabalho', label: 'Trabalho' },
   { tipo: 'trabalho_grupo', label: 'Trab. Grupo' },
   { tipo: 'seminario', label: 'Seminário' },
+  { tipo: 'apresentacao', label: 'Apresentação' },
 ];
 
 export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
@@ -240,14 +242,16 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
   if (materias.length === 0) {
     return (
       <section className="bento-card p-6 sm:p-8 text-center space-y-4">
-        <h2 className="text-lg font-black text-[#0E1A59]">Grade Semanal Proporcional</h2>
-        <p className="text-xs sm:text-sm text-[#475569] max-w-md mx-auto">
+        <h2 className="text-lg font-black text-[#0E1A59] dark:text-[#F8FAFC]">
+          Grade Semanal Proporcional
+        </h2>
+        <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
           Importe seu período ou adicione suas matérias para visualizar os blocos proporcionais de 07:00 às 19:00 com almoço, feriados e avaliações.
         </p>
         <button
           type="button"
           onClick={onOpenGrade}
-          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0E1A59] text-white text-xs font-extrabold hover:bg-[#14267D]"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D]"
         >
           Ir para Grade e Importar
         </button>
@@ -269,17 +273,17 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
               type="button"
               onClick={() => setAnchorIso((prev) => shiftWeekIso(prev, -1))}
               aria-label="Semana anterior"
-              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-xs font-extrabold text-[#0E1A59] hover:border-[#0E1A59] inline-flex items-center gap-1"
+              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-white dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] dark:hover:border-[#60A5FA] inline-flex items-center gap-1"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Semana Anterior</span>
             </button>
 
-            <div className="px-2.5 py-1.5 rounded-xl bg-[#E6E9F0] text-center">
-              <p className="text-[10px] font-extrabold text-[#EC1580] leading-none">
+            <div className="px-2.5 py-1.5 rounded-xl bg-[#E6E9F0] dark:bg-[#091036] border border-transparent dark:border-[#24368A] text-center">
+              <p className="text-[10px] font-extrabold text-[#EC1580] dark:text-[#FF4DA6] leading-none">
                 {model.isCurrentWeek ? 'Semana Atual' : 'Semana'}
               </p>
-              <p className="font-mono tabular-nums text-xs sm:text-sm font-black text-[#0E1A59] leading-tight mt-0.5">
+              <p className="font-mono tabular-nums text-xs sm:text-sm font-black text-[#0E1A59] dark:text-[#F8FAFC] leading-tight mt-0.5">
                 {model.rangeLabel}
               </p>
             </div>
@@ -288,7 +292,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
               type="button"
               onClick={() => setAnchorIso((prev) => shiftWeekIso(prev, 1))}
               aria-label="Próxima semana"
-              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-xs font-extrabold text-[#0E1A59] hover:border-[#0E1A59] inline-flex items-center gap-1"
+              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-white dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] dark:hover:border-[#60A5FA] inline-flex items-center gap-1"
             >
               <span className="hidden sm:inline">Próxima Semana</span>
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -302,7 +306,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                 setAnchorIso(todayStr);
                 setActiveDayJumpIso(todayStr);
               }}
-              className="min-h-[40px] px-3 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-xs font-extrabold text-[#0E1A59] hover:border-[#0E1A59]"
+              className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] dark:hover:border-[#60A5FA]"
             >
               Hoje
             </button>
@@ -314,8 +318,8 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
               onClick={() => setZoomWholeWeek((v) => !v)}
               className={`min-h-[40px] px-3 rounded-xl border-[1.5px] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                 zoomWholeWeek
-                  ? 'bg-[#0E1A59] text-white border-[#0E1A59]'
-                  : 'bg-[#FCE7F3]/60 text-[#BE185D] border-[#EC1580]/40 hover:border-[#EC1580]'
+                  ? 'bg-[#0E1A59] dark:bg-[#2563EB] text-white border-[#0E1A59] dark:border-[#2563EB]'
+                  : 'bg-[#FCE7F3]/60 dark:bg-[#EC1580]/15 text-[#BE185D] dark:text-[#FF70B8] border-[#EC1580]/40 hover:border-[#EC1580]'
               }`}
             >
               {zoomWholeWeek ? (
@@ -349,10 +353,10 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                 onClick={() => handleJumpDay(col.isoDate)}
                 className={`min-h-[34px] px-3 rounded-xl text-xs font-extrabold whitespace-nowrap inline-flex items-center gap-1.5 border-[1.5px] transition-colors shrink-0 ${
                   isActive
-                    ? 'bg-[#0E1A59] text-white border-[#0E1A59]'
+                    ? 'bg-[#0E1A59] dark:bg-[#2563EB] text-white border-[#0E1A59] dark:border-[#2563EB]'
                     : col.isToday
-                    ? 'bg-[#FCE7F3] text-[#BE185D] border-[#EC1580]/60'
-                    : 'bg-white text-[#0E1A59] border-[#CBD5E1] hover:border-[#0E1A59]'
+                    ? 'bg-[#FCE7F3] dark:bg-[#EC1580]/20 text-[#BE185D] dark:text-[#FF70B8] border-[#EC1580]/60'
+                    : 'bg-white dark:bg-[#142263] text-[#0E1A59] dark:text-[#F8FAFC] border-[#CBD5E1] dark:border-[#24368A] hover:border-[#0E1A59] dark:hover:border-[#60A5FA]'
                 }`}
               >
                 <span>{col.shortLabel}</span>
@@ -374,7 +378,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
         <div
           ref={scrollContainerRef}
           data-testid="weekly-grid-scroll"
-          className={`relative rounded-2xl border-[1.5px] border-[#CBD5E1] bg-white ${
+          className={`relative rounded-2xl border-[1.5px] border-[#CBD5E1] dark:border-[#1E2E78] bg-white dark:bg-[#091036] ${
             zoomWholeWeek
               ? 'overflow-hidden'
               : 'overflow-x-auto snap-x snap-mandatory'
@@ -387,13 +391,13 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
           >
             {/* Sticky Left Time Axis (07h..19h) */}
             <div
-              className={`sticky left-0 z-20 shrink-0 bg-white border-r-[1.5px] border-[#CBD5E1] ${
+              className={`sticky left-0 z-20 shrink-0 bg-white dark:bg-[#0D1644] border-r-[1.5px] border-[#CBD5E1] dark:border-[#24368A] ${
                 zoomWholeWeek ? 'w-9 sm:w-12' : 'w-12'
               }`}
             >
               {/* Top Corner Header matching day headers */}
-              <div className="h-14 border-b-[1.5px] border-[#CBD5E1] flex items-center justify-center bg-[#E6E9F0]/60">
-                <Clock className="w-3.5 h-3.5 text-[#475569]" aria-hidden="true" />
+              <div className="h-14 border-b-[1.5px] border-[#CBD5E1] dark:border-[#24368A] flex items-center justify-center bg-[#E6E9F0]/60 dark:bg-[#142263]">
+                <Clock className="w-3.5 h-3.5 text-[#475569] dark:text-[#A5B4FC]" aria-hidden="true" />
               </div>
 
               {/* Hour labels 07h..19h */}
@@ -405,7 +409,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                     <div
                       key={hour}
                       style={{ top: `${idx * 52}px` }}
-                      className={`absolute left-0 right-0 flex items-start justify-center font-mono tabular-nums font-bold text-[#475569] ${
+                      className={`absolute left-0 right-0 flex items-start justify-center font-mono tabular-nums font-bold text-[#475569] dark:text-[#A5B4FC] ${
                         zoomWholeWeek ? 'text-[9px] sm:text-[11px]' : 'text-[11px]'
                       } ${isFirst ? 'translate-y-0.5' : isLast ? '-translate-y-3.5' : '-translate-y-2'}`}
                     >
@@ -437,27 +441,27 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                     data-testid={`weekly-col-${col.diaSemana}`}
                     className={`${
                       zoomWholeWeek
-                        ? 'min-w-0 overflow-hidden border-r border-[#CBD5E1] last:border-r-0'
-                        : 'flex-1 min-w-[148px] md:min-w-0 snap-center border-r border-[#CBD5E1] last:border-r-0'
+                        ? 'min-w-0 overflow-hidden border-r border-[#CBD5E1] dark:border-[#1E2E78] last:border-r-0'
+                        : 'flex-1 min-w-[148px] md:min-w-0 snap-center border-r border-[#CBD5E1] dark:border-[#1E2E78] last:border-r-0'
                     }`}
                   >
                     {/* Column Header */}
                     <div
                       className={`h-14 overflow-hidden ${
                         zoomWholeWeek ? 'px-1 sm:px-2' : 'px-2 sm:px-2.5'
-                      } border-b-[1.5px] border-[#CBD5E1] flex flex-col justify-center ${
+                      } border-b-[1.5px] border-[#CBD5E1] dark:border-[#24368A] flex flex-col justify-center ${
                         col.isToday
-                          ? 'bg-[#FCE7F3]/60'
+                          ? 'bg-[#FCE7F3]/60 dark:bg-[#EC1580]/15'
                           : col.holiday
-                          ? 'bg-[#DCFCE7]/50'
-                          : 'bg-[#E6E9F0]/45'
+                          ? 'bg-[#DCFCE7]/50 dark:bg-emerald-500/15'
+                          : 'bg-[#E6E9F0]/45 dark:bg-[#0D1644]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-0.5 min-w-0">
                         <span
                           className={`font-black leading-none shrink-0 ${
                             zoomWholeWeek ? 'text-[9px] sm:text-xs' : 'text-xs'
-                          } ${col.isToday ? 'text-[#EC1580]' : 'text-[#0E1A59]'}`}
+                          } ${col.isToday ? 'text-[#EC1580] dark:text-[#FF4DA6]' : 'text-[#0E1A59] dark:text-[#F8FAFC]'}`}
                         >
                           {zoomWholeWeek ? col.shortLabel.replace('F', '') : col.shortLabel}
                         </span>
@@ -467,7 +471,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                           } ${
                             col.isToday
                               ? `${zoomWholeWeek ? 'px-1 py-0.5' : 'px-1.5 py-0.5'} rounded-full bg-[#EC1580] text-white`
-                              : 'text-[#475569]'
+                              : 'text-[#475569] dark:text-[#A5B4FC]'
                           }`}
                         >
                           {zoomWholeWeek ? col.dateLabel.slice(0, 2) : col.dateLabel}
@@ -475,11 +479,11 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                       </div>
 
                       {col.holiday ? (
-                        <span className="text-[9px] font-extrabold text-[#15803D] truncate mt-1">
+                        <span className="text-[9px] font-extrabold text-[#15803D] dark:text-emerald-300 truncate mt-1">
                           Feriado: {col.holiday.nome}
                         </span>
                       ) : hasEval ? (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold text-[#BE185D] truncate mt-1">
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold text-[#BE185D] dark:text-[#FF70B8] truncate mt-1">
                           <ClipboardCheck className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
                           <span className="truncate">
                             {col.dayEvaluations.length}{' '}
@@ -487,7 +491,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                           </span>
                         </span>
                       ) : (
-                        <span className="text-[9px] font-semibold text-[#64748B] truncate mt-1">
+                        <span className="text-[9px] font-semibold text-[#64748B] dark:text-[#94A3B8] truncate mt-1">
                           {col.blocks.length === 0
                             ? 'Livre'
                             : `${col.blocks.length} ${
@@ -498,14 +502,14 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                     </div>
 
                     {/* Proportional Timeline Body (624px = 12h * 52px) */}
-                    <div className="relative h-[624px] bg-white">
+                    <div className="relative h-[624px] bg-white dark:bg-[#091036]">
                       {/* Horizontal Hour Grid Lines */}
                       {WEEKLY_HOUR_TICKS.slice(0, -1).map((hour, idx) => (
                         <div
                           key={hour}
                           style={{ top: `${idx * 52}px`, height: '52px' }}
-                          className={`absolute left-0 right-0 border-b border-[#E2E8F0] pointer-events-none ${
-                            hour === 12 ? 'bg-[#E6E9F0]/35' : ''
+                          className={`absolute left-0 right-0 border-b border-[#E2E8F0] dark:border-[#1E2E78] pointer-events-none ${
+                            hour === 12 ? 'bg-[#E6E9F0]/35 dark:bg-[#0D1644]/55' : ''
                           }`}
                         />
                       ))}
@@ -517,8 +521,8 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                           style={{ top: `${nowPx}px` }}
                           className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
                         >
-                          <span className="w-2.5 h-2.5 -ml-1 rounded-full bg-[#EC1580] animate-pulse shrink-0" />
-                          <div className="h-[2px] flex-1 bg-[#EC1580]" />
+                          <span className="w-2.5 h-2.5 -ml-1 rounded-full bg-[#EC1580] dark:bg-[#FF2E93] shadow-[0_0_8px_#EC1580] animate-pulse shrink-0" />
+                          <div className="h-[2px] flex-1 bg-[#EC1580] dark:bg-[#FF2E93] dark:shadow-[0_0_8px_#EC1580]" />
                         </div>
                       )}
 
@@ -550,27 +554,24 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                               height: `${Math.max(24, block.heightPx - 2)}px`,
                               left: `calc(${leftPct}% + 2px)`,
                               width: `calc(${widthPct}% - 4px)`,
-                              borderLeftColor: isFaltaOrProg
-                                ? '#EC1580'
-                                : pStyle.borderColor,
                             }}
                             className={`absolute z-10 rounded-xl border-[1.5px] border-l-4 text-left overflow-hidden transition-all active:scale-[0.98] flex flex-col justify-between ${
                               zoomWholeWeek ? 'p-1' : 'p-1.5 sm:p-2'
                             } ${
-                              isSemAulaOrHoliday
-                                ? 'opacity-65 border-[#CBD5E1] bg-[repeating-linear-gradient(-45deg,#F8FAFC,#F8FAFC_6px,#E2E8F0_6px,#E2E8F0_12px)]'
-                                : isFaltaOrProg
-                                ? 'border-[#EC1580] bg-[#FCE7F3]/75 shadow-sm'
+                              isFaltaOrProg
+                                ? 'border-[#EC1580] border-l-[#EC1580] bg-[#FCE7F3]/75 dark:bg-[#EC1580]/18 shadow-sm'
+                                : isSemAulaOrHoliday
+                                ? 'opacity-70 border-[#CBD5E1] dark:border-[#24368A] border-l-[#15803D] dark:border-l-emerald-400 bg-[repeating-linear-gradient(-45deg,#F8FAFC,#F8FAFC_6px,#E2E8F0_6px,#E2E8F0_12px)] dark:bg-[repeating-linear-gradient(-45deg,#0D1644,#0D1644_6px,#16256E_6px,#16256E_12px)]'
                                 : hasBlockEval
-                                ? 'border-[#EC1580]/70 bg-white ring-1 ring-[#EC1580]/30 hover:border-[#0E1A59]'
-                                : 'border-[#CBD5E1] bg-white hover:border-[#0E1A59] shadow-xs'
+                                ? `border-[#EC1580]/70 ${pStyle.leftBorderClass} bg-white dark:bg-[#132061] ring-1 ring-[#EC1580]/30 hover:border-[#0E1A59] dark:hover:border-[#60A5FA]`
+                                : `border-[#CBD5E1] dark:border-[#2E44A8] ${pStyle.leftBorderClass} bg-white dark:bg-[#132061] hover:border-[#0E1A59] dark:hover:border-[#60A5FA] shadow-xs`
                             }`}
                           >
                             <div className="min-w-0 space-y-0.5">
                               {/* Status / Period Badges */}
                               <div className="flex flex-wrap items-center gap-1">
                                 {!zoomWholeWeek && (
-                                  <span className="font-mono tabular-nums text-[9px] font-bold text-[#475569] leading-none">
+                                  <span className="font-mono tabular-nums text-[9px] font-bold text-[#475569] dark:text-[#A5B4FC] leading-none">
                                     {block.bloco.horarioInicio}–{block.bloco.horarioFim}
                                   </span>
                                 )}
@@ -594,7 +595,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                                   </span>
                                 )}
                                 {hasBlockEval && (
-                                  <span className="px-1 py-0.5 rounded bg-[#0E1A59] text-white text-[8px] font-black leading-none inline-flex items-center gap-0.5">
+                                  <span className="px-1 py-0.5 rounded bg-[#0E1A59] dark:bg-[#2563EB] text-white text-[8px] font-black leading-none inline-flex items-center gap-0.5">
                                     <ClipboardCheck className="w-2.5 h-2.5" aria-hidden="true" />
                                     {!zoomWholeWeek && (
                                       <span>{block.evaluations[0].tipo === 'prova' ? 'PROVA' : 'ENTREGA'}</span>
@@ -604,7 +605,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                               </div>
 
                               <p
-                                className={`font-extrabold text-[#0E1A59] leading-tight ${
+                                className={`font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] leading-tight ${
                                   zoomWholeWeek
                                     ? 'text-[9px] sm:text-[10px] line-clamp-2'
                                     : block.heightPx >= 95
@@ -617,11 +618,9 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                             </div>
 
                             {!zoomWholeWeek && block.heightPx >= 78 && (
-                              <div className="flex items-center justify-between gap-1 text-[10px] text-[#475569] font-semibold">
-                                <span className="truncate">
-                                  {block.bloco.local || block.materia.local || pStyle.shortLabel}
-                                </span>
-                                <span className="font-mono tabular-nums font-bold text-[#0E1A59] shrink-0">
+                              <div className="flex items-center justify-between gap-1 text-[10px] text-[#475569] dark:text-[#A5B4FC] font-semibold">
+                                <span className="truncate">{pStyle.shortLabel}</span>
+                                <span className="font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#F8FAFC] shrink-0">
                                   {formatNumberClean(block.bloco.horas)}h
                                 </span>
                               </div>
@@ -638,24 +637,24 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-bold text-[#475569] pt-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] pt-1">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded border-[1.5px] border-[#CBD5E1] border-l-4 border-l-[#0E1A59] bg-white" />
+            <span className="w-3 h-3 rounded border-[1.5px] border-[#CBD5E1] dark:border-[#2E44A8] border-l-4 border-l-[#0E1A59] dark:border-l-[#60A5FA] bg-white dark:bg-[#132061]" />
             <span>Aula normal</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded border-[1.5px] border-[#EC1580] bg-[#FCE7F3]" />
+            <span className="w-3 h-3 rounded border-[1.5px] border-[#EC1580] bg-[#FCE7F3] dark:bg-[#EC1580]/25" />
             <span>Falta / Programada</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded border border-[#CBD5E1] bg-[repeating-linear-gradient(-45deg,#F8FAFC,#F8FAFC_3px,#CBD5E1_3px,#CBD5E1_6px)]" />
+            <span className="w-3 h-3 rounded border border-[#CBD5E1] dark:border-[#24368A] bg-[repeating-linear-gradient(-45deg,#F8FAFC,#F8FAFC_3px,#CBD5E1_3px,#CBD5E1_6px)] dark:bg-[repeating-linear-gradient(-45deg,#0D1644,#0D1644_3px,#16256E_3px,#16256E_6px)]" />
             <span>Sem aula / Feriado</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-3 h-0.5 bg-[#EC1580]" />
             <span>Linha Agora</span>
           </span>
-          <span className="ml-auto font-mono tabular-nums text-[10px] text-[#64748B]">
+          <span className="ml-auto font-mono tabular-nums text-[10px] text-[#64748B] dark:text-[#94A3B8]">
             Escala proporcional: 1h = 52px ({WEEKLY_TOTAL_HEIGHT_PX}px total)
           </span>
         </div>
@@ -664,47 +663,45 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
       {/* Contextual 1-Tap Bottom Sheet / Modal */}
       {liveSelectedBlock && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#09113B]/50 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#09113B]/55 backdrop-blur-sm p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="weekly-sheet-title"
           data-testid="weekly-block-sheet"
         >
-          <div className="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl border-[1.5px] border-[#CBD5E1] shadow-2xl max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+          <div className="w-full sm:max-w-lg bg-white dark:bg-[#142263] rounded-t-3xl sm:rounded-3xl border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] shadow-2xl max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-4">
             {/* Sheet Header */}
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    style={{
-                      backgroundColor: getPeriodoStyle(liveSelectedBlock.block.materia.periodo).badgeBg,
-                      color: getPeriodoStyle(liveSelectedBlock.block.materia.periodo).badgeText,
-                    }}
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold"
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      getPeriodoStyle(liveSelectedBlock.block.materia.periodo).badgeClass
+                    }`}
                   >
                     {getPeriodoStyle(liveSelectedBlock.block.materia.periodo).label}
                   </span>
-                  <span className="font-mono tabular-nums text-[11px] font-bold text-[#475569]">
+                  <span className="font-mono tabular-nums text-[11px] font-bold text-[#475569] dark:text-[#A5B4FC]">
                     {liveSelectedBlock.col.fullLabel} · {formatDatePtBr(liveSelectedBlock.block.isoDate)}
                   </span>
                   {getEnrolledCountForMateria(liveSelectedBlock.block.materia, comunidadeMap) > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#0E1A59] bg-[#E6E9F0] px-2 py-0.5 rounded-full font-mono tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#0E1A59] dark:text-[#A5B4FC] bg-[#E6E9F0] dark:bg-[#0D1644] px-2 py-0.5 rounded-full font-mono tabular-nums">
                       <Users className="w-3 h-3" aria-hidden="true" />
                       {getEnrolledCountForMateria(liveSelectedBlock.block.materia, comunidadeMap)}
                     </span>
                   )}
                 </div>
 
-                <h2 id="weekly-sheet-title" className="text-base sm:text-lg font-black text-[#0E1A59] leading-snug">
+                <h2
+                  id="weekly-sheet-title"
+                  className="text-base sm:text-lg font-black text-[#0E1A59] dark:text-[#F8FAFC] leading-snug"
+                >
                   {liveSelectedBlock.block.materia.nome}
                 </h2>
 
-                <p className="text-xs font-mono tabular-nums font-bold text-[#475569]">
+                <p className="text-xs font-mono tabular-nums font-bold text-[#475569] dark:text-[#A5B4FC]">
                   {liveSelectedBlock.block.bloco.horarioInicio}–{liveSelectedBlock.block.bloco.horarioFim} (
                   {formatNumberClean(liveSelectedBlock.block.bloco.horas)}h)
-                  {liveSelectedBlock.block.bloco.local || liveSelectedBlock.block.materia.local
-                    ? ` · ${liveSelectedBlock.block.bloco.local || liveSelectedBlock.block.materia.local}`
-                    : ''}
                 </p>
               </div>
 
@@ -712,7 +709,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                 type="button"
                 onClick={() => setSelectedSlot(null)}
                 aria-label="Fechar detalhes da aula"
-                className="min-h-[40px] min-w-[40px] rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-[#0E1A59] flex items-center justify-center shrink-0"
+                className="min-h-[40px] min-w-[40px] rounded-xl bg-white dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-[#0E1A59] dark:text-[#F8FAFC] flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -724,13 +721,15 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                 {liveSelectedBlock.block.evaluations.map((ev) => (
                   <div
                     key={ev.id}
-                    className="rounded-xl bg-[#FCE7F3]/70 border border-[#EC1580]/40 px-3 py-2 flex items-start gap-2"
+                    className="rounded-xl bg-[#FCE7F3]/70 dark:bg-[#EC1580]/15 border border-[#EC1580]/40 px-3 py-2 flex items-start gap-2"
                   >
                     <ClipboardCheck className="w-4 h-4 text-[#EC1580] shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-xs font-extrabold text-[#0E1A59]">{ev.titulo}</p>
+                      <p className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
+                        {ev.titulo}
+                      </p>
                       {(ev.grupo || ev.detalhes) && (
-                        <p className="text-[11px] font-semibold text-[#475569]">
+                        <p className="text-[11px] font-semibold text-[#475569] dark:text-[#A5B4FC]">
                           {[ev.grupo, ev.detalhes].filter(Boolean).join(' · ')}
                         </p>
                       )}
@@ -743,9 +742,9 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
             {/* Crowd Sem Aula Consensus */}
             {!liveSelectedBlock.block.falta &&
               liveSelectedBlock.block.semAulaConsensusCount > 0 && (
-                <div className="rounded-xl bg-[#DCFCE7]/85 border border-[#86EFAC] p-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="rounded-xl bg-[#DCFCE7]/85 dark:bg-emerald-500/15 border border-[#86EFAC] dark:border-emerald-400/50 p-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 space-y-0.5">
-                    <p className="text-xs font-extrabold text-[#15803D]">
+                    <p className="text-xs font-extrabold text-[#15803D] dark:text-emerald-200">
                       {liveSelectedBlock.block.semAulaConsensusCount}{' '}
                       {liveSelectedBlock.block.semAulaConsensusCount === 1
                         ? 'pessoa falou que não teve aula'
@@ -754,7 +753,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                         ? ` · ${liveSelectedBlock.block.semAulaAutorHint}`
                         : ''}
                     </p>
-                    <p className="text-[11px] font-semibold text-[#166534]">
+                    <p className="text-[11px] font-semibold text-[#166534] dark:text-emerald-300">
                       Marque Sem Aula em 1 toque para poupar cliques.
                     </p>
                   </div>
@@ -780,17 +779,17 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
 
             {/* Existing record or Smart Attendance Selector */}
             {liveSelectedBlock.col.holiday ? (
-              <div className="rounded-2xl bg-[#DCFCE7]/60 border border-[#86EFAC] p-3.5 flex items-center gap-2.5 text-xs font-bold text-[#15803D]">
+              <div className="rounded-2xl bg-[#DCFCE7]/60 dark:bg-emerald-500/15 border border-[#86EFAC] dark:border-emerald-400/50 p-3.5 flex items-center gap-2.5 text-xs font-bold text-[#15803D] dark:text-emerald-200">
                 <CalendarOff className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
                   Feriado oficial ({liveSelectedBlock.col.holiday.nome}). Nenhuma hora é abatida da sua cota.
                 </span>
               </div>
             ) : liveSelectedBlock.block.falta ? (
-              <div className="rounded-2xl bg-[#E6E9F0]/70 border-[1.5px] border-[#CBD5E1] p-3.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-[#0E1A59]">
+              <div className="rounded-2xl bg-[#E6E9F0]/70 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
                   {liveSelectedBlock.block.falta.tipo === 'sem_aula' ? (
-                    <CalendarCheck className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
+                    <CalendarCheck className="w-4 h-4 text-[#15803D] dark:text-emerald-300" aria-hidden="true" />
                   ) : (
                     <CalendarClock className="w-4 h-4 text-[#EC1580]" aria-hidden="true" />
                   )}
@@ -805,15 +804,15 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onDeleteFalta(liveSelectedBlock.block.falta!.id)}
-                  className="min-h-[36px] px-3 rounded-xl bg-white border-[1.5px] border-[#CBD5E1] text-xs font-extrabold text-[#0E1A59] hover:border-[#0E1A59] inline-flex items-center gap-1"
+                  className="min-h-[36px] px-3 rounded-xl bg-white dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Desfazer</span>
                 </button>
               </div>
             ) : (
-              <div className="rounded-2xl bg-[#E6E9F0]/55 border-[1.5px] border-[#CBD5E1] p-3.5 space-y-2.5">
-                <p className="text-xs font-extrabold text-[#0E1A59]">
+              <div className="rounded-2xl bg-[#E6E9F0]/55 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-3.5 space-y-2.5">
+                <p className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
                   Registrar presença ou falta nesta data
                 </p>
                 <SmartFaltaSelector
@@ -826,12 +825,12 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
             )}
 
             {/* Quick Inline Form: Adicionar Prova / Entrega */}
-            <div className="pt-1 border-t border-[#CBD5E1] space-y-2.5">
+            <div className="pt-1 border-t border-[#CBD5E1] dark:border-[#24368A] space-y-2.5">
               {!showEvalForm ? (
                 <button
                   type="button"
                   onClick={() => setShowEvalForm(true)}
-                  className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white text-xs font-extrabold text-[#0E1A59] hover:border-[#0E1A59] inline-flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-white dark:bg-[#0D1644] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#0E1A59] dark:hover:border-[#60A5FA] inline-flex items-center justify-center gap-1.5"
                 >
                   <Plus className="w-4 h-4 text-[#EC1580]" aria-hidden="true" />
                   <span>Adicionar Prova / Entrega neste dia</span>
@@ -839,22 +838,22 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
               ) : (
                 <form
                   onSubmit={handleSubmitQuickEval}
-                  className="rounded-2xl bg-[#E6E9F0]/55 border-[1.5px] border-[#CBD5E1] p-3.5 space-y-2.5"
+                  className="rounded-2xl bg-[#E6E9F0]/55 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-3.5 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-extrabold text-[#0E1A59]">
+                    <p className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
                       Nova avaliação / entrega
                     </p>
                     <button
                       type="button"
                       onClick={() => setShowEvalForm(false)}
-                      className="text-[11px] font-bold text-[#475569] hover:text-[#0E1A59]"
+                      className="text-[11px] font-bold text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59]"
                     >
                       Cancelar
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                     {QUICK_EVAL_OPTIONS.map((opt) => (
                       <button
                         key={opt.tipo}
@@ -862,8 +861,8 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                         onClick={() => setEvalTipo(opt.tipo)}
                         className={`min-h-[34px] px-2 rounded-lg text-[11px] font-extrabold border transition-colors ${
                           evalTipo === opt.tipo
-                            ? 'bg-[#0E1A59] text-white border-[#0E1A59]'
-                            : 'bg-white text-[#0E1A59] border-[#CBD5E1]'
+                            ? 'bg-[#0E1A59] dark:bg-[#2563EB] text-white border-[#0E1A59] dark:border-[#2563EB]'
+                            : 'bg-white dark:bg-[#142263] text-[#0E1A59] dark:text-[#F8FAFC] border-[#CBD5E1] dark:border-[#24368A]'
                         }`}
                       >
                         {opt.label}
@@ -879,7 +878,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                     value={evalTitulo}
                     onChange={(e) => setEvalTitulo(e.target.value)}
                     placeholder="Ex.: P1 Teórica / Entrega de caso clínico"
-                    className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3 text-xs font-semibold"
+                    className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-semibold text-[#0E1A59] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                   />
 
                   {evalTipo === 'trabalho_grupo' && (
@@ -889,7 +888,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                       value={evalGrupo}
                       onChange={(e) => setEvalGrupo(e.target.value)}
                       placeholder="Grupo / Integrantes (opcional)"
-                      className="w-full min-h-[38px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3 text-xs font-semibold"
+                      className="w-full min-h-[38px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-semibold text-[#0E1A59] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                     />
                   )}
 
@@ -898,8 +897,8 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                     maxLength={240}
                     value={evalDetalhes}
                     onChange={(e) => setEvalDetalhes(e.target.value)}
-                    placeholder="Conteúdo / Sala (opcional)"
-                    className="w-full min-h-[38px] rounded-xl border-[1.5px] border-[#CBD5E1] bg-white px-3 text-xs font-semibold"
+                    placeholder="Observação / Sala (opcional)"
+                    className="w-full min-h-[38px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-semibold text-[#0E1A59] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
                   />
 
                   <button

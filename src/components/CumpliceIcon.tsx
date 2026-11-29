@@ -21,7 +21,7 @@ export const CumpliceIcon: React.FC<CumpliceIconProps> = ({
     width={size}
     height={size}
     fill="none"
-    className={className}
+    className={`${withBg ? 'rounded-[25%] dark:ring-1 dark:ring-indigo-400/40' : ''} ${className}`.trim()}
     aria-hidden="true"
   >
     {withBg && <rect width="64" height="64" rx="16" fill="#0E1A59" />}

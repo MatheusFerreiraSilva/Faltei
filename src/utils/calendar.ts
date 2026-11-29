@@ -17,9 +17,11 @@ export type CalendarFilterMode = 'all' | 'avaliacoes' | 'sem_aula' | 'aulas' | '
 
 export type CalendarBadgeType =
   | 'prova'
+  | 'teste'
   | 'trabalho'
   | 'trabalho_grupo'
   | 'seminario'
+  | 'apresentacao'
   | 'sem_aula'
   | 'mudanca_sala'
   | 'aviso'
@@ -36,6 +38,8 @@ export interface CalendarBadgeMeta {
   textColor: string;
   borderColor: string;
   dotColor: string;
+  badgeClass: string;
+  dotClass: string;
 }
 
 export interface CalendarDayItem {
@@ -97,9 +101,11 @@ const MONTH_NAMES_PT = [
 
 const BADGE_PRIORITY: CalendarBadgeType[] = [
   'prova',
+  'teste',
   'trabalho_grupo',
   'trabalho',
   'seminario',
+  'apresentacao',
   'sem_aula',
   'mudanca_sala',
   'falta',
@@ -120,6 +126,22 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#BE185D',
         borderColor: '#F9A8D4',
         dotColor: '#EC1580',
+        badgeClass:
+          'bg-[#FCE7F3] text-[#BE185D] border-[#F9A8D4] dark:bg-[#EC1580]/20 dark:text-[#FF70B8] dark:border-[#EC1580]/50',
+        dotClass: 'bg-[#EC1580] dark:bg-[#FF2E93]',
+      };
+    case 'teste':
+      return {
+        type,
+        label: 'Teste',
+        shortLabel: 'Teste',
+        bgColor: '#FFE4E6',
+        textColor: '#BE123C',
+        borderColor: '#FDA4AF',
+        dotColor: '#E11D48',
+        badgeClass:
+          'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-400/50',
+        dotClass: 'bg-rose-600 dark:bg-rose-400',
       };
     case 'trabalho':
       return {
@@ -130,6 +152,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#B45309',
         borderColor: '#FCD34D',
         dotColor: '#D97706',
+        badgeClass:
+          'bg-[#FEF3C7] text-[#B45309] border-[#FCD34D] dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/50',
+        dotClass: 'bg-[#D97706] dark:bg-amber-400',
       };
     case 'trabalho_grupo':
       return {
@@ -140,6 +165,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#6D28D9',
         borderColor: '#C4B5FD',
         dotColor: '#7C3AED',
+        badgeClass:
+          'bg-[#EDE9FE] text-[#6D28D9] border-[#C4B5FD] dark:bg-violet-500/20 dark:text-violet-200 dark:border-violet-400/50',
+        dotClass: 'bg-[#7C3AED] dark:bg-violet-400',
       };
     case 'seminario':
       return {
@@ -150,6 +178,22 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#0369A1',
         borderColor: '#7DD3FC',
         dotColor: '#0284C7',
+        badgeClass:
+          'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC] dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/50',
+        dotClass: 'bg-[#0284C7] dark:bg-sky-400',
+      };
+    case 'apresentacao':
+      return {
+        type,
+        label: 'Apresentação',
+        shortLabel: 'Apres.',
+        bgColor: '#CFFAFE',
+        textColor: '#0E7490',
+        borderColor: '#67E8F9',
+        dotColor: '#0891B2',
+        badgeClass:
+          'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-cyan-500/20 dark:text-cyan-200 dark:border-cyan-400/50',
+        dotClass: 'bg-cyan-600 dark:bg-cyan-400',
       };
     case 'sem_aula':
       return {
@@ -160,6 +204,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#15803D',
         borderColor: '#86EFAC',
         dotColor: '#16A34A',
+        badgeClass:
+          'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC] dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/50',
+        dotClass: 'bg-[#16A34A] dark:bg-emerald-400',
       };
     case 'mudanca_sala':
       return {
@@ -170,6 +217,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#C2410C',
         borderColor: '#FDBA74',
         dotColor: '#EA580C',
+        badgeClass:
+          'bg-[#FFEDD5] text-[#C2410C] border-[#FDBA74] dark:bg-orange-500/20 dark:text-orange-200 dark:border-orange-400/50',
+        dotClass: 'bg-[#EA580C] dark:bg-orange-400',
       };
     case 'aviso':
       return {
@@ -180,6 +230,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#1E3A8A',
         borderColor: '#93C5FD',
         dotColor: '#1E3A8A',
+        badgeClass:
+          'bg-[#DBEAFE] text-[#1E3A8A] border-[#93C5FD] dark:bg-blue-500/20 dark:text-blue-200 dark:border-blue-400/50',
+        dotClass: 'bg-[#1E3A8A] dark:bg-[#60A5FA]',
       };
     case 'falta':
       return {
@@ -190,6 +243,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#0E1A59',
         borderColor: '#A5B4FC',
         dotColor: '#0E1A59',
+        badgeClass:
+          'bg-[#E0E7FF] text-[#0E1A59] border-[#A5B4FC] dark:bg-indigo-500/25 dark:text-indigo-200 dark:border-indigo-400/50',
+        dotClass: 'bg-[#0E1A59] dark:bg-[#818CF8]',
       };
     case 'programada':
       return {
@@ -200,6 +256,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#9D174D',
         borderColor: '#F9A8D4',
         dotColor: '#EC1580',
+        badgeClass:
+          'bg-[#FCE7F3] text-[#9D174D] border-[#F9A8D4] dark:bg-[#EC1580]/20 dark:text-[#FF70B8] dark:border-[#EC1580]/50',
+        dotClass: 'bg-[#EC1580] dark:bg-[#FF2E93]',
       };
     case 'feriado':
       return {
@@ -210,6 +269,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#0F766E',
         borderColor: '#5EEAD4',
         dotColor: '#0F766E',
+        badgeClass:
+          'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4] dark:bg-teal-500/20 dark:text-teal-200 dark:border-teal-400/50',
+        dotClass: 'bg-[#0F766E] dark:bg-teal-400',
       };
     case 'aula':
     default:
@@ -221,6 +283,9 @@ export function getCalendarBadgeMeta(type: CalendarBadgeType): CalendarBadgeMeta
         textColor: '#334155',
         borderColor: '#CBD5E1',
         dotColor: '#475569',
+        badgeClass:
+          'bg-slate-100 text-slate-700 border-slate-300 dark:bg-[#142263] dark:text-[#A5B4FC] dark:border-[#24368A]',
+        dotClass: 'bg-slate-600 dark:bg-[#60A5FA]',
       };
   }
 }
@@ -252,9 +317,11 @@ function matchesFilter(badge: CalendarBadgeType, filter: CalendarFilterMode): bo
   if (filter === 'avaliacoes') {
     return (
       badge === 'prova' ||
+      badge === 'teste' ||
       badge === 'trabalho' ||
       badge === 'trabalho_grupo' ||
-      badge === 'seminario'
+      badge === 'seminario' ||
+      badge === 'apresentacao'
     );
   }
   if (filter === 'sem_aula') {
@@ -460,9 +527,7 @@ export function buildCalendarMonthCells(params: {
           kind: 'class',
           badgeType,
           title: titlePrefix,
-          subtitle: `${horario.horarioInicio}–${horario.horarioFim} (${horario.horas}h)${
-            horario.local || materia.local ? ` · ${horario.local || materia.local}` : ''
-          }`,
+          subtitle: `${horario.horarioInicio}–${horario.horarioFim} (${horario.horas}h)`,
           disciplinaNome: materia.nome,
           periodo: materia.periodo,
           materia,
@@ -519,9 +584,9 @@ export function countMonthSummary(cells: CalendarDayCell[]): CalendarMonthSummar
   for (const cell of cells) {
     if (!cell.inCurrentMonth) continue;
     for (const item of cell.items) {
-      if (item.badgeType === 'prova') summary.provas += 1;
+      if (item.badgeType === 'prova' || item.badgeType === 'teste') summary.provas += 1;
       else if (item.badgeType === 'trabalho' || item.badgeType === 'trabalho_grupo') summary.trabalhos += 1;
-      else if (item.badgeType === 'seminario') summary.seminarios += 1;
+      else if (item.badgeType === 'seminario' || item.badgeType === 'apresentacao') summary.seminarios += 1;
       else if (item.badgeType === 'sem_aula' || item.badgeType === 'feriado') summary.semAula += 1;
       else if (item.badgeType === 'aula') summary.aulas += 1;
     }

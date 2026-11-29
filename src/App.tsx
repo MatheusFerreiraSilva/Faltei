@@ -19,6 +19,7 @@ import {
   getWeekDatesIso,
   isFeriado,
 } from './utils/attendance';
+import { getSystemPrefersDark, resolveEffectiveTheme } from './utils/theme';
 
 const TabSimulador = React.lazy(() =>
   import('./components/TabSimulador').then((m) => ({ default: m.TabSimulador }))
@@ -38,7 +39,7 @@ function FalteiAppShell() {
     nonce: number;
   } | null>(null);
   const [requestedCalView, setRequestedCalView] = useState<{
-    mode: 'month' | 'weekly';
+    mode: 'month' | 'weekly' | 'agenda';
     nonce: number;
   } | null>(null);
 
@@ -131,22 +132,35 @@ function FalteiAppShell() {
     return 'seguro';
   }, [statsList, store.faltas, store.materias, store.semestreConfig.feriados, store.todayStr]);
 
+  const handleToggleTheme = () => {
+    const effective = resolveEffectiveTheme(store.themeMode, getSystemPrefersDark());
+    void store.setThemeMode(effective === 'dark' ? 'light' : 'dark');
+  };
+
   if (!store.authReady) {
     return (
-      <div className="min-h-screen bg-[#E6E9F0] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] flex items-center justify-center p-6">
         <div className="text-center space-y-3">
           <CumpliceIcon mood="seguro" size={56} className="mx-auto" />
-          <p className="text-2xl font-black tracking-tight text-[#0E1A59]">
+          <p className="text-2xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC]">
             faltei<span className="text-[#EC1580]">.</span>
           </p>
-          <p className="text-xs font-semibold text-[#475569]">Carregando sua grade...</p>
+          <p className="text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
+            Carregando sua grade...
+          </p>
         </div>
       </div>
     );
   }
 
   if (!store.firebaseUser && !store.previewMode) {
-    return <AuthScreen onEnterPreview={store.enterPreviewMode} />;
+    return (
+      <AuthScreen
+        themeMode={store.themeMode}
+        onToggleTheme={handleToggleTheme}
+        onEnterPreview={store.enterPreviewMode}
+      />
+    );
   }
 
   const resolvedDisplayName =
@@ -175,6 +189,11 @@ function FalteiAppShell() {
     setActiveTab('calendario');
   };
 
+  const handleOpenAgenda = () => {
+    setRequestedCalView({ mode: 'agenda', nonce: Date.now() });
+    setActiveTab('calendario');
+  };
+
   const handleQuickMigratePreview = async () => {
     setMigratingPreview(true);
     try {
@@ -185,23 +204,25 @@ function FalteiAppShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E6E9F0] text-[#0E1A59]">
+    <div className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] text-[#0E1A59] dark:text-[#F8FAFC] transition-colors">
       <OfflineIndicator />
 
       <TopBar
         displayName={resolvedDisplayName}
         isPreviewMode={isPreview}
         mood={globalMood}
+        themeMode={store.themeMode}
+        onToggleTheme={handleToggleTheme}
         onOpenConfig={() => setConfigOpen(true)}
         onAuthAction={handleTopAuthAction}
       />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-4">
         {!isPreview && store.hasLocalPreviewToMigrate && (
-          <section className="bento-card p-4 bg-[#FCE7F3]/50 border-[#EC1580]/40 flex flex-wrap items-center justify-between gap-3">
+          <section className="bento-card p-4 bg-[#FCE7F3]/50 dark:bg-[#EC1580]/15 border-[#EC1580]/40 dark:border-[#EC1580]/60 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0">
               <CloudUpload className="w-4 h-4 text-[#EC1580] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs font-bold text-[#0E1A59]">
+              <p className="text-xs font-bold text-[#0E1A59] dark:text-[#F8FAFC]">
                 Você tem disciplinas, faltas ou eventos salvos no preview local deste dispositivo.
               </p>
             </div>
@@ -217,7 +238,7 @@ function FalteiAppShell() {
               <button
                 type="button"
                 onClick={store.dismissLocalMigrationBanner}
-                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#475569] hover:text-[#0E1A59]"
+                className="min-h-[36px] px-3 rounded-xl bg-white dark:bg-[#142263] border border-[#CBD5E1] dark:border-[#24368A] text-xs font-bold text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59] dark:hover:text-[#F8FAFC]"
               >
                 Ignorar
               </button>
@@ -226,7 +247,7 @@ function FalteiAppShell() {
         )}
 
         {store.loadingData ? (
-          <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569]">
+          <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
             Sincronizando disciplinas e registros...
           </div>
         ) : (
@@ -235,6 +256,7 @@ function FalteiAppShell() {
               <TabHoje
                 todayStr={store.todayStr}
                 semestreConfig={store.semestreConfig}
+                catalogo={store.catalogo}
                 materias={store.materias}
                 statsList={statsList}
                 faltas={store.faltas}
@@ -259,6 +281,7 @@ function FalteiAppShell() {
                   setActiveTab('calendario');
                 }}
                 onOpenGradeSemanal={handleOpenGradeSemanal}
+                onOpenAgenda={handleOpenAgenda}
                 onOpenCalendarioDate={handleOpenCalendarioDate}
                 onOpenSimulador={() => setActiveTab('simulador')}
                 onOpenGrade={() => setActiveTab('grade')}
@@ -304,7 +327,7 @@ function FalteiAppShell() {
             {activeTab === 'simulador' && (
               <Suspense
                 fallback={
-                  <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569]">
+                  <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
                     Carregando simulador...
                   </div>
                 }
@@ -375,6 +398,8 @@ function FalteiAppShell() {
             materias={store.materias}
             faltas={store.faltas}
             eventos={store.eventos}
+            themeMode={store.themeMode}
+            onChangeTheme={store.setThemeMode}
             notificationPrefs={store.notificationPrefs}
             hasLocalPreviewToMigrate={store.hasLocalPreviewToMigrate}
             onSavePreferences={store.updateUserPreferences}

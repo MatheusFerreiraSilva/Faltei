@@ -182,7 +182,14 @@ function assignOverlapColumns(blocks: WeeklyGridBlock[]): WeeklyGridBlock[] {
   return positioned;
 }
 
-const EVAL_EVENT_TYPES = new Set(['prova', 'trabalho', 'trabalho_grupo', 'seminario']);
+const EVAL_EVENT_TYPES = new Set([
+  'prova',
+  'teste',
+  'trabalho',
+  'trabalho_grupo',
+  'seminario',
+  'apresentacao',
+]);
 
 export function buildWeeklyScheduleModel(params: {
   anchorIso: string;

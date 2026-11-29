@@ -41,6 +41,7 @@ import {
   PeriodoId,
   SemAulaConsenso,
   SemestreConfig,
+  ThemeMode,
   UserEvento,
   UserEventoTipo,
   UserFalta,
@@ -68,6 +69,12 @@ import {
   DEFAULT_NOTIFICATION_PREFS,
   shouldTriggerNightlyDigest,
 } from '../utils/notifications';
+import {
+  applyThemeToDocument,
+  getStoredThemeMode,
+  isValidThemeMode,
+  persistThemeMode,
+} from '../utils/theme';
 
 const LOCAL_STORAGE_KEY = 'faltei_preview_state_v1';
 
@@ -201,12 +208,25 @@ export function useFalteiStore() {
   const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences>(
     DEFAULT_NOTIFICATION_PREFS
   );
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => getStoredThemeMode());
   const [hasLocalPreviewToMigrate, setHasLocalPreviewToMigrate] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
   const seededOnceRef = useRef(false);
   const syncedKeysRef = useRef<Set<string>>(new Set());
 
   const todayStr = useMemo(() => toIsoDateLocal(new Date()), []);
+
+  // Theme application & system preference listener
+  useEffect(() => {
+    applyThemeToDocument(themeMode);
+    if (themeMode !== 'system' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => applyThemeToDocument('system');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [themeMode]);
 
   // Auth listener
   useEffect(() => {
@@ -633,6 +653,11 @@ export function useFalteiStore() {
       (snap) => {
         if (cancelled || !snap.exists()) return;
         const profile = snap.data() as UserProfile;
+        if (isValidThemeMode(profile.tema)) {
+          setThemeModeState(profile.tema);
+          persistThemeMode(profile.tema);
+          applyThemeToDocument(profile.tema);
+        }
         setUserProfile({
           ...profile,
           email: firebaseUser.email || profile.email || '',
@@ -992,10 +1017,14 @@ export function useFalteiStore() {
 
   // --- Mutations ---
   const importPeriodo = useCallback(
-    async (periodo: PeriodoId) => {
+    async (periodo: PeriodoId, selectedCatalogIds?: string[]) => {
       const uid = firebaseUser?.uid || 'local_preview';
+      const selectedSet = selectedCatalogIds ? new Set(selectedCatalogIds) : null;
       const toImport = catalogo.filter(
-        (c) => c.periodo === periodo && !materias.some((m) => m.catalogoId === c.id || m.nome === c.nome)
+        (c) =>
+          c.periodo === periodo &&
+          (!selectedSet || selectedSet.has(c.id)) &&
+          !materias.some((m) => m.catalogoId === c.id || m.nome === c.nome)
       );
       if (toImport.length === 0) return 0;
 
@@ -1962,6 +1991,7 @@ export function useFalteiStore() {
       displayName?: string;
       periodoAtual?: PeriodoId;
       percentualPadrao?: number;
+      tema?: ThemeMode;
     }) => {
       const nextDisplayName =
         updates.displayName !== undefined
@@ -1972,6 +2002,15 @@ export function useFalteiStore() {
         updates.percentualPadrao !== undefined
           ? Math.max(1, Math.min(99, Math.round(updates.percentualPadrao)))
           : userProfile?.percentualPadrao ?? 25;
+      const nextTema = isValidThemeMode(updates.tema)
+        ? updates.tema
+        : userProfile?.tema ?? themeMode;
+
+      if (isValidThemeMode(updates.tema)) {
+        setThemeModeState(updates.tema);
+        persistThemeMode(updates.tema);
+        applyThemeToDocument(updates.tema);
+      }
 
       if (!firebaseUser) {
         const updatedAvisos = rawAvisos.map((a) =>
@@ -1984,6 +2023,7 @@ export function useFalteiStore() {
           role: 'student',
           ...(nextPeriodo ? { periodoAtual: nextPeriodo } : {}),
           percentualPadrao: nextPercentual,
+          tema: nextTema,
         }));
         setRawAvisos(updatedAvisos);
         syncLocal(
@@ -2012,6 +2052,7 @@ export function useFalteiStore() {
           email: (firebaseUser.email || userProfile?.email || '').slice(0, 200),
           ...(nextPeriodo ? { periodoAtual: nextPeriodo } : {}),
           percentualPadrao: nextPercentual,
+          tema: nextTema,
           updatedAt: serverTimestamp(),
         });
         await updateFirebaseDisplayName(nextDisplayName);
@@ -2040,11 +2081,32 @@ export function useFalteiStore() {
       materias,
       rawAvisos,
       syncLocal,
+      themeMode,
       userProfile?.displayName,
       userProfile?.email,
       userProfile?.percentualPadrao,
       userProfile?.periodoAtual,
+      userProfile?.tema,
     ]
+  );
+
+  const setThemeMode = useCallback(
+    async (mode: ThemeMode) => {
+      setThemeModeState(mode);
+      persistThemeMode(mode);
+      applyThemeToDocument(mode);
+      if (firebaseUser) {
+        try {
+          await updateDoc(doc(db, 'users', firebaseUser.uid), {
+            tema: mode,
+            updatedAt: serverTimestamp(),
+          });
+        } catch (err) {
+          console.warn('Theme cloud sync skipped:', err);
+        }
+      }
+    },
+    [firebaseUser]
   );
 
   const applyDefaultPercentualAll = useCallback(
@@ -2434,21 +2496,6 @@ export function useFalteiStore() {
       const res = await showSystemNotification(payload);
       if (res.shown) {
         await updateNotificationPrefs({ ultimoDisparoData: todayStr });
-        if (firebaseUser) {
-          try {
-            const idToken = await firebaseUser.getIdToken();
-            await fetch('/api/notifications/digest', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${idToken}`,
-              },
-              body: JSON.stringify(payload),
-            });
-          } catch {
-            // Optional backend digest audit hook
-          }
-        }
       }
     };
 
@@ -2637,6 +2684,8 @@ export function useFalteiStore() {
     semAulaConsensoMap,
     avisosColetivos,
     notificationPrefs,
+    themeMode,
+    setThemeMode,
     importPeriodo,
     addMateria,
     updateMateria,

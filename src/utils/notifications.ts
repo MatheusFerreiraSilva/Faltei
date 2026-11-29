@@ -42,9 +42,11 @@ export const NIGHTLY_TIME_OPTIONS: string[] = [
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   prova: 'Prova',
+  teste: 'Teste',
   trabalho: 'Trabalho',
   trabalho_grupo: 'Trabalho em grupo',
   seminario: 'Seminário',
+  apresentacao: 'Apresentação',
 };
 
 const TURNO_LABELS: Record<TurnoAula, string> = {
@@ -115,7 +117,6 @@ export function buildTomorrowDigestNotification(
               materia,
               blocos,
               horarioInicio: blocos[0].horarioInicio,
-              local: blocos[0].local || materia.local || 'UNIRIO',
               horasDia,
               stats: statsMap.get(materia.id),
             };
@@ -151,7 +152,7 @@ export function buildTomorrowDigestNotification(
       return {
         scenario: 'risco',
         title: '🚨 Alerta de sobrevivência para amanhã',
-        body: `Amanhã às ${top.horarioInicio} tem ${top.materia.nome} (${top.local}) e você só tem mais ${margemStr} de margem. Bota o despertador no modo sirene do HUGG!`,
+        body: `Amanhã às ${top.horarioInicio} tem ${top.materia.nome} e você só tem mais ${margemStr} de margem. Bota o despertador no modo sirene do HUGG!`,
         targetDate: tomorrowStr,
         targetTab: 'hoje',
         materiaId: top.materia.id,
@@ -160,9 +161,16 @@ export function buildTomorrowDigestNotification(
     }
   }
 
-  // 2. Prioridade 2: Prova, Trabalho, Trabalho em Grupo ou Seminário amanhã
+  // 2. Prioridade 2: Prova, Teste, Trabalho, Trabalho em Grupo, Seminário ou Apresentação amanhã
   if (effectivePrefs.alertasAvaliacao) {
-    const academicTypes = new Set(['prova', 'trabalho', 'trabalho_grupo', 'seminario']);
+    const academicTypes = new Set([
+      'prova',
+      'teste',
+      'trabalho',
+      'trabalho_grupo',
+      'seminario',
+      'apresentacao',
+    ]);
     const tomorrowPersonalEvents = eventos.filter(
       (ev) => ev.data === tomorrowStr && academicTypes.has(ev.tipo)
     );
@@ -281,7 +289,7 @@ export function buildTomorrowDigestNotification(
   return {
     scenario: 'maratona',
     title: `📅 Briefing do Cúmplice para amanhã (${formatNumberClean(totalH)}h)`,
-    body: `Amanhã às ${first.horarioInicio} você começa com ${first.materia.nome} (${first.local}). Cota tranquila por enquanto!`,
+    body: `Amanhã às ${first.horarioInicio} você começa com ${first.materia.nome}. Cota tranquila por enquanto!`,
     targetDate: tomorrowStr,
     targetTab: 'hoje',
     materiaId: first.materia.id,

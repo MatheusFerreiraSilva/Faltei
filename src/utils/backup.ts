@@ -28,9 +28,11 @@ const VALID_FALTA_DETALHE = new Set<FaltaDetalheTipo>([
 ]);
 const VALID_EVENTO_TIPOS = new Set<UserEventoTipo>([
   'prova',
+  'teste',
   'trabalho',
   'trabalho_grupo',
   'seminario',
+  'apresentacao',
   'sem_aula',
 ]);
 

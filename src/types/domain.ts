@@ -65,6 +65,8 @@ export interface CatalogoDisciplina {
   updatedAt?: unknown;
 }
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -72,6 +74,7 @@ export interface UserProfile {
   role: 'student' | 'admin';
   periodoAtual?: PeriodoId;
   percentualPadrao?: number;
+  tema?: ThemeMode;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -101,15 +104,19 @@ export type AvisoColetivoTipo =
   | 'mudanca_sala'
   | 'aviso'
   | 'prova'
-  | 'trabalho'
-  | 'trabalho_grupo'
-  | 'seminario';
-
-export type UserEventoTipo =
-  | 'prova'
+  | 'teste'
   | 'trabalho'
   | 'trabalho_grupo'
   | 'seminario'
+  | 'apresentacao';
+
+export type UserEventoTipo =
+  | 'prova'
+  | 'teste'
+  | 'trabalho'
+  | 'trabalho_grupo'
+  | 'seminario'
+  | 'apresentacao'
   | 'sem_aula';
 
 export interface UserEvento {

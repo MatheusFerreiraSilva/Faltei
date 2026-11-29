@@ -25,6 +25,8 @@ export interface PeriodoVisualStyle {
   cardBg: string;
   badgeBg: string;
   badgeText: string;
+  badgeClass: string;
+  leftBorderClass: string;
 }
 
 export const DIA_SEMANA_LABELS: Record<DiaSemana, { short: string; full: string }> = {
@@ -46,6 +48,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#DBEAFE',
         badgeText: '#1E3A8A',
+        badgeClass:
+          'bg-blue-100 text-blue-900 border border-blue-200 dark:bg-blue-500/20 dark:text-blue-200 dark:border-blue-400/40',
+        leftBorderClass: 'border-l-[#1E3A8A] dark:border-l-[#60A5FA]',
       };
     case '2':
       return {
@@ -55,6 +60,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#E0F2FE',
         badgeText: '#0369A1',
+        badgeClass:
+          'bg-sky-100 text-sky-900 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/40',
+        leftBorderClass: 'border-l-[#0369A1] dark:border-l-[#38BDF8]',
       };
     case '3':
       return {
@@ -64,6 +72,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#CCFBF1',
         badgeText: '#0F766E',
+        badgeClass:
+          'bg-teal-100 text-teal-900 border border-teal-200 dark:bg-teal-500/20 dark:text-teal-200 dark:border-teal-400/40',
+        leftBorderClass: 'border-l-[#0F766E] dark:border-l-[#2DD4BF]',
       };
     case '4':
       return {
@@ -73,6 +84,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#DCFCE7',
         badgeText: '#15803D',
+        badgeClass:
+          'bg-emerald-100 text-emerald-900 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/40',
+        leftBorderClass: 'border-l-[#15803D] dark:border-l-[#4ADE80]',
       };
     case '5':
       return {
@@ -82,6 +96,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#FEF3C7',
         badgeText: '#B45309',
+        badgeClass:
+          'bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/40',
+        leftBorderClass: 'border-l-[#B45309] dark:border-l-[#FBBF24]',
       };
     case '6':
       return {
@@ -91,6 +108,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#FFEDD5',
         badgeText: '#C2410C',
+        badgeClass:
+          'bg-orange-100 text-orange-900 border border-orange-200 dark:bg-orange-500/20 dark:text-orange-200 dark:border-orange-400/40',
+        leftBorderClass: 'border-l-[#C2410C] dark:border-l-[#FB923C]',
       };
     case '7':
       return {
@@ -100,6 +120,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#EDE9FE',
         badgeText: '#6D28D9',
+        badgeClass:
+          'bg-violet-100 text-violet-900 border border-violet-200 dark:bg-violet-500/20 dark:text-violet-200 dark:border-violet-400/40',
+        leftBorderClass: 'border-l-[#6D28D9] dark:border-l-[#A78BFA]',
       };
     case '8':
       return {
@@ -109,6 +132,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#E0E7FF',
         badgeText: '#0E1A59',
+        badgeClass:
+          'bg-indigo-100 text-[#0E1A59] border border-indigo-200 dark:bg-indigo-500/25 dark:text-indigo-200 dark:border-indigo-400/45',
+        leftBorderClass: 'border-l-[#0E1A59] dark:border-l-[#818CF8]',
       };
     case 'optativa':
     default:
@@ -119,6 +145,9 @@ export function getPeriodoStyle(periodo: PeriodoId): PeriodoVisualStyle {
         cardBg: '#FFFFFF',
         badgeBg: '#FCE7F3',
         badgeText: '#BE185D',
+        badgeClass:
+          'bg-pink-100 text-[#BE185D] border border-pink-200 dark:bg-[#EC1580]/20 dark:text-[#FF70B8] dark:border-[#EC1580]/45',
+        leftBorderClass: 'border-l-[#EC1580] dark:border-l-[#FF2E93]',
       };
   }
 }
