@@ -18,7 +18,6 @@ import {
   DisciplinaComunidade,
   HorarioAula,
   PeriodoId,
-  RegraModo,
   SemestreConfig,
   UserMateria,
   UserProfile,
@@ -30,11 +29,15 @@ import {
   resolveDisciplinaKey,
   slugifyDisciplinaNome,
 } from '../utils/disciplinaKey';
+import { TURMA_ATIVA } from '../config';
+import { descreverRegra, RegraFalta, regraValida } from '../utils/regra';
 import { PWAInstallButton } from './PWAInstallButton';
+import { RegraEditor } from './RegraEditor';
 
 const AdminCatalogPanel = React.lazy(() => import('./AdminCatalogPanel'));
 
 interface TabGradeProps {
+  todayStr: string;
   isAdmin: boolean;
   isPreviewMode: boolean;
   userProfile: UserProfile | null;
@@ -61,6 +64,7 @@ const PERIODOS: PeriodoId[] = ['1', '2', '3', '4', '5', '6', '7', '8', 'optativa
 const DIAS_OPCOES: DiaSemana[] = [1, 2, 3, 4, 5, 6];
 
 export const TabGrade: React.FC<TabGradeProps> = ({
+  todayStr,
   isAdmin,
   isPreviewMode,
   userProfile,
@@ -99,12 +103,14 @@ export const TabGrade: React.FC<TabGradeProps> = ({
   const [horarios, setHorarios] = useState<HorarioAula[]>([
     { diaSemana: 1, horarioInicio: '08:00', horarioFim: '12:00', horas: 4 },
   ]);
-  const [regraModo, setRegraModo] = useState<RegraModo>('horas_totais');
-  const [cargaTotal, setCargaTotal] = useState<number>(64);
-  const [pctLimite, setPctLimite] = useState<number>(userProfile?.percentualPadrao ?? 25);
+  const [regra, setRegra] = useState<RegraFalta>({
+    regraModo: 'horas_totais',
+    cargaHorariaTotal: 64,
+    percentualLimite: userProfile?.percentualPadrao ?? 25,
+    cotaIsoladaPorDia: false,
+    encontrosTotaisSemestre: 16,
+  });
   const touchedPctRef = useRef(false);
-  const [cotaIsoladaPorDia, setCotaIsoladaPorDia] = useState<boolean>(false);
-  const [encontrosTotais, setEncontrosTotais] = useState<number>(30);
   const [savingMateria, setSavingMateria] = useState(false);
 
   useEffect(() => {
@@ -116,7 +122,8 @@ export const TabGrade: React.FC<TabGradeProps> = ({
 
   useEffect(() => {
     if (!touchedPctRef.current && userProfile?.percentualPadrao) {
-      setPctLimite(userProfile.percentualPadrao);
+      const percentualLimite = userProfile.percentualPadrao;
+      setRegra((r) => ({ ...r, percentualLimite }));
     }
   }, [userProfile?.percentualPadrao]);
 
@@ -201,7 +208,7 @@ export const TabGrade: React.FC<TabGradeProps> = ({
 
   const handleSubmitManual = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nome.trim() || horarios.length === 0) return;
+    if (!nome.trim() || horarios.length === 0 || !regraValida(regra)) return;
     setSavingMateria(true);
     try {
       await onAddMateria({
@@ -210,11 +217,7 @@ export const TabGrade: React.FC<TabGradeProps> = ({
         local: '',
         periodo,
         horarios,
-        regraModo,
-        cargaHorariaTotal: cargaTotal,
-        percentualLimite: pctLimite,
-        cotaIsoladaPorDia,
-        encontrosTotaisSemestre: encontrosTotais,
+        ...regra,
       });
       setNome('');
       setShowAddForm(false);
@@ -222,6 +225,16 @@ export const TabGrade: React.FC<TabGradeProps> = ({
     } finally {
       setSavingMateria(false);
     }
+  };
+
+  const rascunho: UserMateria = {
+    id: 'rascunho',
+    userId: '',
+    semestreId: semestreConfig.id,
+    nome,
+    periodo,
+    horarios,
+    ...regra,
   };
 
   return (
@@ -625,7 +638,7 @@ export const TabGrade: React.FC<TabGradeProps> = ({
                   <p className="text-[15px] font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] line-clamp-2">
                     {nome.trim() || 'Nome da disciplina'}
                   </p>
-                  {nome.trim() && (
+                  {TURMA_ATIVA && nome.trim() && (
                     <div className="pt-2 border-t border-[#CBD5E1] dark:border-[#24368A] space-y-0.5">
                       <p className="text-[11px] font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#60A5FA]">
                         Chave coletiva: {slugifyDisciplinaNome(nome)}
@@ -769,122 +782,22 @@ export const TabGrade: React.FC<TabGradeProps> = ({
 
             {step === 3 && (
               <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {[
-                    {
-                      id: 'horas_totais' as RegraModo,
-                      title: 'Modo 1 — Horas Totais',
-                      desc: 'Define CH total e % limite. Desconta as horas exatas da aula perdida.',
-                    },
-                    {
-                      id: 'diferente_por_dia' as RegraModo,
-                      title: 'Modo 2 — Diferente por Dia',
-                      desc: 'Cargas diferentes por dia da semana, com opção de cota unificada ou isolada.',
-                    },
-                    {
-                      id: 'por_encontros' as RegraModo,
-                      title: 'Modo 3 — % de Encontros',
-                      desc: 'Calcula pelo nº de dias de aula no semestre, ignorando horas.',
-                    },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setRegraModo(m.id)}
-                      className={`rounded-2xl border-[1.5px] p-4 text-left transition-all ${
-                        regraModo === m.id
-                          ? 'border-[#0E1A59] dark:border-[#60A5FA] bg-[#E6E9F0]/60 dark:bg-[#142263]'
-                          : 'border-[#CBD5E1] dark:border-[#24368A] bg-white dark:bg-[#0D1644]'
-                      }`}
-                    >
-                      <p className="text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
-                        {m.title}
-                      </p>
-                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-1 leading-relaxed">
-                        {m.desc}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {regraModo === 'por_encontros' ? (
-                    <div>
-                      <label
-                        htmlFor="manual-enc"
-                        className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                      >
-                        Total de encontros no semestre
-                      </label>
-                      <input
-                        id="manual-enc"
-                        type="number"
-                        min={1}
-                        max={400}
-                        value={encontrosTotais}
-                        onChange={(e) => setEncontrosTotais(Number(e.target.value))}
-                        className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label
-                        htmlFor="manual-ch"
-                        className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                      >
-                        Carga horária total (h)
-                      </label>
-                      <input
-                        id="manual-ch"
-                        type="number"
-                        min={1}
-                        max={1000}
-                        value={cargaTotal}
-                        onChange={(e) => setCargaTotal(Number(e.target.value))}
-                        className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <label
-                      htmlFor="manual-pct"
-                      className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                    >
-                      Percentual limite de faltas (%)
-                    </label>
-                    <input
-                      id="manual-pct"
-                      type="number"
-                      min={1}
-                      max={99}
-                      value={pctLimite}
-                      onChange={(e) => {
-                        touchedPctRef.current = true;
-                        setPctLimite(Number(e.target.value));
-                      }}
-                      className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-                    />
-                  </div>
-                </div>
-
-                {regraModo === 'diferente_por_dia' && (
-                  <label className="flex items-center gap-2 text-xs font-semibold text-[#0E1A59] dark:text-[#F8FAFC] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={cotaIsoladaPorDia}
-                      onChange={(e) => setCotaIsoladaPorDia(e.target.checked)}
-                    />
-                    <span>
-                      Cota isolada por dia/modalidade (ex.: reprovar separado na prática e na teoria)
-                    </span>
-                  </label>
-                )}
+                <RegraEditor
+                  materia={rascunho}
+                  regra={regra}
+                  onChange={(r) => {
+                    if (r.percentualLimite !== regra.percentualLimite) touchedPctRef.current = true;
+                    setRegra(r);
+                  }}
+                  semestre={semestreConfig}
+                  faltas={[]}
+                  todayStr={todayStr}
+                />
 
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    disabled={savingMateria || !nome.trim()}
+                    disabled={savingMateria || !nome.trim() || !regraValida(regra)}
                     className="min-h-[44px] px-6 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] disabled:opacity-60"
                   >
                     {savingMateria ? 'Salvando...' : 'Salvar disciplina na grade'}
@@ -925,7 +838,7 @@ export const TabGrade: React.FC<TabGradeProps> = ({
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569] dark:text-[#94A3B8] font-mono tabular-nums">
                       <span>
-                        {m.cargaHorariaTotal}h · {m.regraModo}
+                        {descreverRegra(m)}
                       </span>
                       {inscritos > 0 && (
                         <span className="inline-flex items-center gap-1 text-[#0E1A59] dark:text-[#60A5FA] font-bold">
@@ -933,7 +846,7 @@ export const TabGrade: React.FC<TabGradeProps> = ({
                           {inscritos}
                         </span>
                       )}
-                      {!m.catalogoId && (
+                      {TURMA_ATIVA && !m.catalogoId && (
                         <span className="px-1.5 py-0.5 rounded bg-[#E6E9F0] dark:bg-[#0D1644] text-[#0E1A59] dark:text-[#A5B4FC] text-[10px]">
                           {key}
                         </span>

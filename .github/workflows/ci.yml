@@ -3,7 +3,6 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -29,3 +28,23 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  regras:
+    name: Regras do banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      # Só o CI usa estas duas; ficam fora do package.json para não pesar na instalação do app.
+      - run: npm install --no-save @firebase/rules-unit-testing@6.0.0 firebase-tools@16.0.1
+      - name: Isolamento entre contas
+        run: npx firebase emulators:exec --config regras-teste/firebase.json --only firestore --project demo-faltei "node --test regras-teste/firestore.test.mjs"

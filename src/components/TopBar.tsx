@@ -33,7 +33,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="flex items-center gap-2.5 shrink-0">
           <CumpliceIcon mood={mood} size={34} />
           <span className="text-xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC] whitespace-nowrap">
-            faltei<span className="text-[#EC1580]">.</span>
+            Faltei<span className="text-[#EC1580]">.</span>
           </span>
         </div>
 

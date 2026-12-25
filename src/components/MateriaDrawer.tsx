@@ -6,7 +6,7 @@ import {
   FaltaDetalheTipo,
   FaltaTipo,
   MateriaStats,
-  RegraModo,
+  SemestreConfig,
   UserFalta,
   UserMateria,
 } from '../types/domain';
@@ -17,13 +17,16 @@ import {
   getEffectiveFaltaHoras,
   getPeriodoStyle,
 } from '../utils/attendance';
-import { getEnrolledCountForMateria, resolveDisciplinaKey } from '../utils/disciplinaKey';
+import { getEnrolledCountForMateria } from '../utils/disciplinaKey';
+import { descreverRegra, formatarSaldo, RegraFalta, regraValida } from '../utils/regra';
+import { RegraEditor } from './RegraEditor';
 import { SmartFaltaSelector } from './SmartFaltaSelector';
 
 interface MateriaDrawerProps {
   stats: MateriaStats | null;
   faltas: UserFalta[];
   comunidadeMap: Record<string, DisciplinaComunidade>;
+  semestreConfig: SemestreConfig;
   todayStr: string;
   onClose: () => void;
   onUpdateFaltaTipo: (faltaId: string, tipo: FaltaTipo) => Promise<void>;
@@ -42,10 +45,23 @@ interface MateriaDrawerProps {
   onDeleteMateria: (materiaId: string) => Promise<void>;
 }
 
+function regraDe(m: UserMateria | undefined): RegraFalta {
+  return {
+    regraModo: m?.regraModo || 'horas_totais',
+    cargaHorariaTotal: m?.cargaHorariaTotal || 64,
+    percentualLimite: m?.percentualLimite || 25,
+    cotaIsoladaPorDia: m?.cotaIsoladaPorDia || false,
+    encontrosTotaisSemestre: m?.encontrosTotaisSemestre || 30,
+    ...(m?.limiteFaltas !== undefined ? { limiteFaltas: m.limiteFaltas } : {}),
+    ...(m?.horasSemanais !== undefined ? { horasSemanais: m.horasSemanais } : {}),
+  };
+}
+
 export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
   stats,
   faltas,
   comunidadeMap,
+  semestreConfig,
   todayStr,
   onClose,
   onUpdateFaltaTipo,
@@ -55,15 +71,7 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
   onDeleteMateria,
 }) => {
   const [editingRule, setEditingRule] = useState(false);
-  const [regraModo, setRegraModo] = useState<RegraModo>(stats?.materia.regraModo || 'horas_totais');
-  const [cargaTotal, setCargaTotal] = useState<number>(stats?.materia.cargaHorariaTotal || 64);
-  const [pctLimite, setPctLimite] = useState<number>(stats?.materia.percentualLimite || 25);
-  const [cotaIsolada, setCotaIsolada] = useState<boolean>(
-    stats?.materia.cotaIsoladaPorDia || false
-  );
-  const [encontrosTotais, setEncontrosTotais] = useState<number>(
-    stats?.materia.encontrosTotaisSemestre || 30
-  );
+  const [regra, setRegra] = useState<RegraFalta>(() => regraDe(stats?.materia));
   const [manualDate, setManualDate] = useState<string>(todayStr);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -77,25 +85,16 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
     .sort((a, b) => b.data.localeCompare(a.data));
 
   const openRuleEditor = () => {
-    setRegraModo(materia.regraModo);
-    setCargaTotal(materia.cargaHorariaTotal);
-    setPctLimite(materia.percentualLimite);
-    setCotaIsolada(materia.cotaIsoladaPorDia);
-    setEncontrosTotais(materia.encontrosTotaisSemestre || 30);
+    setRegra(regraDe(materia));
     setEditingRule(true);
   };
 
   const handleSaveRule = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!regraValida(regra)) return;
     setSaving(true);
     try {
-      await onUpdateMateria(materia.id, {
-        regraModo,
-        cargaHorariaTotal: cargaTotal,
-        percentualLimite: pctLimite,
-        cotaIsoladaPorDia: cotaIsolada,
-        encontrosTotaisSemestre: encontrosTotais,
-      });
+      await onUpdateMateria(materia.id, regra);
       setEditingRule(false);
     } finally {
       setSaving(false);
@@ -145,12 +144,7 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
               {materia.nome}
             </h2>
             <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-              Limite {materia.percentualLimite}%
-              {!materia.catalogoId && (
-                <span className="ml-1.5 font-mono text-[11px] text-[#0E1A59] dark:text-[#A5B4FC]">
-                  · chave: {resolveDisciplinaKey(materia)}
-                </span>
-              )}
+              {descreverRegra(materia)}
             </p>
           </div>
           <button
@@ -169,9 +163,8 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
           <div className="rounded-2xl bg-[#E6E9F0]/60 dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-4 space-y-2">
             <div className="flex items-center justify-between text-xs font-mono tabular-nums">
               <span className="font-bold text-[#0E1A59] dark:text-[#F8FAFC]">
-                {formatNumberClean(stats.consumidoTotal)}
-                {stats.unidade === 'h' ? 'h' : ' enc.'} de {formatNumberClean(stats.limiteTotal)}
-                {stats.unidade === 'h' ? 'h' : ' enc.'}
+                {formatNumberClean(stats.consumidoTotal)} de{' '}
+                {formatarSaldo(stats.limiteTotal, stats.unidade)}
               </span>
               <span
                 className={`font-extrabold ${
@@ -193,8 +186,7 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
                   aria-hidden="true"
                 />
                 <span>
-                  Zona Amarela: restam apenas {formatNumberClean(stats.restanteLivre)}
-                  {stats.unidade === 'h' ? 'h' : ' enc.'} livres — entre em modo de contenção
+                  Atenção: seu saldo é de {formatarSaldo(stats.restanteLivre, stats.unidade)}
                 </span>
               </div>
             )}
@@ -250,99 +242,21 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
                 onSubmit={handleSaveRule}
                 className="rounded-2xl bg-[#E6E9F0]/40 dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-4 space-y-3"
               >
-                <div>
-                  <label
-                    htmlFor="drawer-modo"
-                    className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                  >
-                    Modo de cálculo
-                  </label>
-                  <select
-                    id="drawer-modo"
-                    value={regraModo}
-                    onChange={(e) => setRegraModo(e.target.value as RegraModo)}
-                    className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-bold text-[#0E1A59] dark:text-[#F8FAFC]"
-                  >
-                    <option value="horas_totais">Modo 1 — Horas Totais</option>
-                    <option value="diferente_por_dia">Modo 2 — Diferente por Dia</option>
-                    <option value="por_encontros">Modo 3 — Por % de Encontros/Dias</option>
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {regraModo === 'por_encontros' ? (
-                    <div>
-                      <label
-                        htmlFor="drawer-enc"
-                        className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                      >
-                        Total de encontros
-                      </label>
-                      <input
-                        id="drawer-enc"
-                        type="number"
-                        min={1}
-                        max={400}
-                        value={encontrosTotais}
-                        onChange={(e) => setEncontrosTotais(Number(e.target.value))}
-                        className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label
-                        htmlFor="drawer-ch"
-                        className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                      >
-                        Carga horária (h)
-                      </label>
-                      <input
-                        id="drawer-ch"
-                        type="number"
-                        min={1}
-                        max={1000}
-                        value={cargaTotal}
-                        onChange={(e) => setCargaTotal(Number(e.target.value))}
-                        className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <label
-                      htmlFor="drawer-pct"
-                      className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-                    >
-                      Limite de falta (%)
-                    </label>
-                    <input
-                      id="drawer-pct"
-                      type="number"
-                      min={1}
-                      max={99}
-                      value={pctLimite}
-                      onChange={(e) => setPctLimite(Number(e.target.value))}
-                      className="w-full min-h-[40px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3 text-xs font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-                    />
-                  </div>
-                </div>
-
-                {regraModo === 'diferente_por_dia' && (
-                  <label className="flex items-center gap-2 text-xs font-semibold text-[#0E1A59] dark:text-[#F8FAFC] cursor-pointer pt-1">
-                    <input
-                      type="checkbox"
-                      checked={cotaIsolada}
-                      onChange={(e) => setCotaIsolada(e.target.checked)}
-                    />
-                    <span>Cota isolada por dia/modalidade (reprova separado por turno)</span>
-                  </label>
-                )}
+                <RegraEditor
+                  materia={materia}
+                  regra={regra}
+                  onChange={setRegra}
+                  semestre={semestreConfig}
+                  faltas={faltas}
+                  todayStr={todayStr}
+                  comparar
+                />
 
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     type="submit"
-                    disabled={saving}
-                    className="min-h-[40px] px-4 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6]"
+                    disabled={saving || !regraValida(regra)}
+                    className="min-h-[44px] px-4 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-sm font-extrabold disabled:opacity-50 hover:bg-[#14267D] dark:hover:bg-[#3B82F6]"
                   >
                     Salvar regra
                   </button>
@@ -357,12 +271,7 @@ export const MateriaDrawer: React.FC<MateriaDrawerProps> = ({
               </form>
             ) : (
               <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                {materia.regraModo === 'horas_totais' &&
-                  `Horas Totais (${materia.cargaHorariaTotal}h · limite ${materia.percentualLimite}%)`}
-                {materia.regraModo === 'diferente_por_dia' &&
-                  `Diferente por Dia (${materia.cotaIsoladaPorDia ? 'cota isolada' : 'cota unificada'} · ${materia.cargaHorariaTotal}h)`}
-                {materia.regraModo === 'por_encontros' &&
-                  `Por Encontros (${materia.encontrosTotaisSemestre || 30} encontros · limite ${materia.percentualLimite}%)`}
+                {descreverRegra(materia)}
               </p>
             )}
           </div>

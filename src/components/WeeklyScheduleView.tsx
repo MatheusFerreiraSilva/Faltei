@@ -795,7 +795,7 @@ export const WeeklyScheduleView: React.FC<WeeklyScheduleViewProps> = ({
                   )}
                   <span>
                     {liveSelectedBlock.block.falta.tipo === 'sem_aula'
-                      ? 'Marcado como Sem Aula (cota preservada)'
+                      ? 'Marcado como sem aula (não conta falta)'
                       : liveSelectedBlock.block.falta.tipo === 'programada'
                       ? `Falta programada (−${formatNumberClean(getEffectiveFaltaHoras(liveSelectedBlock.block.falta))}h)`
                       : `Falta registrada (−${formatNumberClean(getEffectiveFaltaHoras(liveSelectedBlock.block.falta))}h)`}

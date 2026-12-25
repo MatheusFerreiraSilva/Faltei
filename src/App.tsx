@@ -12,8 +12,8 @@ import {
   calculateMateriaStats,
   getDiaSemanaFromIso,
   getWeekDatesIso,
-  isFeriado,
 } from './utils/attendance';
+import { diaSemAula } from './utils/semestre';
 import { getSystemPrefersDark, resolveEffectiveTheme } from './utils/theme';
 
 // Só a aba Hoje vem no pacote inicial; as demais telas baixam sob demanda.
@@ -44,7 +44,7 @@ function TelaCarregando() {
       <div className="text-center space-y-3">
         <CumpliceIcon mood="seguro" size={56} className="mx-auto" />
         <p className="text-2xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC]">
-          faltei<span className="text-[#EC1580]">.</span>
+          Faltei<span className="text-[#EC1580]">.</span>
         </p>
         <p className="text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
           Carregando sua grade...
@@ -118,7 +118,7 @@ function FalteiAppShell() {
 
   const hasUnrecordedToday = useMemo(() => {
     const dow = getDiaSemanaFromIso(store.todayStr);
-    if (dow === 0 || isFeriado(store.todayStr, store.semestreConfig.feriados)) {
+    if (diaSemAula(store.todayStr, store.semestreConfig)) {
       return false;
     }
     const todayClasses = store.materias.filter((m) =>
@@ -128,7 +128,7 @@ function FalteiAppShell() {
     return todayClasses.some(
       (m) => !store.faltas.some((f) => f.materiaId === m.id && f.data === store.todayStr)
     );
-  }, [store.faltas, store.materias, store.semestreConfig.feriados, store.todayStr]);
+  }, [store.faltas, store.materias, store.semestreConfig, store.todayStr]);
 
   const criticalCount = useMemo(
     () => statsList.filter((s) => s.zonaCriticaTerracota).length,
@@ -147,17 +147,14 @@ function FalteiAppShell() {
       return 'programado';
     }
     const dow = getDiaSemanaFromIso(store.todayStr);
-    const holiday = Boolean(isFeriado(store.todayStr, store.semestreConfig.feriados));
     const hasTodayClass =
-      !holiday &&
-      dow >= 1 &&
-      dow <= 6 &&
+      !diaSemAula(store.todayStr, store.semestreConfig) &&
       store.materias.some((m) => m.horarios.some((h) => h.diaSemana === dow));
     if (store.materias.length > 0 && !hasTodayClass) {
       return 'sem_aula';
     }
     return 'seguro';
-  }, [statsList, store.faltas, store.materias, store.semestreConfig.feriados, store.todayStr]);
+  }, [statsList, store.faltas, store.materias, store.semestreConfig, store.todayStr]);
 
   const handleToggleTheme = () => {
     const effective = resolveEffectiveTheme(store.themeMode, getSystemPrefersDark());
@@ -360,6 +357,7 @@ function FalteiAppShell() {
 
             {activeTab === 'grade' && (
               <TabGrade
+                todayStr={store.todayStr}
                 isAdmin={store.isAdmin}
                 isPreviewMode={isPreview}
                 userProfile={store.userProfile}
@@ -394,6 +392,7 @@ function FalteiAppShell() {
             stats={drawerStats}
             faltas={store.faltas}
             comunidadeMap={store.comunidadeMap}
+            semestreConfig={store.semestreConfig}
             todayStr={store.todayStr}
             onClose={() => setDrawerMateriaId(null)}
             onUpdateFaltaTipo={store.updateFaltaTipo}
@@ -413,8 +412,9 @@ function FalteiAppShell() {
             isAdmin={store.isAdmin}
             semestreConfig={store.semestreConfig}
             materias={store.materias}
-            faltas={store.faltas}
-            eventos={store.eventos}
+            materiasAnteriores={store.materiasAnteriores}
+            tudo={store.tudo}
+            todayStr={store.todayStr}
             themeMode={store.themeMode}
             onChangeTheme={store.setThemeMode}
             notificationPrefs={store.notificationPrefs}

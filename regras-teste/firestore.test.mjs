@@ -1,0 +1,134 @@
+// Prova as regras do banco no emulador. Roda no CI (precisa de Java 21):
+// firebase emulators:exec --config regras-teste/firebase.json --only firestore --project demo-faltei "node --test regras-teste/firestore.test.mjs"
+import { readFileSync } from 'node:fs';
+import test, { after, before } from 'node:test';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+
+const regras = readFileSync('firestore.rules', 'utf8');
+const emailAdmin = regras.match(/token\.email == '([^']+)'/)[1];
+let env;
+const como = (uid, email = `${uid}@edu.unirio.br`) =>
+  env.authenticatedContext(uid, { email, email_verified: true }).firestore();
+const admin = () => como('dono', emailAdmin);
+
+const perfil = (uid, extra = {}) => ({
+  uid,
+  email: `${uid}@edu.unirio.br`,
+  displayName: 'Aluno',
+  role: 'student',
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  ...extra,
+});
+const materia = (uid, extra = {}) => ({
+  id: 'm1',
+  userId: uid,
+  semestreId: '2026.2',
+  nome: 'Bioética',
+  periodo: '1',
+  horarios: [{ diaSemana: 5, horarioInicio: '08:00', horarioFim: '10:00', horas: 2 }],
+  regraModo: 'horas_totais',
+  cargaHorariaTotal: 32,
+  percentualLimite: 25,
+  cotaIsoladaPorDia: false,
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+  ...extra,
+});
+const falta = (uid) => ({
+  id: 'f1',
+  userId: uid,
+  materiaId: 'm1',
+  data: '2026-09-04',
+  diaSemana: 5,
+  horas: 2,
+  tipo: 'falta',
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-faltei',
+    firestore: { rules: regras },
+  });
+  const ana = como('ana');
+  await assertSucceeds(setDoc(doc(ana, 'users/ana'), perfil('ana')));
+  await assertSucceeds(setDoc(doc(ana, 'users/ana/materias/m1'), materia('ana')));
+  await assertSucceeds(setDoc(doc(ana, 'users/ana/faltas/f1'), falta('ana')));
+});
+after(() => env.cleanup());
+
+test('a dona lê o que é dela', async () => {
+  const ana = como('ana');
+  await assertSucceeds(getDoc(doc(ana, 'users/ana')));
+  await assertSucceeds(
+    getDocs(query(collection(ana, 'users/ana/faltas'), where('userId', '==', 'ana')))
+  );
+});
+
+test('colega, administrador e visitante não leem nem escrevem nada da Ana', async () => {
+  const intrusos = [como('bia'), admin(), env.unauthenticatedContext().firestore()];
+  for (const db of intrusos) {
+    for (const caminho of ['users/ana', 'users/ana/materias/m1', 'users/ana/faltas/f1', 'users/ana/eventos/e1', 'users/ana/config/notificacoes']) {
+      await assertFails(getDoc(doc(db, caminho)));
+      await assertFails(deleteDoc(doc(db, caminho)));
+    }
+    await assertFails(getDocs(collection(db, 'users')));
+    await assertFails(
+      getDocs(query(collection(db, 'users/ana/faltas'), where('userId', '==', 'ana')))
+    );
+    await assertFails(updateDoc(doc(db, 'users/ana'), { displayName: 'X', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'users/ana/faltas/f1'), { tipo: 'sem_aula', updatedAt: serverTimestamp() }));
+  }
+});
+
+test('ninguém se promove a administrador', async () => {
+  await assertFails(setDoc(doc(como('bia'), 'users/bia'), perfil('bia', { role: 'admin' })));
+  await assertFails(updateDoc(doc(como('ana'), 'users/ana'), { role: 'admin', updatedAt: serverTimestamp() }));
+  const semConfirmar = env
+    .authenticatedContext('falso', { email: emailAdmin, email_verified: false })
+    .firestore();
+  await assertFails(deleteDoc(doc(semConfirmar, 'config/semestre_atual')));
+  await assertFails(deleteDoc(doc(como('ana'), 'config/semestre_atual')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'config/semestre_atual')));
+});
+
+test('regra por número de faltas é aceita só com valores válidos', async () => {
+  const ref = doc(como('ana'), 'users/ana/materias/m1');
+  const mudar = (campos) => updateDoc(ref, { ...campos, updatedAt: serverTimestamp() });
+  await assertFails(mudar({ regraModo: 'limite_fixo' }));
+  await assertFails(mudar({ regraModo: 'limite_fixo', limiteFaltas: -1 }));
+  await assertFails(mudar({ regraModo: 'limite_fixo', limiteFaltas: 2.5 }));
+  await assertFails(mudar({ regraModo: 'inventada' }));
+  await assertSucceeds(mudar({ regraModo: 'limite_fixo', limiteFaltas: 3, horasSemanais: 2 }));
+});
+
+test('recursos coletivos estão fechados', async () => {
+  for (const colecao of ['disciplinas_comunidade', 'avisos_coletivos', 'sem_aula_consenso']) {
+    await assertFails(getDoc(doc(como('ana'), `${colecao}/x`)));
+    await assertFails(setDoc(doc(como('ana'), `${colecao}/x`), { a: 1 }));
+  }
+});
+
+test('a dona pode apagar o próprio perfil', async () => {
+  const caio = como('caio');
+  await assertSucceeds(setDoc(doc(caio, 'users/caio'), perfil('caio')));
+  await assertSucceeds(deleteDoc(doc(caio, 'users/caio')));
+});

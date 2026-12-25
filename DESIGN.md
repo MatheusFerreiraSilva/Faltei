@@ -1,5 +1,5 @@
 ---
-name: faltei.
+name: Faltei
 description: Orçamento de faltas da Medicina UNIRIO
 colors:
   marinho: "#0E1A59"
@@ -24,7 +24,7 @@ typography:
 rounded:
   card: "24px"
 ---
-# Design System: faltei.
+# Design System: Faltei
 
 > Descreve o que **existe** no código em 25/12/2026. O redesenho proposto está em `docs/ROADMAP.md` (F1) e só substitui este arquivo depois de aprovado e construído.
 

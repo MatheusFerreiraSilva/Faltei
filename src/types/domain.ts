@@ -1,6 +1,6 @@
 export type PeriodoId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | 'optativa';
 
-export type RegraModo = 'horas_totais' | 'diferente_por_dia' | 'por_encontros';
+export type RegraModo = 'horas_totais' | 'diferente_por_dia' | 'por_encontros' | 'limite_fixo';
 
 export type FaltaTipo = 'falta' | 'programada' | 'sem_aula';
 
@@ -95,6 +95,8 @@ export interface UserMateria {
   percentualLimite: number; // default 25
   cotaIsoladaPorDia: boolean;
   encontrosTotaisSemestre?: number;
+  limiteFaltas?: number; // limite_fixo: quantos dias pode faltar
+  horasSemanais?: number; // limite_fixo: horas de aula por semana informadas pelo aluno
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -214,8 +216,8 @@ export interface MateriaStats {
   aulasRestantesSemestre: number;
   encontrosRestantesCota: number;
   status: RiskLevel;
-  zonaAmarela: boolean; // >= 80% e ainda não estourou
-  zonaCriticaTerracota: boolean; // >= 75% ou <= 1 encontro
+  zonaAmarela: boolean; // mesmo que status ATENÇÃO
+  zonaCriticaTerracota: boolean; // mesmo que CRÍTICO ou ESTOURADO
   traducaoHumana: string;
   fraseComica: string;
   subCotasPorDia: SubCotaDia[];

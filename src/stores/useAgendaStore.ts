@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { gravar } from '../lib/gravacao';
 import { UserEvento, UserEventoTipo, UserMateria } from '../types/domain';
 import { resolveDisciplinaKey, slugifyDisciplinaNome } from '../utils/disciplinaKey';
 import { patchLocalState } from './localState';
@@ -70,11 +71,13 @@ export function useAgendaStore({ authReady, firebaseUser }: SessionStore, semest
 
       const path = `users/${firebaseUser.uid}/eventos/${id}`;
       try {
-        await setDoc(doc(db, 'users', firebaseUser.uid, 'eventos', id), {
-          ...payload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        await gravar(
+          setDoc(doc(db, 'users', firebaseUser.uid, 'eventos', id), {
+            ...payload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          })
+        );
         return payload;
       } catch (error) {
         handleFirestoreError(error, OperationType.CREATE, path);
@@ -94,7 +97,7 @@ export function useAgendaStore({ authReady, firebaseUser }: SessionStore, semest
 
       const path = `users/${firebaseUser.uid}/eventos/${eventoId}`;
       try {
-        await deleteDoc(doc(db, 'users', firebaseUser.uid, 'eventos', eventoId));
+        await gravar(deleteDoc(doc(db, 'users', firebaseUser.uid, 'eventos', eventoId)));
       } catch (error) {
         handleFirestoreError(error, OperationType.DELETE, path);
       }

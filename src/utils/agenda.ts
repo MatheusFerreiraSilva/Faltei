@@ -18,6 +18,8 @@ import {
   round2,
   simulateAbsenceRange,
 } from './attendance';
+import { formatarSaldo } from './regra';
+import { diaSemAula } from './semestre';
 import { resolveDisciplinaKey } from './disciplinaKey';
 
 export type EvaluativeEventType =
@@ -129,7 +131,6 @@ export function countRealClassesUntilEvent(params: {
   if (!materia) return null;
   if (eventDate <= todayStr) return 0;
 
-  const holidaySet = new Set(semestreConfig.feriados.map((f) => f.data));
   const semAulaDates = new Set(
     faltas
       .filter((f) => f.materiaId === materia.id && f.tipo === 'sem_aula')
@@ -147,7 +148,7 @@ export function countRealClassesUntilEvent(params: {
       dow >= 1 &&
       dow <= 6 &&
       classDays.has(dow as DiaSemana) &&
-      !holidaySet.has(cursor) &&
+      !diaSemAula(cursor, semestreConfig) &&
       !semAulaDates.has(cursor)
     ) {
       count += 1;
@@ -198,14 +199,17 @@ export function evaluateEveAbsence(params: {
     };
   }
 
-  const holiday = isFeriado(eveDate, semestreConfig.feriados);
-  if (holiday) {
+  const diaLivre = diaSemAula(eveDate, semestreConfig);
+  if (diaLivre) {
     return {
       eveDate,
       hasClassOnEve: false,
       hoursOnEve: 0,
       canSkipEve: true,
-      reason: `Véspera já é feriado (${holiday.nome}) — dia livre para revisar!`,
+      reason:
+        diaLivre.motivo === 'feriado'
+          ? `Véspera já é feriado (${isFeriado(eveDate, semestreConfig.feriados)?.nome}) — dia livre para revisar!`
+          : `${diaLivre.titulo}. A véspera é livre para revisar!`,
     };
   }
 
@@ -244,24 +248,20 @@ export function evaluateEveAbsence(params: {
   const item = sim.itens[0];
   const hours = item.horasSimuladas;
   const depois = item.depois;
-  const remainingText =
-    depois.unidade === 'h'
-      ? `${formatNumberClean(depois.restanteLivre)}h livres`
-      : `${formatNumberClean(depois.restanteLivre)} encontro(s) livre(s)`;
+  const remainingText = `${formatarSaldo(depois.restanteLivre, depois.unidade)} de saldo`;
 
   if (depois.status === 'ESTOURADO') {
-    const excUnit = depois.unidade === 'h' ? 'h' : ' encontro(s)';
     return {
       eveDate,
       hasClassOnEve: true,
       hoursOnEve: hours,
       canSkipEve: false,
       statusAfter: depois.status,
-      reason: `Melhor não! Faltar na véspera (−${formatNumberClean(hours)}h) estoura a cota em ${formatNumberClean(depois.excedidoPor)}${excUnit}.`,
+      reason: `Melhor não! Faltar na véspera (−${formatNumberClean(hours)}h) estoura a cota em ${formatarSaldo(depois.excedidoPor, depois.unidade)}.`,
     };
   }
 
-  if (depois.status === 'CRÍTICO' || depois.zonaAmarela) {
+  if (depois.status === 'CRÍTICO') {
     return {
       eveDate,
       hasClassOnEve: true,

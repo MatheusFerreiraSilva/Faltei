@@ -54,7 +54,7 @@ export const PWAInstallButton: React.FC<{ variant?: 'compact' | 'full' }> = ({
                   id="ios-install-title"
                   className="text-base font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]"
                 >
-                  Instalar faltei. no iPhone
+                  Instalar o Faltei no iPhone
                 </h3>
                 <button
                   type="button"

@@ -143,7 +143,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'id', 'userId', 'catalogoId', 'disciplinaKey', 'semestreId', 'nome', 'local', 'periodo', 'horarios', 'blocosAula',
           'regraModo', 'cargaHorariaTotal', 'percentualLimite', 'cotaIsoladaPorDia',
-          'encontrosTotaisSemestre', 'createdAt', 'updatedAt'
+          'encontrosTotaisSemestre', 'limiteFaltas', 'horasSemanais', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id) && data.id == materiaId
         && isValidId(data.userId) && data.userId == userId
@@ -156,11 +156,14 @@ service cloud.firestore {
         && data.horarios is list && data.horarios.size() >= 1 && data.horarios.size() <= 7
         && isValidHorarioEntry(data.horarios[0])
         && (!('blocosAula' in data) || (data.blocosAula is list && data.blocosAula.size() <= 14 && (data.blocosAula.size() == 0 || data.blocosAula[0] is map)))
-        && data.regraModo in ['horas_totais', 'diferente_por_dia', 'por_encontros']
+        && data.regraModo in ['horas_totais', 'diferente_por_dia', 'por_encontros', 'limite_fixo']
         && data.cargaHorariaTotal is number && data.cargaHorariaTotal >= 1 && data.cargaHorariaTotal <= 1000
         && data.percentualLimite is number && data.percentualLimite >= 1 && data.percentualLimite <= 99
         && data.cotaIsoladaPorDia is bool
         && (!('encontrosTotaisSemestre' in data) || (data.encontrosTotaisSemestre is number && data.encontrosTotaisSemestre >= 1 && data.encontrosTotaisSemestre <= 400))
+        && (data.regraModo != 'limite_fixo' || 'limiteFaltas' in data)
+        && (!('limiteFaltas' in data) || (data.limiteFaltas is int && data.limiteFaltas >= 0 && data.limiteFaltas <= 100))
+        && (!('horasSemanais' in data) || (data.horasSemanais is number && data.horasSemanais >= 0.5 && data.horasSemanais <= 60))
         && data.createdAt is timestamp
         && data.updatedAt == request.time;
     }
@@ -212,110 +215,6 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
-    function isValidDisciplinaComunidade(data, disciplinaKey) {
-      return data.keys().hasAll(['key', 'semestreId', 'nome', 'inscritosCount', 'updatedAt'])
-        && data.keys().hasOnly(['key', 'semestreId', 'nome', 'catalogoId', 'inscritosCount', 'updatedAt'])
-        && isValidId(data.key) && data.key == disciplinaKey
-        && data.semestreId is string && data.semestreId.size() >= 1 && data.semestreId.size() <= 32
-        && data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 160
-        && (!('catalogoId' in data) || (data.catalogoId is string && data.catalogoId.size() <= 128))
-        && data.inscritosCount is number && data.inscritosCount >= 0 && data.inscritosCount <= 100000
-        && data.updatedAt == request.time;
-    }
-
-    function isValidInscritoDisciplina(data, disciplinaKey, userId) {
-      return data.keys().hasAll(['userId', 'disciplinaKey', 'semestreId', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['userId', 'disciplinaKey', 'semestreId', 'createdAt', 'updatedAt'])
-        && isValidId(data.userId) && data.userId == userId
-        && isValidId(data.disciplinaKey) && data.disciplinaKey == disciplinaKey
-        && data.semestreId is string && data.semestreId.size() >= 1 && data.semestreId.size() <= 32
-        && data.createdAt == request.time
-        && data.updatedAt == request.time;
-    }
-
-    function isValidEventoColetivoDisciplina(data, disciplinaKey, eventKey) {
-      return data.keys().hasAll([
-          'id', 'disciplinaKey', 'disciplinaNome', 'semestreId', 'data', 'tipo',
-          'titulo', 'autorUid', 'autorNome', 'contagem', 'votosUserIds', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'disciplinaKey', 'disciplinaNome', 'semestreId', 'data', 'tipo',
-          'titulo', 'detalhes', 'grupo', 'horario', 'autorUid', 'autorNome',
-          'contagem', 'votosUserIds', 'createdAt', 'updatedAt'
-        ])
-        && isValidId(data.id) && data.id == eventKey
-        && isValidId(data.disciplinaKey) && data.disciplinaKey == disciplinaKey
-        && data.disciplinaNome is string && data.disciplinaNome.size() >= 1 && data.disciplinaNome.size() <= 160
-        && data.semestreId is string && data.semestreId.size() >= 1 && data.semestreId.size() <= 32
-        && isValidDateStr(data.data)
-        && data.tipo in ['prova', 'teste', 'trabalho', 'trabalho_grupo', 'seminario', 'apresentacao', 'sem_aula', 'aviso']
-        && data.titulo is string && data.titulo.size() >= 2 && data.titulo.size() <= 120
-        && (!('detalhes' in data) || (data.detalhes is string && data.detalhes.size() <= 240))
-        && (!('grupo' in data) || (data.grupo is string && data.grupo.size() <= 100))
-        && (!('horario' in data) || (data.horario is string && data.horario.size() <= 16))
-        && isValidId(data.autorUid)
-        && data.autorNome is string && data.autorNome.size() >= 1 && data.autorNome.size() <= 80
-        && data.votosUserIds is list && data.votosUserIds.size() >= 1 && data.votosUserIds.size() <= 500
-        && data.votosUserIds[0] is string
-        && data.contagem is number && data.contagem == data.votosUserIds.size()
-        && data.createdAt is timestamp
-        && data.updatedAt == request.time;
-    }
-
-    function isValidAvisoColetivo(data, avisoId) {
-      return data.keys().hasAll([
-          'id', 'disciplinaKey', 'disciplinaNome', 'semestreId', 'data', 'tipo',
-          'mensagem', 'autorUid', 'autorNome', 'isOficial', 'confirmacoes', 'createdAt', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'disciplinaKey', 'disciplinaNome', 'semestreId', 'data', 'tipo',
-          'mensagem', 'autorUid', 'autorNome', 'isOficial', 'confirmacoes', 'createdAt', 'updatedAt'
-        ])
-        && isValidId(data.id) && data.id == avisoId
-        && isValidId(data.disciplinaKey)
-        && data.disciplinaNome is string && data.disciplinaNome.size() >= 1 && data.disciplinaNome.size() <= 160
-        && data.semestreId is string && data.semestreId.size() >= 1 && data.semestreId.size() <= 32
-        && isValidDateStr(data.data)
-        && data.tipo in ['sem_aula', 'mudanca_sala', 'aviso', 'prova', 'teste', 'trabalho', 'trabalho_grupo', 'seminario', 'apresentacao']
-        && data.mensagem is string && data.mensagem.size() >= 2 && data.mensagem.size() <= 240
-        && isValidId(data.autorUid)
-        && data.autorNome is string && data.autorNome.size() >= 1 && data.autorNome.size() <= 80
-        && data.isOficial is bool
-        && data.confirmacoes is number && data.confirmacoes >= 1 && data.confirmacoes <= 100000
-        && data.createdAt is timestamp
-        && data.updatedAt == request.time;
-    }
-
-    function isValidSemAulaConsenso(data, consensoId) {
-      return data.keys().hasAll([
-          'id', 'disciplinaKey', 'disciplinaNome', 'semestreId', 'data', 'votosCount', 'updatedAt'
-        ])
-        && data.keys().hasOnly([
-          'id', 'disciplinaKey', 'disciplinaNome', 'semestreId', 'data', 'votosCount', 'ultimoAutorNome', 'updatedAt'
-        ])
-        && isValidId(data.id) && data.id == consensoId
-        && isValidId(data.disciplinaKey)
-        && data.disciplinaNome is string && data.disciplinaNome.size() >= 1 && data.disciplinaNome.size() <= 160
-        && data.semestreId is string && data.semestreId.size() >= 1 && data.semestreId.size() <= 32
-        && isValidDateStr(data.data)
-        && data.votosCount is number && data.votosCount >= 0 && data.votosCount <= 100000
-        && (!('ultimoAutorNome' in data) || (data.ultimoAutorNome is string && data.ultimoAutorNome.size() <= 80))
-        && data.updatedAt == request.time;
-    }
-
-    function isValidSemAulaVoto(data, consensoId, userId) {
-      return data.keys().hasAll(['userId', 'consensoId', 'disciplinaKey', 'data', 'autorNome', 'createdAt'])
-        && data.keys().hasOnly(['userId', 'consensoId', 'disciplinaKey', 'data', 'autorNome', 'createdAt'])
-        && isValidId(data.userId) && data.userId == userId
-        && isValidId(data.consensoId) && data.consensoId == consensoId
-        && isValidId(data.disciplinaKey)
-        && isValidDateStr(data.data)
-        && data.autorNome is string && data.autorNome.size() >= 1 && data.autorNome.size() <= 80
-        && data.createdAt == request.time;
-    }
-
-    // --- Collection Rules ---
-
     // Shared academic calendar config (/config/semestre_atual)
     match /config/{configId} {
       allow get: if isSignedIn() && isValidId(configId);
@@ -338,227 +237,14 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(disciplinaId);
     }
 
-    // Shared collective enrollment counters by disciplinaKey (catalogoId or slugify(nome))
-    match /disciplinas_comunidade/{disciplinaKey} {
-      allow get: if isSignedIn() && isValidId(disciplinaKey);
-      allow list: if isAdmin();
-      allow create: if isSignedIn()
-        && isValidId(disciplinaKey)
-        && isValidDisciplinaComunidade(incoming(), disciplinaKey)
-        && incoming().inscritosCount == 1
-        && existsAfter(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid));
-      allow update: if isSignedIn()
-        && isValidId(disciplinaKey)
-        && isValidDisciplinaComunidade(incoming(), disciplinaKey)
-        && incoming().key == existing().key
-        && incoming().diff(existing()).affectedKeys().hasOnly(['inscritosCount', 'updatedAt'])
-        && (
-          (
-            incoming().inscritosCount == existing().inscritosCount + 1
-            && !exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid))
-            && existsAfter(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid))
-          )
-          || (
-            existing().inscritosCount >= 1
-            && incoming().inscritosCount == existing().inscritosCount - 1
-            && exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid))
-            && !existsAfter(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid))
-          )
-        );
-      allow delete: if isAdmin() && isValidId(disciplinaKey);
-
-      match /inscritos/{userId} {
-        allow get: if isValidId(disciplinaKey) && isValidId(userId) && (isOwner(userId) || isAdmin());
-        allow list: if isAdmin();
-        allow create: if isOwner(userId)
-          && isValidId(disciplinaKey)
-          && isValidId(userId)
-          && isValidInscritoDisciplina(incoming(), disciplinaKey, userId)
-          && (
-            exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey))
-            || existsAfter(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey))
-          );
-        allow update: if false;
-        allow delete: if isOwner(userId)
-          && isValidId(disciplinaKey)
-          && isValidId(userId)
-          && exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey));
-      }
-
-      match /eventos_coletivos/{eventKey} {
-        allow get: if isSignedIn() && isValidId(disciplinaKey) && isValidId(eventKey);
-        allow list: if isSignedIn()
-          && isValidId(disciplinaKey)
-          && resource.data.disciplinaKey == disciplinaKey
-          && resource.data.autorUid is string;
-        allow create: if isSignedIn()
-          && isValidId(disciplinaKey)
-          && isValidId(eventKey)
-          && isValidEventoColetivoDisciplina(incoming(), disciplinaKey, eventKey)
-          && incoming().autorUid == request.auth.uid
-          && request.auth.uid in incoming().votosUserIds
-          && incoming().votosUserIds.size() == 1
-          && incoming().contagem == 1
-          && incoming().createdAt == request.time
-          && exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey))
-          && (
-            isAdmin()
-            || exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid))
-          );
-        allow update: if isSignedIn()
-          && isValidId(disciplinaKey)
-          && isValidId(eventKey)
-          && isValidEventoColetivoDisciplina(incoming(), disciplinaKey, eventKey)
-          && incoming().id == existing().id
-          && incoming().disciplinaKey == existing().disciplinaKey
-          && incoming().autorUid == existing().autorUid
-          && incoming().createdAt == existing().createdAt
-          && (
-            (
-              (isAdmin() || existing().autorUid == request.auth.uid)
-              && incoming().votosUserIds == existing().votosUserIds
-              && incoming().contagem == existing().contagem
-              && incoming().diff(existing()).affectedKeys().hasOnly([
-                'disciplinaNome', 'data', 'tipo', 'titulo', 'detalhes',
-                'grupo', 'horario', 'autorNome', 'updatedAt'
-              ])
-            )
-            || (
-              !(request.auth.uid in existing().votosUserIds)
-              && request.auth.uid in incoming().votosUserIds
-              && incoming().votosUserIds.size() == existing().votosUserIds.size() + 1
-              && incoming().votosUserIds.hasAll(existing().votosUserIds)
-              && incoming().diff(existing()).affectedKeys().hasOnly(['votosUserIds', 'contagem', 'updatedAt'])
-              && (
-                isAdmin()
-                || exists(/databases/$(database)/documents/disciplinas_comunidade/$(disciplinaKey)/inscritos/$(request.auth.uid))
-              )
-            )
-          );
-        allow delete: if isValidId(disciplinaKey)
-          && isValidId(eventKey)
-          && (isAdmin() || (isSignedIn() && existing().autorUid == request.auth.uid));
-      }
-    }
-
-    // Shared collective announcements & shared academic events indexed by disciplinaKey
-    match /avisos_coletivos/{avisoId} {
-      allow get: if isSignedIn() && isValidId(avisoId);
-      allow list: if isSignedIn()
-        && resource.data.semestreId is string
-        && resource.data.semestreId.size() <= 32
-        && isValidId(resource.data.disciplinaKey);
-      allow create: if isSignedIn()
-        && isValidId(avisoId)
-        && isValidAvisoColetivo(incoming(), avisoId)
-        && incoming().autorUid == request.auth.uid
-        && incoming().confirmacoes == 1
-        && (!incoming().isOficial || isAdmin())
-        && incoming().createdAt == request.time
-        && (
-          isAdmin()
-          || exists(/databases/$(database)/documents/disciplinas_comunidade/$(incoming().disciplinaKey)/inscritos/$(request.auth.uid))
-        );
-      allow update: if isSignedIn()
-        && isValidId(avisoId)
-        && isValidAvisoColetivo(incoming(), avisoId)
-        && incoming().id == existing().id
-        && incoming().autorUid == existing().autorUid
-        && incoming().disciplinaKey == existing().disciplinaKey
-        && incoming().createdAt == existing().createdAt
-        && (
-          (
-            incoming().isOficial == existing().isOficial
-            && incoming().diff(existing()).affectedKeys().hasOnly(['confirmacoes', 'updatedAt'])
-            && incoming().confirmacoes == existing().confirmacoes + 1
-            && !exists(/databases/$(database)/documents/avisos_coletivos/$(avisoId)/confirmacoes/$(request.auth.uid))
-            && existsAfter(/databases/$(database)/documents/avisos_coletivos/$(avisoId)/confirmacoes/$(request.auth.uid))
-          )
-          || (
-            (isAdmin() || existing().autorUid == request.auth.uid)
-            && (!incoming().isOficial || isAdmin())
-            && incoming().diff(existing()).affectedKeys().hasOnly(['tipo', 'mensagem', 'data', 'autorNome', 'updatedAt'])
-          )
-        );
-      allow delete: if isValidId(avisoId)
-        && (isAdmin() || (isSignedIn() && existing().autorUid == request.auth.uid));
-
-      match /confirmacoes/{userId} {
-        allow get: if isValidId(avisoId) && isValidId(userId) && (isOwner(userId) || isAdmin());
-        allow list: if isAdmin();
-        allow create: if isOwner(userId)
-          && isValidId(avisoId)
-          && isValidId(userId)
-          && incoming().keys().hasAll(['userId', 'avisoId', 'createdAt'])
-          && incoming().keys().hasOnly(['userId', 'avisoId', 'createdAt'])
-          && incoming().userId == userId
-          && incoming().avisoId == avisoId
-          && incoming().createdAt == request.time
-          && exists(/databases/$(database)/documents/avisos_coletivos/$(avisoId));
-        allow update: if false;
-        allow delete: if isAdmin() && isValidId(avisoId) && isValidId(userId);
-      }
-    }
-
-    // Crowd consensus per discipline & date when classmates report "Sem Aula"
-    match /sem_aula_consenso/{consensoId} {
-      allow get: if isSignedIn() && isValidId(consensoId);
-      allow list: if isSignedIn()
-        && resource.data.semestreId is string
-        && resource.data.semestreId.size() <= 32
-        && isValidId(resource.data.disciplinaKey);
-      allow create: if isSignedIn()
-        && isValidId(consensoId)
-        && isValidSemAulaConsenso(incoming(), consensoId)
-        && incoming().votosCount == 1
-        && existsAfter(/databases/$(database)/documents/sem_aula_consenso/$(consensoId)/votos/$(request.auth.uid));
-      allow update: if isSignedIn()
-        && isValidId(consensoId)
-        && isValidSemAulaConsenso(incoming(), consensoId)
-        && incoming().id == existing().id
-        && incoming().disciplinaKey == existing().disciplinaKey
-        && incoming().semestreId == existing().semestreId
-        && incoming().data == existing().data
-        && incoming().diff(existing()).affectedKeys().hasOnly(['votosCount', 'ultimoAutorNome', 'updatedAt'])
-        && (
-          (
-            incoming().votosCount == existing().votosCount + 1
-            && !exists(/databases/$(database)/documents/sem_aula_consenso/$(consensoId)/votos/$(request.auth.uid))
-            && existsAfter(/databases/$(database)/documents/sem_aula_consenso/$(consensoId)/votos/$(request.auth.uid))
-          )
-          || (
-            incoming().votosCount == existing().votosCount - 1
-            && existing().votosCount >= 1
-            && (!('ultimoAutorNome' in existing()) || incoming().ultimoAutorNome == existing().ultimoAutorNome)
-            && exists(/databases/$(database)/documents/sem_aula_consenso/$(consensoId)/votos/$(request.auth.uid))
-            && !existsAfter(/databases/$(database)/documents/sem_aula_consenso/$(consensoId)/votos/$(request.auth.uid))
-          )
-        );
-      allow delete: if isAdmin() && isValidId(consensoId);
-
-      match /votos/{userId} {
-        allow get: if isValidId(consensoId) && isValidId(userId) && (isOwner(userId) || isAdmin());
-        allow list: if isAdmin();
-        allow create: if isOwner(userId)
-          && isValidId(consensoId)
-          && isValidId(userId)
-          && isValidSemAulaVoto(incoming(), consensoId, userId)
-          && (
-            exists(/databases/$(database)/documents/sem_aula_consenso/$(consensoId))
-            || existsAfter(/databases/$(database)/documents/sem_aula_consenso/$(consensoId))
-          );
-        allow update: if false;
-        allow delete: if isOwner(userId)
-          && isValidId(consensoId)
-          && isValidId(userId)
-          && exists(/databases/$(database)/documents/sem_aula_consenso/$(consensoId));
-      }
-    }
+    // Recursos coletivos (disciplinas_comunidade, avisos_coletivos, sem_aula_consenso) ficaram fora
+    // do lançamento: sem regra própria, a negação geral acima bloqueia leitura e escrita para todos.
 
     // User profile & private subcollections (/users/{userId})
+    // Só o dono da conta lê ou escreve aqui. O administrador não tem exceção (decisão de 25/12/2026).
     match /users/{userId} {
-      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
-      allow list: if isAdmin();
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
       allow create: if isOwner(userId)
         && isValidId(userId)
         && isValidUserProfile(incoming(), userId)
@@ -572,23 +258,18 @@ service cloud.firestore {
         && isValidUserProfile(incoming(), userId)
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
+        && isOwner(userId)
+        && incoming().role == existing().role
         && (
-          isAdmin()
-          || (
-            isOwner(userId)
-            && incoming().role == existing().role
-            && (
-              incoming().email == existing().email
-              || (request.auth.token.email != null && incoming().email == request.auth.token.email)
-            )
-            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'periodoAtual', 'percentualPadrao', 'tema', 'updatedAt'])
-          )
-        );
-      allow delete: if isAdmin() && isValidId(userId);
+          incoming().email == existing().email
+          || (request.auth.token.email != null && incoming().email == request.auth.token.email)
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'periodoAtual', 'percentualPadrao', 'tema', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
 
       // User's notification config & FCM token (/users/{userId}/config/notificacoes)
       match /config/{configId} {
-        allow get: if isValidId(userId) && isValidId(configId) && (isOwner(userId) || isAdmin());
+        allow get: if isValidId(userId) && isValidId(configId) && isOwner(userId);
         allow list: if false;
         allow create: if isOwner(userId)
           && isValidId(userId)
@@ -607,7 +288,7 @@ service cloud.firestore {
 
       // User's enrolled subjects (/users/{userId}/materias/{materiaId})
       match /materias/{materiaId} {
-        allow get: if isValidId(userId) && isValidId(materiaId) && (isOwner(userId) || isAdmin());
+        allow get: if isValidId(userId) && isValidId(materiaId) && isOwner(userId);
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(userId)
@@ -624,14 +305,14 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'nome', 'disciplinaKey', 'local', 'periodo', 'horarios', 'blocosAula', 'regraModo',
             'cargaHorariaTotal', 'percentualLimite', 'cotaIsoladaPorDia',
-            'encontrosTotaisSemestre', 'updatedAt'
+            'encontrosTotaisSemestre', 'limiteFaltas', 'horasSemanais', 'updatedAt'
           ]);
         allow delete: if isOwner(userId) && isValidId(userId) && isValidId(materiaId);
       }
 
       // User's attendance / absence records (/users/{userId}/faltas/{faltaId})
       match /faltas/{faltaId} {
-        allow get: if isValidId(userId) && isValidId(faltaId) && (isOwner(userId) || isAdmin());
+        allow get: if isValidId(userId) && isValidId(faltaId) && isOwner(userId);
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(userId)
@@ -658,7 +339,7 @@ service cloud.firestore {
 
       // User's private calendar events (/users/{userId}/eventos/{eventoId})
       match /eventos/{eventoId} {
-        allow get: if isValidId(userId) && isValidId(eventoId) && (isOwner(userId) || isAdmin());
+        allow get: if isValidId(userId) && isValidId(eventoId) && isOwner(userId);
         allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
         allow create: if isOwner(userId)
           && isValidId(userId)

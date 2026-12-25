@@ -32,10 +32,12 @@ import {
   UserMateria,
   UserProfile,
 } from '../types/domain';
+import { LEMBRETE_NOTURNO_ATIVO, TURMA_ATIVA } from '../config';
 import { getPeriodoStyle } from '../utils/attendance';
 import { serializeBackupPayload } from '../utils/backup';
 import { sanitizeAuthorDisplayName } from '../utils/disciplinaKey';
 import { isIosNonStandaloneSafari, NIGHTLY_TIME_OPTIONS } from '../utils/notifications';
+import { SemestresAnteriores } from './SemestresAnteriores';
 
 interface ConfigModalProps {
   open: boolean;
@@ -45,8 +47,10 @@ interface ConfigModalProps {
   isAdmin: boolean;
   semestreConfig: SemestreConfig;
   materias: UserMateria[];
-  faltas: UserFalta[];
-  eventos: UserEvento[];
+  materiasAnteriores: UserMateria[];
+  /** Todos os semestres, para o backup sair completo. */
+  tudo: { materias: UserMateria[]; faltas: UserFalta[]; eventos: UserEvento[] };
+  todayStr: string;
   themeMode: ThemeMode;
   onChangeTheme: (mode: ThemeMode) => void;
   notificationPrefs: NotificationPreferences;
@@ -97,8 +101,9 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
   isAdmin,
   semestreConfig,
   materias,
-  faltas,
-  eventos,
+  materiasAnteriores,
+  tudo,
+  todayStr,
   themeMode,
   onChangeTheme,
   notificationPrefs,
@@ -169,7 +174,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
       setFeedback(
         isPreviewMode
           ? 'Nome e preferências salvos localmente neste navegador.'
-          : 'Nome e preferências sincronizados com seu e-mail e avisos coletivos!'
+          : 'Nome e preferências salvos na sua conta.'
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao salvar preferências.');
@@ -228,9 +233,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
       displayName: previewAuthorName,
       periodoAtual,
       percentualPadrao,
-      materias,
-      faltas,
-      eventos,
+      ...tudo,
     });
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -326,7 +329,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 Configurações e Sincronização
               </h2>
               <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                Tema visual, nome público nos avisos, e-mail e preferências da grade
+                Tema, nome, limite padrão e backup
               </p>
             </div>
           </div>
@@ -490,7 +493,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
               htmlFor="cfg-display-name"
               className="block text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]"
             >
-              Seu nome sincronizado (aparece nos avisos coletivos)
+              Seu nome
             </label>
             <div className="relative">
               <User
@@ -509,6 +512,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] pl-10 pr-3.5 text-sm font-bold text-[#0E1A59] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
               />
             </div>
+            {TURMA_ATIVA && (
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6E9F0]/70 dark:bg-[#0D1644] px-3 py-1.5 text-[11px] font-semibold text-[#475569] dark:text-[#A5B4FC]">
               <Sparkles className="w-3.5 h-3.5 text-[#EC1580] shrink-0" aria-hidden="true" />
               <span>
@@ -518,6 +522,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
                 </strong>
               </span>
             </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -601,6 +606,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
         </form>
 
         {/* Notificações do Cúmplice ("Plantão Noturno") */}
+        {LEMBRETE_NOTURNO_ATIVO && (
         <section className="rounded-2xl bg-[#E6E9F0]/55 dark:bg-[#0D1644] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -719,6 +725,14 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             </p>
           )}
         </section>
+        )}
+
+        <SemestresAnteriores
+          materias={materiasAnteriores}
+          faltas={tudo.faltas}
+          semestreAtual={semestreConfig}
+          todayStr={todayStr}
+        />
 
         {/* Grade & Backup Footer Actions */}
         <div className="pt-3 border-t-[1.5px] border-[#CBD5E1] dark:border-[#24368A] flex flex-wrap items-center justify-between gap-2">

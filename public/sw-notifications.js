@@ -1,8 +1,8 @@
 /* eslint-disable no-restricted-globals */
-// Service Worker extension for faltei. ("Plantão Noturno do Cúmplice")
+// Service Worker extension for Faltei ("Plantão Noturno do Cúmplice")
 
 self.addEventListener('push', (event) => {
-  let title = 'faltei. — Plantão do Cúmplice';
+  let title = 'Faltei';
   let body = 'Confira sua agenda de amanhã e o saldo das suas matérias.';
   let data = { url: '/?tab=hoje', tab: 'hoje' };
 
@@ -47,7 +47,7 @@ self.addEventListener('message', (event) => {
   const payload = event.data;
   if (!payload || payload.type !== 'SHOW_CUMPLICE_NOTIFICATION') return;
 
-  const title = typeof payload.title === 'string' ? payload.title : 'faltei.';
+  const title = typeof payload.title === 'string' ? payload.title : 'Faltei';
   const body = typeof payload.body === 'string' ? payload.body : '';
   const data = payload.data && typeof payload.data === 'object' ? payload.data : { url: '/?tab=hoje', tab: 'hoje' };
 

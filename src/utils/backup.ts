@@ -15,9 +15,10 @@ import {
 } from '../types/domain';
 import { normalizeBlocosFromHorarios } from './attendance';
 import { resolveDisciplinaKey } from './disciplinaKey';
+import { sanitizarLimiteFixo } from './regra';
 
 const VALID_PERIODOS = new Set<PeriodoId>(['1', '2', '3', '4', '5', '6', '7', '8', 'optativa']);
-const VALID_REGRAS = new Set<RegraModo>(['horas_totais', 'diferente_por_dia', 'por_encontros']);
+const VALID_REGRAS = new Set<RegraModo>(['horas_totais', 'diferente_por_dia', 'por_encontros', 'limite_fixo']);
 const VALID_FALTA_TIPOS = new Set<FaltaTipo>(['falta', 'programada', 'sem_aula']);
 const VALID_FALTA_DETALHE = new Set<FaltaDetalheTipo>([
   'dia_completo',
@@ -72,7 +73,9 @@ export interface ValidatedBackupResult {
 }
 
 function makeSafeId(prefix: string, index: number): string {
-  return `${prefix}_imp_${Date.now().toString(36)}_${index}`;
+  // O sorteio evita colisão com os itens de uma restauração anterior, que são apagados em seguida.
+  const sorteio = Math.random().toString(36).slice(2, 8);
+  return `${prefix}_imp_${Date.now().toString(36)}${sorteio}_${index}`;
 }
 
 function isPlainRecord(val: unknown): val is Record<string, unknown> {
@@ -125,7 +128,7 @@ export function parseAndValidateBackupJson(
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    throw new Error('JSON inválido. Verifique se o arquivo foi exportado pelo faltei.');
+    throw new Error('JSON inválido. Verifique se o arquivo foi exportado pelo Faltei.');
   }
 
   if (!isPlainRecord(parsed)) {
@@ -279,6 +282,10 @@ export function parseAndValidateBackupJson(
         1,
         Math.min(400, Math.round(Number(item.encontrosTotaisSemestre) || 30))
       ),
+      ...sanitizarLimiteFixo({
+        limiteFaltas: typeof item.limiteFaltas === 'number' ? item.limiteFaltas : undefined,
+        horasSemanais: typeof item.horasSemanais === 'number' ? item.horasSemanais : undefined,
+      }),
     });
   });
 

@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { CATALOGO_2026_2, SEMESTRE_2026_2 } from '../data/seed2026_2';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { gravar } from '../lib/gravacao';
 import {
   BlocoAula,
   CatalogoDisciplina,
@@ -19,6 +20,7 @@ import {
 } from '../types/domain';
 import { countScheduledMeetings, normalizeBlocosFromHorarios } from '../utils/attendance';
 import { isStale2026Catalog } from '../utils/catalogMatcher';
+import { sanitizarLimiteFixo } from '../utils/regra';
 import { resolveDisciplinaKey, slugifyDisciplinaNome } from '../utils/disciplinaKey';
 import { LocalStateSnapshot, patchLocalState } from './localState';
 import { buildMateriaFromCatalogo, generateDocId, sanitizeHorariosList } from './materiaFactory';
@@ -109,7 +111,11 @@ export function useGradeStore(
         (c) =>
           c.periodo === periodo &&
           (!selectedSet || selectedSet.has(c.id)) &&
-          !materias.some((m) => m.catalogoId === c.id || m.nome === c.nome)
+          // Só o semestre vigente conta: quem repete a disciplina consegue adicioná-la de novo.
+          !materias.some(
+            (m) =>
+              m.semestreId === semestreConfig.id && (m.catalogoId === c.id || m.nome === c.nome)
+          )
       );
       if (toImport.length === 0) return 0;
 
@@ -146,7 +152,7 @@ export function useGradeStore(
             updatedAt: serverTimestamp(),
           });
         }
-        await batch.commit();
+        await gravar(batch.commit());
         for (const item of built) {
           const k = resolveDisciplinaKey(item);
           syncedKeysRef.current.add(`${firebaseUser.uid}:${k}`);
@@ -210,6 +216,7 @@ export function useGradeStore(
         percentualLimite: Math.max(1, Math.min(99, Number(input.percentualLimite) || 25)),
         cotaIsoladaPorDia: Boolean(input.cotaIsoladaPorDia),
         encontrosTotaisSemestre: Math.max(1, Math.min(400, encontros)),
+        ...sanitizarLimiteFixo(input),
       };
 
       if (!firebaseUser) {
@@ -227,11 +234,13 @@ export function useGradeStore(
 
       const path = `users/${firebaseUser.uid}/materias/${id}`;
       try {
-        await setDoc(doc(db, 'users', firebaseUser.uid, 'materias', id), {
-          ...payload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        await gravar(
+          setDoc(doc(db, 'users', firebaseUser.uid, 'materias', id), {
+            ...payload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          })
+        );
         syncedKeysRef.current.add(`${firebaseUser.uid}:${disciplinaKey}`);
         await ensureCommunityEnrollment(
           firebaseUser.uid,
@@ -315,7 +324,11 @@ export function useGradeStore(
             Math.min(400, Number(updates.encontrosTotaisSemestre))
           );
 
-        await updateDoc(doc(db, 'users', firebaseUser.uid, 'materias', materiaId), sanitized);
+        Object.assign(sanitized, sanitizarLimiteFixo(updates));
+
+        await gravar(
+          updateDoc(doc(db, 'users', firebaseUser.uid, 'materias', materiaId), sanitized)
+        );
         if (oldKey && computedNewKey && oldKey !== computedNewKey) {
           const remaining = materias.map((m) =>
             m.id === materiaId ? { ...m, nome: nextNome, disciplinaKey: computedNewKey } : m
@@ -425,31 +438,34 @@ export function useGradeStore(
   const applyDefaultPercentualAll = useCallback(
     async (percentual: number) => {
       const clamped = Math.max(1, Math.min(99, Math.round(percentual)));
-      if (materias.length === 0) return 0;
+      const doSemestre = materias.filter((m) => m.semestreId === semestreConfig.id);
+      if (doSemestre.length === 0) return 0;
 
       if (!firebaseUser) {
-        const next = materias.map((m) => ({ ...m, percentualLimite: clamped }));
+        const next = materias.map((m) =>
+          m.semestreId === semestreConfig.id ? { ...m, percentualLimite: clamped } : m
+        );
         setMaterias(next);
         patchLocalState({ materias: next });
-        return next.length;
+        return doSemestre.length;
       }
 
       const path = `users/${firebaseUser.uid}/materias`;
       try {
         const batch = writeBatch(db);
-        for (const m of materias) {
+        for (const m of doSemestre) {
           batch.update(doc(db, path, m.id), {
             percentualLimite: clamped,
             updatedAt: serverTimestamp(),
           });
         }
-        await batch.commit();
-        return materias.length;
+        await gravar(batch.commit());
+        return doSemestre.length;
       } catch (error) {
         handleFirestoreError(error, OperationType.UPDATE, path);
       }
     },
-    [firebaseUser, materias]
+    [firebaseUser, materias, semestreConfig.id]
   );
 
   return {

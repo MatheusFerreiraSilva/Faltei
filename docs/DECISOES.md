@@ -15,13 +15,34 @@
 | 25/12/2026 | Depois da Fase 1, parar e planejar design e funcionalidades antes de construir |
 | 25/12/2026 | Referências de design recebidas; quer Liquid Glass, animação suave a 60 fps e apresentação no primeiro uso |
 | 25/12/2026 | Quer o tubarão, mascote da Medicina UNIRIO, nas cenas do app |
+| 25/12/2026 | O tubarão será próprio do faltei., fofo e na paleta da faculdade; não pode se parecer com o da atlética |
+| 25/12/2026 | A abertura explica como o app funciona, com efeitos sonoros sincronizados, de preferência em JavaScript |
+| 25/12/2026 | Mascote escolhido: bot azul acetinado, barbatana larga com ponta magenta, só olhos. Descartadas as versões ilustradas e a de vidro |
+| 25/12/2026 | Imagens geradas no Google Flow com Nano Banana 3; animação só em JavaScript, nunca pelo Flow |
+| 25/12/2026 | Toda regra e contexto vai para MD por assunto, como um segundo cérebro (`docs/README.md`) |
+| 25/12/2026 | Demo de 10 segundos aprovada como estilo; a abertura completa terá quase 1 minuto, com voz feminina profissional, música e efeitos, e será a última etapa |
+| 25/12/2026 | Voz gerada no Google AI Studio, sem ElevenLabs |
+| 25/12/2026 | O app faz uma coisa só, contar faltas: simples, intuitivo e com regra fácil de editar por matéria |
+| 25/12/2026 | Primeiro todo o planejamento; a construção só começa depois da aprovação geral |
+| 25/12/2026 | **Plano flagship aprovado.** Fase A liberada |
+| 25/12/2026 | Nome escrito "Faltei", com F maiúsculo, em todo o app |
+| 25/12/2026 | Regra padrão por porcentagem (75% de presença); alternativa por número de faltas, com horas semanais |
+| 25/12/2026 | Aula cancelada não diminui o limite: é como se todos tivessem ido |
+| 25/12/2026 | Só `@edu.unirio.br` entra; única exceção é o Gmail do dono, administrador |
+| 25/12/2026 | Nem o administrador vê faltas de alunos |
+| 25/12/2026 | Continua no Firebase, só no plano gratuito; lembrete com app fechado descartado |
+| 25/12/2026 | Avisos entre colegas fora do lançamento |
+| 25/12/2026 | Mascote substitui o Cúmplice e o ícone |
+| 25/12/2026 | PWA, sem loja; a instalação é pedida antes de o app começar |
+| 25/12/2026 | O app terá termos, aviso de privacidade e conformidade com a lei brasileira (`docs/juridico/`) |
+| 25/12/2026 | Ao concluir cada fase, com testes passando e prints mostrados ao dono, atualizar a `main` no GitHub: é a branch que o dono usa no Google AI Studio (decisão de 25/12/2026). Fase incompleta não vai para a `main` sem o dono pedir. Substitui "merge é só do dono" |
+| 25/12/2026 | Agentes especializados só quando compensarem o custo, e coordenados |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
-2. A cota usa a CH da ementa ou as aulas dadas? Define o efeito de "sem aula".
+2. Matérias de 2h por semana: o limite é 3 em todas? O mapa traz 32h, e 25% disso dá 4 aulas.
 3. São Jorge (23/04) é dia sem aula na Medicina?
-4. Onde o app está publicado e quem publica regras no Firebase?
-5. Já há alunos usando? Se sim, com contas de fora de `@edu.unirio.br`?
-6. Quem não tem e-mail institucional ativo pode usar o modo local?
-7. Quando sai o mapa de aulas de 2027.1?
-8. A atlética autoriza o uso do tubarão oficial no app?
+4. Onde o app está publicado? As regras novas do banco precisam ser publicadas lá.
+5. Quem não tem e-mail institucional ativo pode usar o modo local?
+6. Quando sai o mapa de aulas de 2027.1?
+7. Qual será o canal de contato dos termos? Recomendado: um e-mail só do app, não o pessoal.

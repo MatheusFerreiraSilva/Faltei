@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { gravar } from '../lib/gravacao';
 import { DisciplinaComunidade, UserEvento, UserFalta, UserMateria } from '../types/domain';
 import { parseAndValidateBackupJson } from '../utils/backup';
 import { resolveDisciplinaKey } from '../utils/disciplinaKey';
@@ -83,7 +84,7 @@ export function useCrossStoreActions({
           batch.delete(doc(db, 'users', firebaseUser.uid, 'eventos', ev.id));
         }
         batch.delete(doc(db, 'users', firebaseUser.uid, 'materias', materiaId));
-        await batch.commit();
+        await gravar(batch.commit());
         if (targetKey) {
           await comunidade.leaveCommunityEnrollment(firebaseUser.uid, targetKey, remainingMats);
         }
@@ -101,8 +102,8 @@ export function useCrossStoreActions({
 
     const existingByCatOrName = new Map<string, string>();
     for (const m of grade.materias) {
-      if (m.catalogoId) existingByCatOrName.set(`cat:${m.catalogoId}`, m.id);
-      existingByCatOrName.set(`key:${resolveDisciplinaKey(m)}`, m.id);
+      if (m.catalogoId) existingByCatOrName.set(`${m.semestreId}:cat:${m.catalogoId}`, m.id);
+      existingByCatOrName.set(`${m.semestreId}:key:${resolveDisciplinaKey(m)}`, m.id);
     }
 
     const oldToNewMateriaId = new Map<string, string>();
@@ -110,8 +111,8 @@ export function useCrossStoreActions({
 
     for (const m of stored.materias || []) {
       const existingId =
-        (m.catalogoId ? existingByCatOrName.get(`cat:${m.catalogoId}`) : undefined) ||
-        existingByCatOrName.get(`key:${resolveDisciplinaKey(m)}`);
+        (m.catalogoId ? existingByCatOrName.get(`${m.semestreId}:cat:${m.catalogoId}`) : undefined) ||
+        existingByCatOrName.get(`${m.semestreId}:key:${resolveDisciplinaKey(m)}`);
       if (existingId) {
         oldToNewMateriaId.set(m.id, existingId);
       } else {
@@ -128,13 +129,16 @@ export function useCrossStoreActions({
       }
     }
 
-    const existingFaltaKeys = new Set(attendance.faltas.map((f) => `${f.materiaId}__${f.data}`));
+    // O bloco entra na chave para não perder o segundo turno do mesmo dia.
+    const chaveFalta = (materiaId: string, f: UserFalta) =>
+      `${materiaId}__${f.data}__${f.blocoId || ''}`;
+    const existingFaltaKeys = new Set(attendance.faltas.map((f) => chaveFalta(f.materiaId, f)));
     const newFaltas: UserFalta[] = [];
     for (const f of stored.faltas || []) {
       const mappedMatId = oldToNewMateriaId.get(f.materiaId);
       if (!mappedMatId) continue;
-      if (existingFaltaKeys.has(`${mappedMatId}__${f.data}`)) continue;
-      existingFaltaKeys.add(`${mappedMatId}__${f.data}`);
+      if (existingFaltaKeys.has(chaveFalta(mappedMatId, f))) continue;
+      existingFaltaKeys.add(chaveFalta(mappedMatId, f));
       const { createdAt: _cf, updatedAt: _uf, ...cleanF } = f;
       newFaltas.push({
         ...cleanF,
@@ -267,22 +271,18 @@ export function useCrossStoreActions({
         };
       }
 
+      if (!navigator.onLine) {
+        throw new Error('Restaurar um backup precisa de internet. Conecte-se e tente de novo.');
+      }
       const path = `users/${firebaseUser.uid}`;
       try {
-        // Limpa documentos antigos do usuário em lotes seguros antes de restaurar o snapshot
+        // Os documentos antigos só são apagados depois que os novos estão gravados: uma queda
+        // no meio pode deixar itens repetidos, mas nunca apaga os dados do aluno.
         const deleteRefs = [
           ...attendance.faltas.map((f) => doc(db, 'users', firebaseUser.uid, 'faltas', f.id)),
           ...agenda.eventos.map((e) => doc(db, 'users', firebaseUser.uid, 'eventos', e.id)),
           ...grade.materias.map((m) => doc(db, 'users', firebaseUser.uid, 'materias', m.id)),
         ];
-        for (let i = 0; i < deleteRefs.length; i += 400) {
-          const batch = writeBatch(db);
-          for (const ref of deleteRefs.slice(i, i + 400)) {
-            batch.delete(ref);
-          }
-          await batch.commit();
-        }
-
         // Grava matérias primeiro (para atender às regras Master Gate de faltas/eventos)
         for (let i = 0; i < restored.materias.length; i += 400) {
           const batch = writeBatch(db);
@@ -314,6 +314,14 @@ export function useCrossStoreActions({
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
             });
+          }
+          await batch.commit();
+        }
+
+        for (let i = 0; i < deleteRefs.length; i += 400) {
+          const batch = writeBatch(db);
+          for (const ref of deleteRefs.slice(i, i + 400)) {
+            batch.delete(ref);
           }
           await batch.commit();
         }

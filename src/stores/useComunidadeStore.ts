@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { doc, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { TURMA_ATIVA } from '../config';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   AvisoColetivo,
@@ -34,6 +35,7 @@ export function useComunidadeStore({ firebaseUser, userProfile }: SessionStore) 
       semestreId: string,
       catalogoId?: string
     ) => {
+      if (!TURMA_ATIVA) return;
       const comRef = doc(db, 'disciplinas_comunidade', key);
       const insRef = doc(db, 'disciplinas_comunidade', key, 'inscritos', uid);
       try {
@@ -75,6 +77,7 @@ export function useComunidadeStore({ firebaseUser, userProfile }: SessionStore) 
 
   const leaveCommunityEnrollment = useCallback(
     async (uid: string, key: string, remainingMaterias: UserMateria[]) => {
+      if (!TURMA_ATIVA) return;
       if (remainingMaterias.some((m) => resolveDisciplinaKey(m) === key)) {
         return;
       }
@@ -110,6 +113,7 @@ export function useComunidadeStore({ firebaseUser, userProfile }: SessionStore) 
       },
       semestreId: string
     ) => {
+      if (!TURMA_ATIVA) return;
       const next = { ...comunidadeMap };
       for (const key of change.leave || []) {
         if (!next[key]) continue;
@@ -138,7 +142,7 @@ export function useComunidadeStore({ firebaseUser, userProfile }: SessionStore) 
       active: boolean,
       semestrePadrao: string
     ) => {
-      if (!materia) return;
+      if (!TURMA_ATIVA || !materia) return;
       const disciplinaKey = resolveDisciplinaKey(materia);
       const consensoId = buildSemAulaConsensoId(
         materia.semestreId || semestrePadrao,
@@ -235,6 +239,7 @@ export function useComunidadeStore({ firebaseUser, userProfile }: SessionStore) 
   /** Atualiza o nome do usuário nos avisos que ele já publicou. */
   const renameMyAvisos = useCallback(
     async (displayName: string) => {
+      if (!TURMA_ATIVA) return;
       if (!firebaseUser) {
         const next = rawAvisos.map((a) =>
           a.autorUid === 'local_preview' ? { ...a, autorNome: displayName } : a
@@ -264,6 +269,7 @@ export function useComunidadeStore({ firebaseUser, userProfile }: SessionStore) 
   );
 
   const hydrateComunidade = useCallback((snapshot: LocalStateSnapshot) => {
+    if (!TURMA_ATIVA) return;
     setComunidadeMap(snapshot.comunidadeMap || {});
     setSemAulaConsensoMap(snapshot.semAulaConsensoMap || {});
     setRawAvisos(snapshot.avisosColetivos || []);

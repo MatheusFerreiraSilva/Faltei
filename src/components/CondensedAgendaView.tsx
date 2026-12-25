@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { TURMA_ATIVA } from '../config';
 import {
   BookmarkPlus,
   CalendarCheck,
@@ -777,7 +778,7 @@ export const CondensedAgendaView: React.FC<CondensedAgendaViewProps> = ({
               />
             </div>
 
-            {selectedMateria && (
+            {TURMA_ATIVA && selectedMateria && (
               <label className="flex items-center gap-2 rounded-xl bg-[#E6E9F0]/60 dark:bg-[#0D1644] border border-[#CBD5E1] dark:border-[#24368A] px-3 py-2.5 cursor-pointer">
                 <input
                   type="checkbox"

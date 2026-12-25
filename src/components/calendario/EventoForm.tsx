@@ -1,4 +1,5 @@
 import React from 'react';
+import { TURMA_ATIVA } from '../../config';
 import { Share2 } from 'lucide-react';
 import { UserMateria } from '../../types/domain';
 import { formatDatePtBr } from '../../utils/attendance';
@@ -192,7 +193,7 @@ export const EventoForm: React.FC<EventoFormProps> = ({
       />
     </div>
 
-    {selectedMateria && (
+    {TURMA_ATIVA && selectedMateria && (
       <label className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#0D1644] border border-[#CBD5E1] dark:border-[#24368A] px-3 py-2 cursor-pointer">
         <input
           type="checkbox"

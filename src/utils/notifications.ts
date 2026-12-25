@@ -16,9 +16,10 @@ import {
   formatNumberClean,
   getDiaSemanaFromIso,
   getMateriaBlocos,
-  isFeriado,
   round2,
 } from './attendance';
+import { formatarSaldo } from './regra';
+import { diaSemAula } from './semestre';
 import { getClassSemAulaConsensus, resolveDisciplinaKey } from './disciplinaKey';
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
@@ -96,12 +97,12 @@ export function buildTomorrowDigestNotification(
 
   const tomorrowStr = addDaysIso(todayStr, 1);
   const tomorrowDow = getDiaSemanaFromIso(tomorrowStr);
-  const tomorrowHoliday = isFeriado(tomorrowStr, semestreConfig.feriados);
+  const semAulaAmanha = diaSemAula(tomorrowStr, semestreConfig);
   const statsMap = new Map(statsList.map((s) => [s.materia.id, s]));
 
   // Coleta blocos previstos para amanhã (excluindo domingo, feriado e matérias já marcadas como sem_aula)
   const activeTomorrowClasses =
-    tomorrowDow >= 1 && tomorrowDow <= 6 && !tomorrowHoliday
+    !semAulaAmanha
       ? materias
           .map((materia) => {
             const hasSemAulaPersonal = faltas.some(
@@ -125,15 +126,13 @@ export function buildTomorrowDigestNotification(
           .sort((a, b) => a.horarioInicio.localeCompare(b.horarioInicio))
       : [];
 
-  // 1. Prioridade Máxima: Aula Crítica / Zona Amarela (>= 80% da cota) amanhã
+  // 1. Prioridade máxima: aula crítica amanhã
   if (effectivePrefs.alertasRisco && activeTomorrowClasses.length > 0) {
     const risky = activeTomorrowClasses
       .filter((item) => {
         const s = item.stats;
         if (!s) return false;
         return (
-          s.percentualConsumido >= 80 ||
-          s.zonaAmarela ||
           s.status === 'CRÍTICO' ||
           s.status === 'ESTOURADO'
         );
@@ -145,10 +144,7 @@ export function buildTomorrowDigestNotification(
     if (risky.length > 0) {
       const top = risky[0];
       const st = top.stats!;
-      const margemStr =
-        st.unidade === 'h'
-          ? `${formatNumberClean(st.restanteLivre)}h`
-          : `${formatNumberClean(st.restanteLivre)} enc.`;
+      const margemStr = formatarSaldo(st.restanteLivre, st.unidade);
       return {
         scenario: 'risco',
         title: '🚨 Alerta de sobrevivência para amanhã',

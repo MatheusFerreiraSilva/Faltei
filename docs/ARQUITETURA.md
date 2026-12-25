@@ -8,6 +8,10 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 ## Mapa
 | Caminho | Papel |
 |---|---|
+| `config.ts` | Recursos desligados: turma e lembrete noturno |
+| `lib/gravacao.ts` | Gravação sem esperar o servidor; avisos em `OfflineIndicator.tsx` |
+| `utils/regra.ts`, `components/RegraEditor.tsx` | Regra de falta em frase, usada na Grade e na gaveta |
+| `utils/semestre.ts`, `components/SemestresAnteriores.tsx` | Momento do semestre e histórico |
 | `hooks/useFalteiStore.ts` | Só compõe as stores em uma interface única para as telas |
 | `stores/useSessionStore.ts` | Conta, perfil, tema, modo local |
 | `stores/useGradeStore.ts` | Semestre, catálogo, matérias |
@@ -41,6 +45,9 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 - Ação que mexe em mais de uma store fica em `useCrossStoreActions`.
 - Só a aba Hoje vem no pacote inicial; as outras telas usam `React.lazy` em `App.tsx`.
 
+## Fontes
+Nunito e JetBrains Mono ficam dentro do app (`@fontsource-variable`, licença OFL), só o conjunto latino. Antes vinham do Google e, se a busca travasse, a tela ficava em branco.
+
 ## Ícones
 `public/icon-512.svg` é o original; `pwa-*.png` e `apple-touch-icon.png` são gerados dele. `icon-rounded.svg` é o favicon, `badge-96x96.png` o selo da notificação no Android.
 
@@ -48,4 +55,4 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 - Cada gravação tem dois caminhos (local e nuvem) dentro da mesma store.
 - Pacote inicial: cerca de 360 KB comprimidos (155 app + 205 Firebase), antes 396. O Firebase é necessário já na abertura, por causa do login; só a mensageria carrega depois.
 - `TabGrade.tsx` e `WeeklyScheduleView.tsx` (44 KB cada) ainda não foram divididos.
-- `handleFirestoreError` lança erro dentro de ouvintes e escreve o e-mail do usuário no console.
+- `handleFirestoreError` lança erro dentro de ouvintes.

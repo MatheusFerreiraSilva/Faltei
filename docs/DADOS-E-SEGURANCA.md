@@ -7,10 +7,12 @@ Esquema completo: `firebase-blueprint.json`. Regras: `firestore.rules`.
 |---|---|---|
 | `/config/semestre_atual` | autenticado | admin |
 | `/catalogo_disciplinas/{id}` | autenticado | admin |
-| `/users/{uid}` e `materias`, `faltas`, `eventos`, `config` | dono; admin em parte | dono |
-| `/disciplinas_comunidade/{key}` e `inscritos` | autenticado / dono | inscrito |
-| `/avisos_coletivos/{id}` e `confirmacoes` | autenticado | inscrito, autor, admin |
-| `/sem_aula_consenso/{id}` e `votos` | autenticado | autenticado |
+| `/users/{uid}` e `materias`, `faltas`, `eventos`, `config` | **só o dono da conta** | só o dono da conta |
+| `disciplinas_comunidade`, `avisos_coletivos`, `sem_aula_consenso` | ninguém | ninguém (fora do lançamento) |
+
+**Estas regras só valem depois que o dono publicar `firestore.rules` no Firebase.** Até lá vale a versão antiga, em que o administrador lê dados de alunos e salvar a regra "número de faltas" na nuvem é recusado.
+
+Testes: `regras-teste/firestore.test.mjs`, no emulador, pelo CI (exige Java 21, que o computador do dono não tem). **Ainda não rodaram nenhuma vez.**
 
 Negação por padrão. Admin identificado por e-mail verificado fixo nas regras.
 
@@ -19,10 +21,12 @@ Google ou e-mail e senha, **com qualquer domínio e sem verificação de e-mail*
 
 ## Lacunas conhecidas
 1. Restringir a `@edu.unirio.br` verificado **nas regras**, com exceção para o admin. O parâmetro `hd` do Google é só conveniência visual.
-2. Votar "sem aula" não exige inscrição na disciplina.
-3. Aluno não consegue apagar a própria conta: as regras só permitem ao admin.
-4. Não há aviso de privacidade (LGPD).
-5. A chave web do Firebase é pública por desenho; precisa de restrição por domínio e por API no Google Cloud. Ação do dono.
+2. A regra nova deixa o aluno apagar o próprio perfil; falta o botão em Ajustes (Fase C).
+3. Aviso de privacidade e termos escritos em `juridico/`; faltam revisão, canal de contato e telas.
+4. A chave web do Firebase é pública por desenho; precisa de restrição por domínio e por API no Google Cloud. Ação do dono.
+
+## Gravação
+`src/lib/gravacao.ts`: a tela é liberada em até 400 ms e o envio segue ao fundo. Recusa tardia aparece em aviso. Restaurar backup grava o novo antes de apagar o antigo e exige internet. O registro de erro não leva e-mail nem identificador do aluno.
 
 ## Compatibilidade
 PWAs antigos seguem abertos por dias. Campo ou tipo novo exige: publicar regras primeiro, depois o app, e o app antigo precisa tolerar o valor novo.

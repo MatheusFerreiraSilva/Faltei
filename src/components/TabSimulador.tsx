@@ -9,6 +9,7 @@ import {
   getPeriodoStyle,
   simulateAbsenceRange,
 } from '../utils/attendance';
+import { formatarSaldo } from '../utils/regra';
 
 interface TabSimuladorProps {
   todayStr: string;
@@ -369,7 +370,6 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {resultado.itens.map((item) => {
                   const pStyle = getPeriodoStyle(item.materia.periodo);
-                  const unit = item.antes.unidade === 'h' ? 'h' : ' enc.';
                   return (
                     <div
                       key={item.materia.id}
@@ -390,7 +390,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                           −
                           {item.antes.unidade === 'h'
                             ? `${formatNumberClean(item.horasSimuladas)}h`
-                            : `${item.encontrosSimulados} enc.`}
+                            : formatarSaldo(item.encontrosSimulados, 'encontros')}
                         </span>
                       </div>
 
@@ -398,8 +398,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                         <div>
                           <p className="text-[#475569] dark:text-[#94A3B8] font-semibold">Antes</p>
                           <p className="font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#F8FAFC] mt-0.5">
-                            {formatNumberClean(item.antes.restanteLivre)}
-                            {unit} livres · {item.antes.status}
+                            {formatarSaldo(item.antes.restanteLivre, item.antes.unidade)} · {item.antes.status}
                           </p>
                         </div>
                         <div>
@@ -411,8 +410,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({
                                 : 'text-[#0E1A59] dark:text-[#60A5FA]'
                             }`}
                           >
-                            {formatNumberClean(item.depois.restanteLivre)}
-                            {unit} livres · {item.depois.status}
+                            {formatarSaldo(item.depois.restanteLivre, item.depois.unidade)} · {item.depois.status}
                           </p>
                         </div>
                       </div>

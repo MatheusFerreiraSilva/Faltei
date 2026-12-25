@@ -1,4 +1,4 @@
-# faltei.
+# Faltei
 
 Orçamento de faltas para a Medicina da UNIRIO: quanto ainda dá para faltar em cada matéria, sem reprovar por presença. Do 1º ao 8º período e optativas. Catálogo atual: **2026.2**.
 

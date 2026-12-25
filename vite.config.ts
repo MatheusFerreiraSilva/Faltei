@@ -25,8 +25,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'faltei.',
-          short_name: 'faltei.',
+          name: 'Faltei',
+          short_name: 'Faltei',
           description:
             'Gestor estratégico e bem-humorado de presença e orçamento de faltas para universitários (Medicina UNIRIO 2026.2).',
           theme_color: '#0E1A59',

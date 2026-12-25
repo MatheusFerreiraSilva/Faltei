@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { MateriaStats, SemestreConfig, UserFalta } from '../../types/domain';
 import { addDaysIso, getDynamicHeroGreeting, getWeeksRemaining } from '../../utils/attendance';
+import { momentoDoSemestre } from '../../utils/semestre';
 import { CumpliceIcon, CumpliceMood } from '../CumpliceIcon';
 
 interface ResumoSemestreProps {
@@ -47,14 +48,20 @@ export const ResumoSemestre: React.FC<ResumoSemestreProps> = ({
     <section className="bento-card p-5 sm:p-7 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
         <span className="font-mono tabular-nums">
-          Semestre {semestreConfig.id} · Faltam{' '}
-          <strong className="text-[#0E1A59] dark:text-[#F8FAFC] font-extrabold">
-            {weeksRemaining}
-          </strong>{' '}
-          {weeksRemaining === 1 ? 'semana' : 'semanas'} para o fim
+          Semestre {semestreConfig.id}
+          {momentoDoSemestre(semestreConfig, todayStr) === 'encerrado' && ' · Encerrado'}
+          {momentoDoSemestre(semestreConfig, todayStr) === 'aulas' && (
+            <>
+              {weeksRemaining === 1 ? ' · Falta ' : ' · Faltam '}
+              <strong className="text-[#0E1A59] dark:text-[#F8FAFC] font-extrabold">
+                {weeksRemaining}
+              </strong>{' '}
+              {weeksRemaining === 1 ? 'semana' : 'semanas'} para o fim
+            </>
+          )}
         </span>
         <span className="font-mono tabular-nums font-semibold">
-          {faltasOcorridasTotal} faltas ·{' '}
+          {faltasOcorridasTotal} {faltasOcorridasTotal === 1 ? 'falta' : 'faltas'} ·{' '}
           <span
             className={
               faltasProgramadasTotal > 0
@@ -62,7 +69,7 @@ export const ResumoSemestre: React.FC<ResumoSemestreProps> = ({
                 : ''
             }
           >
-            {faltasProgramadasTotal} programadas
+            {faltasProgramadasTotal} {faltasProgramadasTotal === 1 ? 'programada' : 'programadas'}
           </span>
         </span>
       </div>

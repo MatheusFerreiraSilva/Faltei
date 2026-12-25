@@ -4,18 +4,18 @@ import {
   AvisoColetivo,
   DiaSemana,
   DisciplinaComunidade,
-  Feriado,
   SemAulaConsenso,
   SemestreConfig,
 } from '../../types/domain';
 import { DIA_SEMANA_LABELS, formatDatePtBr, getDiaSemanaFromIso } from '../../utils/attendance';
+import { DiaSemAula } from '../../utils/semestre';
 import { AcaoPublicarAviso, AcaoRegistrarFalta } from '../tabActions';
 import { AulaCard, AulaDoDia } from './AulaCard';
 
 interface AulasDoDiaProps {
   todayStr: string;
   selectedDayStr: string;
-  selectedHoliday: Feriado | undefined;
+  diaLivre: DiaSemAula | null;
   aulasDoDia: AulaDoDia[];
   semestreConfig: SemestreConfig;
   comunidadeMap: Record<string, DisciplinaComunidade>;
@@ -32,7 +32,7 @@ interface AulasDoDiaProps {
 export const AulasDoDia: React.FC<AulasDoDiaProps> = ({
   todayStr,
   selectedDayStr,
-  selectedHoliday,
+  diaLivre,
   aulasDoDia,
   semestreConfig,
   comunidadeMap,
@@ -78,15 +78,15 @@ export const AulasDoDia: React.FC<AulasDoDiaProps> = ({
         )}
       </div>
 
-      {selectedHoliday ? (
+      {diaLivre ? (
         <div className="rounded-2xl bg-[#E6E9F0]/60 dark:bg-[#142263] border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] p-5 flex items-center gap-3">
           <Sparkles className="w-5 h-5 text-[#EC1580] shrink-0" aria-hidden="true" />
           <div>
             <p className="text-sm font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]">
-              Feriado: {selectedHoliday.nome}
+              {diaLivre.titulo}
             </p>
             <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-              Sem aulas regulares no calendário acadêmico. Sua cota está intacta.
+              {diaLivre.texto}
             </p>
           </div>
         </div>

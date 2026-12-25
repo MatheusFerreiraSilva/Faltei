@@ -23,7 +23,7 @@ Limites: no iOS a web não agenda alarmes em segundo plano sem servidor de push;
 O app é apoio à decisão. O registro oficial de frequência é o da universidade.
 
 ## Brand Commitments
-- Nome: `faltei.`, minúsculo, com ponto magenta.
+- Nome: "Faltei", com F maiúsculo. No logotipo, com ponto magenta.
 - Mascote: o Cúmplice (`CumpliceIcon.tsx`), com 5 humores: seguro, programado, atenção, crítico, sem aula.
 - Paleta da UNIRIO já presente no app (azul-marinho e magenta).
 - Voz: cúmplice e bem-humorada. A piada nunca esconde o número nem suaviza um risco real.

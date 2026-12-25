@@ -81,7 +81,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
     simHoras >= 16
       ? 'Estourado! Hora de negociar atestado'
       : simHoras >= 12
-      ? 'Zona Amarela — modo contenção!'
+      ? 'Atenção: o saldo está acabando'
       : 'Margem verde e café garantido';
 
   const handleGoogle = async () => {
@@ -291,7 +291,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2.5">
                   <span className="text-3xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC] leading-none">
-                    faltei<span className="text-[#EC1580]">.</span>
+                    Faltei<span className="text-[#EC1580]">.</span>
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-[#0E1A59] dark:bg-[#142263] text-white dark:text-[#A5B4FC] border border-transparent dark:border-[#24368A] text-[10px] font-mono font-extrabold uppercase tracking-wider">
                     MED UNIRIO • SEMESTRE 2026.2
@@ -309,7 +309,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </h1>
               <p className="text-base font-semibold text-[#475569] dark:text-[#A5B4FC] leading-relaxed max-w-2xl">
                 O único app que calcula quantas aulas de Semiologia você pode matar antes da pauta
-                virar um alerta vermelho — com grade horária proporcional e radar da turma.
+                virar um alerta vermelho — com grade horária proporcional e simulador.
               </p>
             </div>
 
@@ -406,22 +406,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 </p>
               </div>
 
-              {/* Mini Card 3: Radar da Turma Preview */}
+              {/* Privacidade */}
               <div className="col-span-6 bento-card p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DCFCE7] dark:bg-emerald-500/20 text-[#15803D] dark:text-emerald-200 text-[10px] font-extrabold">
                     <Users className="w-3 h-3" aria-hidden="true" />
-                    Radar da Turma
+                    Só você vê
                   </span>
                   <span className="font-mono tabular-nums text-[10px] font-bold text-[#15803D] dark:text-emerald-300">
-                    Ao vivo
+                    Privado
                   </span>
                 </div>
                 <p className="text-xs font-black text-[#0E1A59] dark:text-[#F8FAFC]">
-                  4 colegas marcaram “Sem Aula” hoje
+                  Suas faltas são só suas
                 </p>
                 <p className="text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
-                  Não gaste condução nem sua cota à toa.
+                  Nenhum colega consegue ver o que você registra.
                 </p>
               </div>
             </div>
@@ -514,7 +514,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <CumpliceIcon mood="seguro" size={80} />
             <div>
               <h1 className="text-3xl font-black tracking-tight leading-none">
-                faltei<span className="text-[#EC1580]">.</span>
+                Faltei<span className="text-[#EC1580]">.</span>
               </h1>
               <p className="text-xs font-extrabold uppercase tracking-widest text-indigo-200 mt-1">
                 Medicina UNIRIO
@@ -534,9 +534,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </p>
             </div>
             <div className="min-w-[235px] snap-center rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-3 space-y-1">
-              <p className="text-[11px] font-black text-emerald-300">Radar Sem Aula</p>
+              <p className="text-[11px] font-black text-emerald-300">Só você vê</p>
               <p className="text-[11px] font-semibold text-indigo-100 leading-snug">
-                Veja quando colegas confirmam aula cancelada e poupe sua cota.
+                Suas faltas são só suas. Nenhum colega consegue ver.
               </p>
             </div>
             <div className="min-w-[235px] snap-center rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-3 space-y-1">
@@ -625,7 +625,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 id="pwa-guide-title"
                 className="text-base font-black text-[#0E1A59] dark:text-[#F8FAFC]"
               >
-                Instalar faltei. na Tela de Início
+                Instalar o Faltei na Tela de Início
               </h3>
               <button
                 type="button"

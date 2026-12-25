@@ -12,7 +12,9 @@ import {
   UserFalta,
   UserMateria,
 } from '../types/domain';
-import { getDiaSemanaFromIso, getMateriaBlocos, isFeriado } from '../utils/attendance';
+import { LEMBRETE_NOTURNO_ATIVO, TURMA_ATIVA } from '../config';
+import { getDiaSemanaFromIso, getMateriaBlocos } from '../utils/attendance';
+import { diaSemAula } from '../utils/semestre';
 import { CumpliceMood } from './CumpliceIcon';
 import { AcaoPublicarAviso, AcaoRegistrarFalta } from './tabActions';
 import { AulaDoDia } from './hoje/AulaCard';
@@ -94,10 +96,13 @@ export const TabHoje: React.FC<TabHojeProps> = ({
   useFollowToday(todayStr, setSelectedDayStr);
 
   const selectedDow = getDiaSemanaFromIso(selectedDayStr);
-  const selectedHoliday = isFeriado(selectedDayStr, semestreConfig.feriados);
+  const diaLivre = useMemo(
+    () => diaSemAula(selectedDayStr, semestreConfig),
+    [selectedDayStr, semestreConfig]
+  );
 
   const aulasDoDia = useMemo(() => {
-    if (selectedDow === 0 || selectedHoliday) return [];
+    if (diaLivre) return [];
     const list: AulaDoDia[] = [];
 
     const statsMap = new Map(statsList.map((s) => [s.materia.id, s]));
@@ -120,17 +125,17 @@ export const TabHoje: React.FC<TabHojeProps> = ({
       }
     }
     return list.sort((a, b) => a.horarioInicio.localeCompare(b.horarioInicio));
-  }, [faltas, materias, selectedDayStr, selectedDow, selectedHoliday, statsList]);
+  }, [faltas, materias, selectedDayStr, selectedDow, diaLivre, statsList]);
 
   const dayMood: CumpliceMood = useMemo(() => {
-    if (selectedHoliday || (selectedDayStr !== todayStr && aulasDoDia.length === 0)) {
+    if (diaLivre || (selectedDayStr !== todayStr && aulasDoDia.length === 0)) {
       return 'sem_aula';
     }
     if (aulasDoDia.some((a) => a.registros.some((r) => r.tipo === 'programada'))) {
       return 'programado';
     }
     return heroMood;
-  }, [aulasDoDia, heroMood, selectedDayStr, selectedHoliday, todayStr]);
+  }, [aulasDoDia, heroMood, selectedDayStr, diaLivre, todayStr]);
 
   if (materias.length === 0) {
     return (
@@ -152,14 +157,16 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         faltas={faltas}
         mood={dayMood}
       />
-      <BannerNotificacoes
-        notificationPrefs={notificationPrefs}
-        onActivateNotifications={onActivateNotifications}
-      />
+      {LEMBRETE_NOTURNO_ATIVO && (
+        <BannerNotificacoes
+          notificationPrefs={notificationPrefs}
+          onActivateNotifications={onActivateNotifications}
+        />
+      )}
       <AulasDoDia
         todayStr={todayStr}
         selectedDayStr={selectedDayStr}
-        selectedHoliday={selectedHoliday}
+        diaLivre={diaLivre}
         aulasDoDia={aulasDoDia}
         semestreConfig={semestreConfig}
         comunidadeMap={comunidadeMap}
@@ -183,6 +190,7 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         faltas={faltas}
         onOpenSimulador={onOpenSimulador}
       />
+      {TURMA_ATIVA && (
       <AvisosTurma
         todayStr={todayStr}
         materias={materias}
@@ -199,6 +207,7 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         onOpenCalendarioDate={onOpenCalendarioDate}
         onOpenConfig={onOpenConfig}
       />
+      )}
       <RadarSemana
         todayStr={todayStr}
         selectedDayStr={selectedDayStr}

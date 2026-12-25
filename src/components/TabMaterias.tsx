@@ -9,6 +9,8 @@ import {
 } from '../utils/attendance';
 import { getEnrolledCountForMateria } from '../utils/disciplinaKey';
 
+import { formatarSaldo } from '../utils/regra';
+
 interface TabMateriasProps {
   statsList: MateriaStats[];
   comunidadeMap: Record<string, DisciplinaComunidade>;
@@ -132,7 +134,7 @@ export const TabMaterias: React.FC<TabMateriasProps> = ({
               className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-[#0E1A59] dark:bg-[#142263] border border-transparent dark:border-[#3B52B8] text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 hover:bg-[#14267D] dark:hover:border-[#60A5FA] transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#EC1580]" aria-hidden="true" />
-              <span>faltei. Wrapped</span>
+              <span>Faltei Wrapped</span>
             </button>
           )}
         </div>
@@ -204,7 +206,7 @@ export const TabMaterias: React.FC<TabMateriasProps> = ({
                     </div>
                   </div>
 
-                  {/* Tradução humana + Zona Amarela (>= 80%) */}
+                  {/* Saldo em palavras */}
                   <div className="space-y-1.5">
                     {stats.zonaAmarela && (
                       <div className="rounded-xl bg-amber-100 text-amber-900 border border-amber-400 dark:bg-amber-500/15 dark:border-amber-400/60 dark:text-amber-300 px-2.5 py-1.5 text-[11px] font-extrabold flex items-start gap-1.5 leading-snug">
@@ -213,9 +215,7 @@ export const TabMaterias: React.FC<TabMateriasProps> = ({
                           aria-hidden="true"
                         />
                         <span>
-                          Zona Amarela: restam apenas {formatNumberClean(stats.restanteLivre)}
-                          {stats.unidade === 'h' ? 'h' : ' enc.'} livres — entre em modo de
-                          contenção
+                          Atenção: seu saldo é de {formatarSaldo(stats.restanteLivre, stats.unidade)}
                         </span>
                       </div>
                     )}
@@ -239,10 +239,8 @@ export const TabMaterias: React.FC<TabMateriasProps> = ({
                             : 'text-[#0E1A59] dark:text-[#F8FAFC] font-bold'
                         }
                       >
-                        {formatNumberClean(stats.consumidoTotal)}
-                        {stats.unidade === 'h' ? 'h' : ' enc.'} /{' '}
-                        {formatNumberClean(stats.limiteTotal)}
-                        {stats.unidade === 'h' ? 'h' : ' enc.'} usadas
+                        {formatNumberClean(stats.consumidoTotal)} de{' '}
+                        {formatarSaldo(stats.limiteTotal, stats.unidade)}
                       </span>
                       <span className="text-[#475569] dark:text-[#A5B4FC] font-bold">
                         {Math.round(stats.percentualConsumido)}%
@@ -260,7 +258,7 @@ export const TabMaterias: React.FC<TabMateriasProps> = ({
                           )}%`,
                         }}
                         className={
-                          stats.percentualConsumido >= 75 || stats.status === 'ESTOURADO'
+                          isCritica
                             ? 'bg-[#EC1580] h-full'
                             : 'bg-[#0E1A59] dark:bg-[#60A5FA] h-full'
                         }

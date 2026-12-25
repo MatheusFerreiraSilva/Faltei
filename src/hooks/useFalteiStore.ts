@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY_SNAPSHOT, loadPreviewSnapshot } from '../stores/previewSeed';
 import { useAgendaStore } from '../stores/useAgendaStore';
 import { useAttendanceStore } from '../stores/useAttendanceStore';
@@ -9,6 +9,7 @@ import { useNotificationStore } from '../stores/useNotificationStore';
 import { useSessionStore } from '../stores/useSessionStore';
 import { useTurma } from '../stores/useTurma';
 import { DEFAULT_NOTIFICATION_PREFS } from '../utils/notifications';
+import { separarPorSemestre } from '../utils/semestre';
 import { createSingleFlight } from '../utils/singleFlight';
 import { useTodayStr } from './useTodayStr';
 
@@ -18,16 +19,29 @@ export function useFalteiStore() {
   const session = useSessionStore();
   const comunidade = useComunidadeStore(session);
   const grade = useGradeStore(session, comunidade);
-  const { materias, semestreConfig } = grade;
-  const attendance = useAttendanceStore(session, comunidade, materias, semestreConfig.id);
+  const { semestreConfig } = grade;
+  // As telas veem só o semestre vigente; os anteriores ficam guardados para consulta.
+  const { atuais: materias, anteriores: materiasAnteriores } = useMemo(
+    () => separarPorSemestre(grade.materias, semestreConfig.id),
+    [grade.materias, semestreConfig.id]
+  );
+  const attendance = useAttendanceStore(session, comunidade, grade.materias, semestreConfig.id);
   const agenda = useAgendaStore(session, semestreConfig.id);
+  const eventos = useMemo(
+    () => separarPorSemestre(agenda.eventos, semestreConfig.id).atuais,
+    [agenda.eventos, semestreConfig.id]
+  );
+  const faltas = useMemo(() => {
+    const ids = new Set(materias.map((m) => m.id));
+    return attendance.faltas.filter((f) => ids.has(f.materiaId));
+  }, [attendance.faltas, materias]);
   const turma = useTurma(session, comunidade, materias, semestreConfig.id);
   const notifications = useNotificationStore(session, {
     todayStr,
     semestreConfig,
     materias,
-    faltas: attendance.faltas,
-    eventos: agenda.eventos,
+    faltas,
+    eventos,
     avisosColetivos: turma.avisosColetivos,
     semAulaConsensoMap: comunidade.semAulaConsensoMap,
   });
@@ -114,6 +128,9 @@ export function useFalteiStore() {
     semestreConfig,
     catalogo: grade.catalogo,
     materias,
+    materiasAnteriores,
+    /** Tudo o que o aluno tem, de todos os semestres: usado no backup e no histórico. */
+    tudo: { materias: grade.materias, faltas: attendance.faltas, eventos: agenda.eventos },
     importPeriodo,
     addMateria,
     updateMateria: grade.updateMateria,
@@ -121,13 +138,13 @@ export function useFalteiStore() {
     publishCatalogUpdate: grade.publishCatalogUpdate,
     applyDefaultPercentualAll: grade.applyDefaultPercentualAll,
 
-    faltas: attendance.faltas,
+    faltas,
     recordFalta: attendance.recordFalta,
     updateFaltaTipo: attendance.updateFaltaTipo,
     deleteFalta: attendance.deleteFalta,
     bulkProgramFaltas: attendance.bulkProgramFaltas,
 
-    eventos: agenda.eventos,
+    eventos,
     addEvento,
     deleteEvento: agenda.deleteEvento,
 

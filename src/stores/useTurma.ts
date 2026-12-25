@@ -10,6 +10,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
+import { TURMA_ATIVA } from '../config';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   AvisoColetivo,
@@ -65,7 +66,7 @@ export function useTurma(
   }, [materias, semestreId]);
 
   useEffect(() => {
-    if (!authReady || !firebaseUser || enrolledKeys.length === 0) return;
+    if (!TURMA_ATIVA || !authReady || !firebaseUser || enrolledKeys.length === 0) return;
 
     // Ensure every enrolled discipline (including manual slugified ones) is synced once per session
     for (const item of enrolledKeys) {
@@ -186,6 +187,7 @@ export function useTurma(
       tipo: AvisoColetivoTipo;
       mensagem: string;
     }) => {
+      if (!TURMA_ATIVA) return;
       const disciplinaKey = resolveDisciplinaKey(params.materia);
       const id = generateDocId('avs');
       const msg = params.mensagem.trim().slice(0, 240);

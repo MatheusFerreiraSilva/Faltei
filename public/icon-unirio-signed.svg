@@ -16,7 +16,7 @@
     <path d="M168 206Q256 220 344 206C338 296 174 296 168 206Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
   </g>
   <text x="256" y="376" text-anchor="middle" fill="#FFFFFF" font-family="'Nunito', system-ui, sans-serif" font-weight="900" font-size="78" letter-spacing="-2">
-    faltei<tspan fill="#EC1580">.</tspan>
+    Faltei<tspan fill="#EC1580">.</tspan>
   </text>
   <rect x="132" y="402" width="248" height="44" rx="22" fill="#EC1580"/>
   <text x="256" y="431" text-anchor="middle" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="22" letter-spacing="3">

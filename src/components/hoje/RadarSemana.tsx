@@ -5,8 +5,8 @@ import {
   DIA_SEMANA_LABELS,
   getDiaSemanaFromIso,
   getWeekDatesIso,
-  isFeriado,
 } from '../../utils/attendance';
+import { diaSemAula } from '../../utils/semestre';
 
 interface RadarSemanaProps {
   todayStr: string;
@@ -82,9 +82,9 @@ export const RadarSemana: React.FC<RadarSemanaProps> = ({
       <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {weekDates.map((dStr) => {
           const dow = getDiaSemanaFromIso(dStr) as DiaSemana;
-          const holiday = isFeriado(dStr, semestreConfig.feriados);
+          const diaLivre = diaSemAula(dStr, semestreConfig);
           const hasClass =
-            !holiday && materias.some((m) => m.horarios.some((h) => h.diaSemana === dow));
+            !diaLivre && materias.some((m) => m.horarios.some((h) => h.diaSemana === dow));
           const hasProgramada = faltas.some((f) => f.data === dStr && f.tipo === 'programada');
           const hasFalta = faltas.some((f) => f.data === dStr && f.tipo === 'falta');
           const isSelected = selectedDayStr === dStr;
@@ -118,8 +118,8 @@ export const RadarSemana: React.FC<RadarSemanaProps> = ({
                   !isSelected && hasProgramada ? 'text-[#BE185D] dark:text-[#FF70B8]' : ''
                 }`}
               >
-                {holiday
-                  ? 'Feriado'
+                {diaLivre
+                  ? diaLivre.rotulo
                   : hasProgramada
                   ? 'Folga'
                   : hasFalta

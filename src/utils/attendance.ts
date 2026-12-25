@@ -17,6 +17,8 @@ import {
   UserFalta,
   UserMateria,
 } from '../types/domain';
+import { formatarSaldo } from './regra';
+import { diaSemAula, momentoDoSemestre } from './semestre';
 
 export interface PeriodoVisualStyle {
   label: string;
@@ -270,16 +272,18 @@ export function getComicAlertByStatus(
       return 'Fim da linha: cota estourada. A partir de agora você é patrimônio histórico da sala de aula.';
     case 'CRÍTICO':
       if (encontrosRestantes <= 0) {
-        return 'Modo sobrevivência: acabou a folga. Mais uma falta e a cota estoura.';
+        return 'Acabou a folga: a próxima falta já passa do limite.';
       }
       if (encontrosRestantes === 1) {
-        return 'Modo sobrevivência: só sobrou 1 falta. Se pisar fora de casa hoje, já era.';
+        return 'Só dá para faltar mais 1 aula. Guarde para uma emergência.';
       }
       return `Modo sobrevivência em ${materiaNome || 'campo minado'}: margem no osso. Respira e vai pra aula.`;
     case 'ATENÇÃO':
       return 'Sinal amarelo: o professor já começou a decorar seu rosto. Administre com sabedoria.';
     case 'SEGURO':
     default:
+      if (encontrosRestantes <= 0) return 'Aqui não cabe nenhuma falta de aula inteira.';
+      if (encontrosRestantes === 1) return 'Nenhum susto ainda, mas aqui só cabe 1 falta.';
       return 'Saldo folgado. Dá pra dormir até mais tarde sem peso na consciência.';
   }
 }
@@ -512,14 +516,15 @@ function buildHumanTranslation(
 ): string {
   if (unidade === 'encontros') {
     const inteiros = Math.max(0, Math.floor(restanteLivre));
-    if (inteiros === 0) {
-      return `Restam 0 encontros livres · Faltam ${aulasRestantesSemestre} aulas para acabar o semestre`;
-    }
-    return `Restam ${inteiros} ${inteiros === 1 ? 'encontro livre' : 'encontros livres'} · Faltam ${aulasRestantesSemestre} aulas para acabar o semestre`;
+    const saldo =
+      inteiros === 0
+        ? 'Não dá mais para faltar'
+        : `${inteiros === 1 ? 'Resta' : 'Restam'} ${formatarSaldo(inteiros, 'encontros')}`;
+    return saldo;
   }
 
   if (restanteLivre <= 0) {
-    return `Restam 0h livres · Faltam ${aulasRestantesSemestre} aulas para acabar o semestre`;
+    return 'Restam 0h livres';
   }
 
   if (materia.regraModo === 'diferente_por_dia' && materia.cotaIsoladaPorDia && subCotas.length > 0) {
@@ -573,18 +578,28 @@ export function calculateMateriaStats(
 
   const pctLimite = materia.percentualLimite > 0 ? materia.percentualLimite : 25;
 
-  if (materia.regraModo === 'por_encontros') {
-    const encontrosBase =
-      materia.encontrosTotaisSemestre && materia.encontrosTotaisSemestre > 0
-        ? materia.encontrosTotaisSemestre
-        : Math.max(
-            1,
-            countScheduledMeetings(materia.horarios, semestre.dataInicio, semestre.dataFim, semestre.feriados)
-          );
-    const encontrosEfetivos = Math.max(1, encontrosBase - aulasCanceladas.length);
-    const limiteTotal = Math.floor((encontrosEfetivos * pctLimite) / 100);
-    const consumidoConfirmado = faltasConfirmadas.length;
-    const consumidoProgramado = faltasProgramadas.length;
+  // Aula cancelada nunca reduz o limite: é como se todos tivessem ido (decisão do dono, 25/12/2026).
+  if (materia.regraModo === 'por_encontros' || materia.regraModo === 'limite_fixo') {
+    let limiteTotal: number;
+    if (materia.regraModo === 'limite_fixo') {
+      limiteTotal = Math.max(0, Math.floor(materia.limiteFaltas ?? 0));
+    } else {
+      const encontrosBase =
+        materia.encontrosTotaisSemestre && materia.encontrosTotaisSemestre > 0
+          ? materia.encontrosTotaisSemestre
+          : Math.max(
+              1,
+              countScheduledMeetings(materia.horarios, semestre.dataInicio, semestre.dataFim, semestre.feriados)
+            );
+      limiteTotal = Math.floor((encontrosBase * pctLimite) / 100);
+    }
+    // Conta dias, não registros: dois turnos perdidos no mesmo dia são uma falta.
+    const diasFaltados = new Set(faltasConfirmadas.map((f) => f.data));
+    const diasProgramados = new Set(
+      faltasProgramadas.map((f) => f.data).filter((d) => !diasFaltados.has(d))
+    );
+    const consumidoConfirmado = diasFaltados.size;
+    const consumidoProgramado = diasProgramados.size;
     const consumidoTotal = consumidoConfirmado + consumidoProgramado;
     const restanteRaw = limiteTotal - consumidoTotal;
     const restanteLivre = Math.max(0, restanteRaw);
@@ -602,8 +617,8 @@ export function calculateMateriaStats(
       status = 'ATENÇÃO';
     }
 
-    const zonaAmarela = percentualConsumido >= 80 && status !== 'ESTOURADO';
-    const zonaCriticaTerracota = percentualConsumido >= 75 || status === 'CRÍTICO' || status === 'ESTOURADO';
+    const zonaAmarela = status === 'ATENÇÃO';
+    const zonaCriticaTerracota = status === 'CRÍTICO' || status === 'ESTOURADO';
 
     return {
       materia,
@@ -628,9 +643,7 @@ export function calculateMateriaStats(
   }
 
   // Modo horas_totais ou diferente_por_dia
-  const horasSemAula = aulasCanceladas.reduce((acc, f) => acc + getEffectiveFaltaHoras(f), 0);
-  const cargaEfetiva = Math.max(1, materia.cargaHorariaTotal - horasSemAula);
-  const limiteTotal = round2((cargaEfetiva * pctLimite) / 100);
+  const limiteTotal = round2((Math.max(1, materia.cargaHorariaTotal) * pctLimite) / 100);
 
   const consumidoConfirmado = round2(
     faltasConfirmadas.reduce((acc, f) => acc + getEffectiveFaltaHoras(f), 0)
@@ -656,11 +669,8 @@ export function calculateMateriaStats(
   if (materia.regraModo === 'diferente_por_dia') {
     const countsByDay = countMeetingsByWeekday(materia.horarios, semestre);
     subCotasPorDia = dayLoads.map((dl) => {
-      const dayCancelHoras = aulasCanceladas
-        .filter((f) => f.diaSemana === dl.diaSemana)
-        .reduce((a, b) => a + getEffectiveFaltaHoras(b), 0);
       const dayMeetings = countsByDay[dl.diaSemana] || 1;
-      const dayTotalHoras = Math.max(dl.totalHoras, dayMeetings * dl.totalHoras - dayCancelHoras);
+      const dayTotalHoras = dayMeetings * dl.totalHoras;
       const dayLimite = round2((dayTotalHoras * pctLimite) / 100);
       const dayUsadas = round2(
         faltasConfirmadas
@@ -725,8 +735,8 @@ export function calculateMateriaStats(
     status = 'SEGURO';
   }
 
-  const zonaAmarela = effectivePct >= 80 && status !== 'ESTOURADO';
-  const zonaCriticaTerracota = effectivePct >= 75 || status === 'CRÍTICO' || status === 'ESTOURADO';
+  const zonaAmarela = status === 'ATENÇÃO';
+  const zonaCriticaTerracota = status === 'CRÍTICO' || status === 'ESTOURADO';
 
   return {
     materia,
@@ -769,6 +779,24 @@ export function getDynamicHeroGreeting(
   semestre: SemestreConfig,
   todayStr: string
 ): { headline: string; subline: string } {
+  const momento = momentoDoSemestre(semestre, todayStr);
+  if (momento === 'encerrado') {
+    const passaram = statsList.filter((s) => s.status === 'ESTOURADO').length;
+    return {
+      headline: 'O semestre acabou. Pode descansar.',
+      subline:
+        passaram > 0
+          ? `${passaram} ${passaram === 1 ? 'matéria passou' : 'matérias passaram'} do limite de faltas. Confira com a secretaria.`
+          : 'Nenhuma matéria passou do limite de faltas.',
+    };
+  }
+  if (momento === 'antes') {
+    return {
+      headline: 'As aulas ainda não começaram.',
+      subline: `Começam em ${formatDatePtBr(semestre.dataInicio)}. Aproveite para conferir a sua grade.`,
+    };
+  }
+
   const weekDates = getWeekDatesIso(todayStr);
   const weekSet = new Set(weekDates);
   const dow = getDiaSemanaFromIso(todayStr);
@@ -794,12 +822,15 @@ export function getDynamicHeroGreeting(
 
   if (isSexta || isVesperaFeriado) {
     const criticas = statsList.filter((s) => s.status === 'CRÍTICO' || s.status === 'ESTOURADO').length;
+    if (criticas > 0) {
+      return {
+        headline: 'Sextou, mas com cuidado.',
+        subline: `${criticas} ${criticas === 1 ? 'matéria está' : 'matérias estão'} no limite de faltas.`,
+      };
+    }
     return {
       headline: 'Sextou com saldo positivo. Vai encarar a chamada ou ativar o modo fantasma?',
-      subline:
-        criticas > 0
-          ? `Só cuidado: ${criticas} matéria(s) já acenderam o alerta magenta.`
-          : 'Todas as suas matérias estão em zona segura por enquanto.',
+      subline: 'Nenhuma matéria está no limite de faltas.',
     };
   }
 
@@ -831,7 +862,7 @@ export function simulateAbsenceRange(
     const fer = holidayMap.get(cursor);
     if (fer) {
       feriadosNoPeriodo.push(fer);
-    } else if (dow >= 1 && dow <= 6) {
+    } else if (dow >= 1 && dow <= 6 && momentoDoSemestre(semestre, cursor) === 'aulas') {
       diasUteisSelecionados.push(cursor);
     }
     cursor = addDaysIso(cursor, 1);
@@ -891,17 +922,20 @@ export function simulateAbsenceRange(
 
   if (itens.length === 0) {
     vereditoTitulo = 'Nenhuma aula afetada';
-    vereditoTexto =
-      feriadosNoPeriodo.length > 0
-        ? 'Você escolheu dias sem aula na sua grade ou já é feriado oficial.'
-        : 'Nenhuma das suas disciplinas cadastradas acontece nesse intervalo.';
+    const motivo = diasUteisSelecionados.length === 0 ? diaSemAula(start, semestre) : null;
+    if (motivo?.motivo === 'feriado') {
+      vereditoTexto = `É ${motivo.titulo.replace('Feriado', 'feriado')}. Sua falta não conta.`;
+    } else {
+      vereditoTexto =
+        motivo?.texto || 'Nenhuma das suas matérias tem aula para faltar nessas datas.';
+    }
   } else if (estouradas.length > 0) {
     const primeira = estouradas[0];
-    const unidadeLabel = primeira.depois.unidade === 'h' ? 'horas' : 'encontros';
     vereditoTitulo = 'Alerta vermelho: reprovação à vista!';
-    vereditoTexto = `Você estoura o limite em ${primeira.materia.nome} por ${formatNumberClean(
-      primeira.depois.excedidoPor
-    )} ${unidadeLabel}. Melhor repensar a viagem.`;
+    vereditoTexto = `Você estoura o limite em ${primeira.materia.nome} por ${formatarSaldo(
+      primeira.depois.excedidoPor,
+      primeira.depois.unidade
+    )}. Melhor repensar a viagem.`;
     vereditoRisco = 'perigo';
   } else if (criticas.length > 0) {
     vereditoTitulo = 'Passa raspando na trave';

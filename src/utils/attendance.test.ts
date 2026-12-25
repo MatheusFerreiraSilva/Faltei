@@ -122,7 +122,7 @@ test('2026.2 seed has exact 86 subjects, 16 divisaoDiferente, and exact period h
   assert.equal(friDays, 16);
 });
 
-test('Mode 1 (horas_totais) computes 25% quota, sem_aula reduction, and risk levels', () => {
+test('Mode 1 (horas_totais) computes 25% quota, keeps it on sem_aula, and risk levels', () => {
   const faltas: UserFalta[] = [
     { id: 'f1', userId: 'u1', materiaId: 'mat_urinario', data: '2026-09-04', diaSemana: 5, horas: 4, tipo: 'falta' },
     { id: 'f2', userId: 'u1', materiaId: 'mat_urinario', data: '2026-09-11', diaSemana: 5, horas: 4, tipo: 'programada' },
@@ -151,7 +151,7 @@ test('Mode 1 (horas_totais) computes 25% quota, sem_aula reduction, and risk lev
     { id: 's1', userId: 'u1', materiaId: 'mat_urinario', data: '2026-08-21', diaSemana: 5, horas: 4, tipo: 'sem_aula' },
   ];
   const statsSemAula = calculateMateriaStats(baseMateriaHoras, faltasSemAula, SEMESTRE_2026_2, '2026-11-23');
-  assert.equal(statsSemAula.limiteTotal, 15);
+  assert.equal(statsSemAula.limiteTotal, 16);
   assert.equal(statsSemAula.aulasCanceladasCount, 1);
 });
 
@@ -838,7 +838,7 @@ test('Block 1: weeklyGrid builds proportional 52px/h blocks, hides Saturday unle
   assert.equal(model6.columns.length, 6);
 });
 
-test('Zona Amarela triggers at >= 80% before busting and clears below 80% or when ESTOURADO', () => {
+test('Zona Amarela é o mesmo que ATENÇÃO', () => {
   // 100h subject (2h/class) => 25h quota => 20h used = 80% (5h left = 2 encounters, Zona Amarela = true, not ESTOURADO)
   const mat100: UserMateria = {
     ...baseMateriaHoras,
@@ -853,7 +853,7 @@ test('Zona Amarela triggers at >= 80% before busting and clears below 80% or whe
     SEMESTRE_2026_2,
     '2026-11-23'
   );
-  assert.equal(s75.zonaAmarela, false);
+  assert.equal(s75.zonaAmarela, true);
 
   const s80 = calculateMateriaStats(
     mat100,
@@ -872,7 +872,7 @@ test('Zona Amarela triggers at >= 80% before busting and clears below 80% or whe
     '2026-11-23'
   );
   assert.equal(s100.status, 'CRÍTICO');
-  assert.equal(s100.zonaAmarela, true);
+  assert.equal(s100.zonaAmarela, false);
 
   const s104 = calculateMateriaStats(
     mat100,

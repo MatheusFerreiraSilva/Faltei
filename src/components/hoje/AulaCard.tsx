@@ -29,6 +29,8 @@ import {
   getEnrolledCountForMateria,
   resolveDisciplinaKey,
 } from '../../utils/disciplinaKey';
+import { TURMA_ATIVA } from '../../config';
+import { formatarSaldo } from '../../utils/regra';
 import { SmartFaltaSelector } from '../SmartFaltaSelector';
 import { AcaoPublicarAviso, AcaoRegistrarFalta } from '../tabActions';
 
@@ -139,8 +141,7 @@ export const AulaCard: React.FC<AulaCardProps> = ({
                 : 'text-[#475569] dark:text-[#A5B4FC]'
             }`}
           >
-            {aula.stats.restanteLivre}
-            {aula.stats.unidade === 'h' ? 'h livres' : ' enc. livres'}
+            Sobra {formatarSaldo(aula.stats.restanteLivre, aula.stats.unidade)}
           </span>
         )}
       </div>
@@ -152,9 +153,7 @@ export const AulaCard: React.FC<AulaCardProps> = ({
             aria-hidden="true"
           />
           <span>
-            Zona Amarela: restam apenas {formatNumberClean(aula.stats.restanteLivre)}
-            {aula.stats.unidade === 'h' ? 'h' : ' enc.'} livres — entre em modo de
-            contenção
+            Atenção: seu saldo é de {formatarSaldo(aula.stats.restanteLivre, aula.stats.unidade)}
           </span>
         </div>
       )}
@@ -240,12 +239,13 @@ export const AulaCard: React.FC<AulaCardProps> = ({
                         className="w-4 h-4 text-[#15803D] dark:text-emerald-400"
                         aria-hidden="true"
                       />
-                      Sem aula{turnoTag} (cota preservada)
+                      Sem aula{turnoTag} (não conta falta)
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  {reg.tipo === 'sem_aula' &&
+                  {TURMA_ATIVA &&
+                    reg.tipo === 'sem_aula' &&
                     !hasSemAulaAviso &&
                     primaryReg?.id === reg.id && (
                       <button

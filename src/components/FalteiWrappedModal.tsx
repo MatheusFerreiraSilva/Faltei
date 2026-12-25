@@ -40,7 +40,7 @@ export const FalteiWrappedModal: React.FC<FalteiWrappedModalProps> = ({
         : statsList.some((s) => s.status === 'ESTOURADO')
         ? 'Sobrevivente em Modo Hardcore'
         : statsList.some((s) => s.zonaAmarela)
-        ? 'Estrategista na Zona Amarela'
+        ? 'Estrategista no Limite'
         : 'Mestre da Gestão de Faltas';
 
     return {
@@ -74,7 +74,7 @@ export const FalteiWrappedModal: React.FC<FalteiWrappedModalProps> = ({
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EC1580] text-white text-[10px] font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3 h-3" aria-hidden="true" />
-              faltei. Wrapped · {semestreConfig.id}
+              Faltei Wrapped · {semestreConfig.id}
             </span>
             <h2 id="wrapped-modal-title" className="text-xl font-black tracking-tight">
               Resumo de {displayName}
@@ -130,7 +130,7 @@ export const FalteiWrappedModal: React.FC<FalteiWrappedModalProps> = ({
               <p className="text-xs text-pink-100 font-mono tabular-nums">
                 {Math.round(summary.maisRisco.percentualConsumido)}% da cota usada ·{' '}
                 {formatNumberClean(summary.maisRisco.restanteLivre)}
-                {summary.maisRisco.unidade === 'h' ? 'h' : ' enc.'} restantes
+                {summary.maisRisco.unidade === 'h' ? 'h' : ' falta(s)'} de saldo
               </p>
             </div>
           </div>

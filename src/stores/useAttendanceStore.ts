@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteDoc, doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { gravar } from '../lib/gravacao';
 import { DiaSemana, FaltaTipo, UserFalta, UserMateria } from '../types/domain';
 import { buildFaltaId, planFaltaRecord, RecordFaltaParams } from '../utils/faltaRecord';
 import { createSingleFlight } from '../utils/singleFlight';
@@ -70,7 +71,7 @@ export function useAttendanceStore(
                 updatedAt: serverTimestamp(),
               });
             }
-            await batch.commit();
+            await gravar(batch.commit());
           } catch (error) {
             handleFirestoreError(
               error,
@@ -93,7 +94,7 @@ export function useAttendanceStore(
       } else {
         const path = `users/${firebaseUser.uid}/faltas/${faltaId}`;
         try {
-          await updateDoc(doc(db, path), { tipo, updatedAt: serverTimestamp() });
+          await gravar(updateDoc(doc(db, path), { tipo, updatedAt: serverTimestamp() }));
         } catch (error) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
@@ -114,7 +115,7 @@ export function useAttendanceStore(
       } else {
         const path = `users/${firebaseUser.uid}/faltas/${faltaId}`;
         try {
-          await deleteDoc(doc(db, path));
+          await gravar(deleteDoc(doc(db, path)));
         } catch (error) {
           handleFirestoreError(error, OperationType.DELETE, path);
         }
@@ -160,7 +161,7 @@ export function useAttendanceStore(
               updatedAt: serverTimestamp(),
             });
           }
-          await batch.commit();
+          await gravar(batch.commit());
           return toCreate.length;
         } catch (error) {
           handleFirestoreError(error, OperationType.WRITE, faltasCol);
