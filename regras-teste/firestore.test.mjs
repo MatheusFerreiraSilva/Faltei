@@ -1,4 +1,4 @@
-// Prova as regras do banco no emulador. Roda no CI (precisa de Java 21):
+// Prova as regras do banco no emulador. Roda no CI (precisa de Java 25):
 // firebase emulators:exec --config regras-teste/firebase.json --only firestore --project demo-faltei "node --test regras-teste/firestore.test.mjs"
 import { readFileSync } from 'node:fs';
 import test, { after, before } from 'node:test';

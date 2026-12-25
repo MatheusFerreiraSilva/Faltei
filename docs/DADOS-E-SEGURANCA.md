@@ -12,7 +12,7 @@ Esquema completo: `firebase-blueprint.json`. Regras: `firestore.rules`.
 
 **Estas regras só valem depois que o dono publicar `firestore.rules` no Firebase.** Até lá vale a versão antiga, em que o administrador lê dados de alunos e salvar a regra "número de faltas" na nuvem é recusado.
 
-Testes: `regras-teste/firestore.test.mjs`, no emulador, pelo CI (exige Java 21, que o computador do dono não tem). **Ainda não rodaram nenhuma vez.**
+Testes: `regras-teste/firestore.test.mjs`, no emulador, pelo CI (exige Java 25, que o computador do dono não tem). **Ainda não rodaram nenhuma vez.**
 
 Negação por padrão. Admin identificado por e-mail verificado fixo nas regras.
 
