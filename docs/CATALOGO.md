@@ -21,7 +21,8 @@ Comparado com "Mapa de Aulas Teóricas e Carga Horária 2026.2" (análise feita 
 ## Particularidades
 - **Turno duplo:** Sistema Nervoso (5ª, 2h+4h), Semiologia do Adulto I (5ª, 2h+4h), Hematologia (4ª, 2h+1h).
 - **Práticas em Saúde III** junta Bioestatística (2ª) e Epidemiologia (6ª): 92h.
-- **Incerteza na origem:** o primeiro horário de Sistema Hematopoético e Imunológico está ilegível no mapa oficial. Assumiu-se 3ª 13h–15h (100h); se for 2ª, são 94h.
+- **Incerteza na origem:** o primeiro horário de Sistema Hematopoético e Imunológico está ilegível no mapa oficial. Assumiu-se 3ª 13h–15h (100h); se for 2ª, são 94h. O mapa de 2026.1 (retificado 3) traz 3ª 13h–15h, o que reforça a escolha.
+- **Choque dentro do próprio mapa:** no 2º período, Sistema Digestório (6ª 9h–12h) e Sistema Hematopoético (6ª 8h–10h) se cruzam por uma hora, em 2026.1 e 2026.2.
 - O mapa cobre aulas **teóricas**; práticas e internato não estão nele.
 
 ## Atenção: a carga horária é estimada

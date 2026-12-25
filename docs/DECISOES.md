@@ -43,6 +43,8 @@
 | 25/12/2026 | A aba Hoje mostra todas as aulas do dia, inclusive as que terminaram, e deixa voltar aos dias anteriores para acertar uma ou duas semanas esquecidas, com os mesmos botões |
 | 25/12/2026 | Cartão e resumo da semana entram no protótipo, com os mesmos dados do app; cutscene também |
 | 25/12/2026 | Fase B, na construção: a faixa de dias do Hoje volta três semanas; as telas de turma e lembrete, já desligadas, saíram do código; as cenas da Fase D que estavam no protótipo aprovado (matéria crítica e apresentação) entraram agora |
+| 25/12/2026 | Quer escolher matéria por matéria, de vários períodos, e uma tela para testar a próxima grade com sinal de choque e de pré-requisito. Planejar e mostrar antes de construir |
+| 25/12/2026 | Reforçou: entrada só com o e-mail da UNIRIO, para usar em vários aparelhos |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
@@ -51,4 +53,6 @@
 4. Onde o app está publicado? As regras novas do banco precisam ser publicadas lá.
 5. Quem não tem e-mail institucional ativo pode usar o modo local?
 6. Quando sai o mapa de aulas de 2027.1?
-7. Qual será o canal de contato dos termos? Recomendado: um e-mail só do app, não o pessoal.
+7. "Explorar sem conta" continua (protocolo 9, por causa do calouro sem e-mail) ou sai?
+8. Os pré-requisitos lidos do fluxograma estão certos? (`protocolos/15-planejar-grade.md`)
+9. Qual será o canal de contato dos termos? Recomendado: um e-mail só do app, não o pessoal.
