@@ -47,6 +47,7 @@
 | 25/12/2026 | Reforçou: entrada só com o e-mail da UNIRIO, para usar em vários aparelhos |
 | 25/12/2026 | Protocolo 15 aprovado inteiro, com sinais e animações a mais; em seguida, a Fase C. Outras funcionalidades continuam dependendo de pergunta |
 | 25/12/2026 | Fase C construída: domínio e e-mail confirmado também nas regras; administrador por registro no banco; "Explorar sem conta" ficou, como no protocolo 9, até o dono responder a pergunta 7 |
+| 25/12/2026 | Contato dos textos legais: Matheus Henrique, @itsmatheusin. Patrocínio e parceria com a atlética são ideias em estudo (`PATROCINIO.md`), sem aprovação para construir |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
@@ -57,4 +58,4 @@
 6. Quando sai o mapa de aulas de 2027.1?
 7. "Explorar sem conta" continua (protocolo 9, por causa do calouro sem e-mail) ou sai?
 8. Os pré-requisitos lidos do fluxograma estão certos? (`protocolos/15-planejar-grade.md`)
-9. Qual será o canal de contato dos termos? Recomendado: um e-mail só do app, não o pessoal.
+9. Patrocínio: seguir com o formato de `PATROCINIO.md`?

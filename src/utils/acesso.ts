@@ -5,9 +5,6 @@ export const ehUnirio = (email: string | null | undefined) => /^[^@\s]+@edu\.uni
 /** Mudou o texto de forma importante? Troque a versão: o app pede o aceite de novo. */
 export const VERSAO_TERMOS = '2026-12-25';
 
-/** Endereço só do app para dúvidas e pedidos sobre dados. Falta o dono criar (docs/juridico). */
-export const CONTATO: string | null = null;
-
 export type Bloqueio = 'dominio' | 'confirmar' | 'termos' | null;
 export function bloqueioDaConta(c: {
   email: string | null;

@@ -43,7 +43,7 @@ O código do App Check já existe e fica desligado até haver `VITE_RECAPTCHA_KE
 
 ## Lacunas conhecidas
 1. Nenhuma conta `@edu.unirio.br` real foi testada; a universidade pode bloquear aplicativos externos.
-2. Falta canal de contato: preencher `CONTATO` em `src/utils/acesso.ts`. Falta também revisão jurídica.
+2. Falta revisão jurídica dos textos.
 3. A chave web do Firebase é pública por desenho; precisa de restrição por domínio e por API no Google Cloud. Ação do dono.
 4. O e-mail antigo do administrador saiu do código, mas continua no histórico do repositório.
 

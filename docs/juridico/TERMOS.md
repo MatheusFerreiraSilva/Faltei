@@ -1,6 +1,6 @@
 # Termos de uso do Faltei
 
-**Rascunho 1, de 25/12/2026. Só vale depois da revisão e com o canal de contato preenchido.**
+**Rascunho 1, de 25/12/2026. Só vale depois da revisão.**
 
 ## 1. O que é
 Um app gratuito que ajuda alunos de Medicina da UNIRIO a controlar as próprias faltas. É um projeto independente: **não é oficial, não representa a UNIRIO e não envia nada a ela.**
@@ -32,4 +32,4 @@ Nome, mascote, desenho e código pertencem ao projeto. Marcas de terceiros são 
 ## 10. Mudanças e lei aplicável
 Mudanças importantes são avisadas no app antes de valer. Aplica-se a lei brasileira.
 
-Contato: **[canal a definir]**
+Contato: **Matheus Henrique, @itsmatheusin**

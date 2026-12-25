@@ -1,7 +1,6 @@
 import React from 'react';
 import privacidade from '../../docs/juridico/PRIVACIDADE.md?raw';
 import termos from '../../docs/juridico/TERMOS.md?raw';
-import { CONTATO } from '../utils/acesso';
 import { Icone } from '../visual/Icone';
 import { Janela } from '../visual/Janela';
 
@@ -33,7 +32,6 @@ const celulas = (linha: string) =>
 function blocos(md: string): React.ReactNode[] {
   return md
     .replace(/\r\n/g, '\n')
-    .replace(/\*?\*?\[canal a definir\]\*?\*?/g, CONTATO ?? 'endereço ainda a publicar')
     .replace(/`/g, '')
     .trim()
     .split(/\n{2,}|\n(?=#)|(?<=^#.*)\n/m)

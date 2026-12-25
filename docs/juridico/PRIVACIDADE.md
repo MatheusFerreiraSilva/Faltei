@@ -1,6 +1,6 @@
 # Aviso de privacidade do Faltei
 
-**Rascunho 1, de 25/12/2026. Só vale depois da revisão e com o canal de contato preenchido.**
+**Rascunho 1, de 25/12/2026. Só vale depois da revisão.**
 
 ## Em resumo
 - Suas faltas são suas. Nenhum colega vê, e o app não oferece ao administrador nenhuma forma de ver.
@@ -9,7 +9,7 @@
 - Você pode levar seus dados ou apagar tudo quando quiser.
 
 ## Quem cuida dos dados
-O Faltei é um projeto independente de um estudante de Medicina, responsável pelo tratamento dos dados. Contato: **[canal a definir]**. O app não é oficial nem tem vínculo com a UNIRIO.
+O Faltei é um projeto independente do aluno Matheus Henrique, responsável pelo tratamento dos dados. Contato: **@itsmatheusin**. O app não é oficial nem tem vínculo com a UNIRIO.
 
 ## O que guardamos e por quê
 | Dado | Para quê |

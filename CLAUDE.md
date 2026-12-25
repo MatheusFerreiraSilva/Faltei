@@ -29,6 +29,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Módulos, fluxo de dados, tamanho dos arquivos | `docs/ARQUITETURA.md` |
 | Firestore, login, segurança, privacidade | `docs/DADOS-E-SEGURANCA.md` |
 | Leis, termos e privacidade | `docs/juridico/README.md` |
+| Patrocínio (proposta) | `docs/PATROCINIO.md` |
 | Rodar, testar, publicar | `docs/DESENVOLVIMENTO.md` |
 | O que está aprovado, proposto e feito | `docs/ROADMAP.md` |
 | Decisões tomadas e perguntas abertas | `docs/DECISOES.md` |

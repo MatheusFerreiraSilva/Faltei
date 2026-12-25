@@ -51,6 +51,7 @@ Turma é quem tem a mesma `disciplinaKey`, de qualquer período. Ver protocolo 1
 - Nome das matérias e do aluno opcionais na imagem.
 
 ## Ideias a discutir (não entram sem aprovação)
+- **Patrocínio fixo, sem rastreio** (proposto em 25/12/2026): ver [PATROCINIO.md](PATROCINIO.md).
 - Prazos acadêmicos no calendário (inclusão, exclusão, trancamento).
 - "Melhor dia para faltar" na semana.
 - Alerta de prova na véspera de falta programada.
