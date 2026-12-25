@@ -37,7 +37,7 @@ A `main` tem tudo até a Fase A. Cada fase nova parte dela.
 **Também feito:** análise do app, leitura do Calendário 2027 e do Mapa de Aulas 2026.2, análise de 6 imagens e 5 vídeos de referência, protocolo de design.
 
 ## 4. Onde paramos
-O **plano flagship** foi **aprovado em 25/12/2026** (`docs/protocolos/README.md`) e a **Fase A está feita**. A próxima é a Fase B. Detalhes em `docs/ROADMAP.md`.
+O **plano flagship** foi **aprovado em 25/12/2026** (`docs/protocolos/README.md`) e a **Fase A está feita**. A **Fase B começou**: o protótipo está em `prototipo/` (pasta local) e aguarda aprovação do dono. Nada dele entrou no app. Detalhes em `docs/PROTOTIPO.md`.
 
 O dono aprovou o mascote e o estilo da demo de 10 segundos.
 

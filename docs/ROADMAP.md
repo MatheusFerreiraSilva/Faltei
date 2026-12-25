@@ -6,7 +6,7 @@ Estados: **Aprovado** · **Proposto** · **Em andamento** · **Feito**. Só "Apr
 |---|---|---|---|
 | 0 | Skills e documentação em MD | Feito | `.claude/skills`, estes arquivos |
 | 1 | A2 Blindagem | Feito, aguardando merge | base estável, cálculo correto, CI |
-| 2 | **Plano flagship**, 14 protocolos | Aprovado; Fase A feita, Fase B é a próxima | [protocolos/README.md](protocolos/README.md) |
+| 2 | **Plano flagship**, 14 protocolos | Aprovado; Fase A feita; Fase B começou pelo protótipo, que aguarda aprovação ([PROTOTIPO.md](PROTOTIPO.md)) | [protocolos/README.md](protocolos/README.md) |
 | 3 | E1 Wrapped | Proposto, para o fim de 2027.1 | aba e estúdio social |
 
 O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1 (9), C1 (10 e 11) e B2 (5 e 11). Os detalhes antigos foram incorporados lá.

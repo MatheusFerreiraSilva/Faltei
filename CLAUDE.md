@@ -18,6 +18,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Cores, tipografia, componentes | `DESIGN.md` |
 | **Plano flagship: 14 protocolos, ordem e decisões (aprovado)** | `docs/protocolos/README.md` |
 | Redesenho: hierarquia, cores e etapas (proposta) | `docs/PROTOCOLO-DESIGN.md` |
+| Protótipo da Fase B (aguarda aprovação) | `docs/PROTOTIPO.md` |
 | Animação (proposta) | `docs/MOTION.md` |
 | Abertura: roteiro, voz e som (proposta) | `docs/ABERTURA.md` |
 | Mascote: visual, humores, como gerar poses | `docs/MASCOTE.md` |

@@ -37,6 +37,8 @@
 | 25/12/2026 | O app terá termos, aviso de privacidade e conformidade com a lei brasileira (`docs/juridico/`) |
 | 25/12/2026 | Ao concluir cada fase, com testes passando e prints mostrados ao dono, atualizar a `main` no GitHub: é a branch que o dono usa no Google AI Studio (decisão de 25/12/2026). Fase incompleta não vai para a `main` sem o dono pedir. Substitui "merge é só do dono" |
 | 25/12/2026 | Agentes especializados só quando compensarem o custo, e coordenados |
+| 25/12/2026 | Muita animação no app, com opção para a pessoa desligar |
+| 25/12/2026 | Cartão e resumo da semana entram no protótipo, com os mesmos dados do app; cutscene também |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
