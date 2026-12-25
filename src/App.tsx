@@ -1,15 +1,10 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { CloudUpload } from 'lucide-react';
-import { AuthScreen } from './components/AuthScreen';
 import { BottomDock, TabKey } from './components/BottomDock';
 import { CumpliceIcon, CumpliceMood } from './components/CumpliceIcon';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { MateriaDrawer } from './components/MateriaDrawer';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { TabCalendario } from './components/TabCalendario';
-import { TabGrade } from './components/TabGrade';
 import { TabHoje } from './components/TabHoje';
-import { TabMaterias } from './components/TabMaterias';
 import { TopBar } from './components/TopBar';
 import { useFalteiStore } from './hooks/useFalteiStore';
 import { logoutUser } from './lib/firebase';
@@ -21,11 +16,43 @@ import {
 } from './utils/attendance';
 import { getSystemPrefersDark, resolveEffectiveTheme } from './utils/theme';
 
+// Só a aba Hoje vem no pacote inicial; as demais telas baixam sob demanda.
+const AuthScreen = React.lazy(() =>
+  import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen }))
+);
+const MateriaDrawer = React.lazy(() =>
+  import('./components/MateriaDrawer').then((m) => ({ default: m.MateriaDrawer }))
+);
+const TabCalendario = React.lazy(() =>
+  import('./components/TabCalendario').then((m) => ({ default: m.TabCalendario }))
+);
+const TabGrade = React.lazy(() =>
+  import('./components/TabGrade').then((m) => ({ default: m.TabGrade }))
+);
+const TabMaterias = React.lazy(() =>
+  import('./components/TabMaterias').then((m) => ({ default: m.TabMaterias }))
+);
 const TabSimulador = React.lazy(() =>
   import('./components/TabSimulador').then((m) => ({ default: m.TabSimulador }))
 );
 const ConfigModal = React.lazy(() => import('./components/ConfigModal'));
 const FalteiWrappedModal = React.lazy(() => import('./components/FalteiWrappedModal'));
+
+function TelaCarregando() {
+  return (
+    <div className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] flex items-center justify-center p-6">
+      <div className="text-center space-y-3">
+        <CumpliceIcon mood="seguro" size={56} className="mx-auto" />
+        <p className="text-2xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC]">
+          faltei<span className="text-[#EC1580]">.</span>
+        </p>
+        <p className="text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
+          Carregando sua grade...
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function FalteiAppShell() {
   const store = useFalteiStore();
@@ -138,28 +165,18 @@ function FalteiAppShell() {
   };
 
   if (!store.authReady) {
-    return (
-      <div className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] flex items-center justify-center p-6">
-        <div className="text-center space-y-3">
-          <CumpliceIcon mood="seguro" size={56} className="mx-auto" />
-          <p className="text-2xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC]">
-            faltei<span className="text-[#EC1580]">.</span>
-          </p>
-          <p className="text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
-            Carregando sua grade...
-          </p>
-        </div>
-      </div>
-    );
+    return <TelaCarregando />;
   }
 
   if (!store.firebaseUser && !store.previewMode) {
     return (
-      <AuthScreen
-        themeMode={store.themeMode}
-        onToggleTheme={handleToggleTheme}
-        onEnterPreview={store.enterPreviewMode}
-      />
+      <Suspense fallback={<TelaCarregando />}>
+        <AuthScreen
+          themeMode={store.themeMode}
+          onToggleTheme={handleToggleTheme}
+          onEnterPreview={store.enterPreviewMode}
+        />
+      </Suspense>
     );
   }
 
@@ -251,7 +268,13 @@ function FalteiAppShell() {
             Sincronizando disciplinas e registros...
           </div>
         ) : (
-          <>
+          <Suspense
+            fallback={
+              <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
+                Carregando...
+              </div>
+            }
+          >
             {activeTab === 'hoje' && (
               <TabHoje
                 todayStr={store.todayStr}
@@ -325,22 +348,14 @@ function FalteiAppShell() {
             )}
 
             {activeTab === 'simulador' && (
-              <Suspense
-                fallback={
-                  <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
-                    Carregando simulador...
-                  </div>
-                }
-              >
-                <TabSimulador
-                  todayStr={store.todayStr}
-                  semestreConfig={store.semestreConfig}
-                  materias={store.materias}
-                  faltas={store.faltas}
-                  onBulkProgramFaltas={store.bulkProgramFaltas}
-                  onOpenGrade={() => setActiveTab('grade')}
-                />
-              </Suspense>
+              <TabSimulador
+                todayStr={store.todayStr}
+                semestreConfig={store.semestreConfig}
+                materias={store.materias}
+                faltas={store.faltas}
+                onBulkProgramFaltas={store.bulkProgramFaltas}
+                onOpenGrade={() => setActiveTab('grade')}
+              />
             )}
 
             {activeTab === 'grade' && (
@@ -362,7 +377,7 @@ function FalteiAppShell() {
                 onPublishCatalogUpdate={store.publishCatalogUpdate}
               />
             )}
-          </>
+          </Suspense>
         )}
       </main>
 
@@ -373,20 +388,22 @@ function FalteiAppShell() {
         criticalCount={criticalCount}
       />
 
-      <MateriaDrawer
-        stats={drawerStats}
-        faltas={store.faltas}
-        comunidadeMap={store.comunidadeMap}
-        todayStr={store.todayStr}
-        onClose={() => setDrawerMateriaId(null)}
-        onUpdateFaltaTipo={store.updateFaltaTipo}
-        onDeleteFalta={store.deleteFalta}
-        onRecordFalta={store.recordFalta}
-        onUpdateMateria={store.updateMateria}
-        onDeleteMateria={store.deleteMateria}
-      />
-
       <Suspense fallback={null}>
+        {drawerStats && (
+          <MateriaDrawer
+            stats={drawerStats}
+            faltas={store.faltas}
+            comunidadeMap={store.comunidadeMap}
+            todayStr={store.todayStr}
+            onClose={() => setDrawerMateriaId(null)}
+            onUpdateFaltaTipo={store.updateFaltaTipo}
+            onDeleteFalta={store.deleteFalta}
+            onRecordFalta={store.recordFalta}
+            onUpdateMateria={store.updateMateria}
+            onDeleteMateria={store.deleteMateria}
+          />
+        )}
+
         {configOpen && (
           <ConfigModal
             open={configOpen}

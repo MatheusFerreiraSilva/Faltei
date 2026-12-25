@@ -181,9 +181,11 @@ export class ErrorOverlay {}
       rolldownOptions: {
         output: {
           manualChunks(id: string) {
-            if (id.includes('/node_modules/firebase/') || id.includes('/node_modules/@firebase/')) {
-              return 'firebase';
+            if (!id.includes('/node_modules/firebase/') && !id.includes('/node_modules/@firebase/')) {
+              return;
             }
+            // Mensageria só é usada com notificações ativas; fica fora do pacote inicial.
+            return /firebase\/messaging/.test(id) ? 'firebase-messaging' : 'firebase';
           },
         },
       },

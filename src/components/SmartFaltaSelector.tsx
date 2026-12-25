@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Minus, Plus, Slash } from 'lucide-react';
 import {
   DiaSemana,
@@ -56,6 +56,8 @@ export const SmartFaltaSelector: React.FC<SmartFaltaSelectorProps> = ({
     useState<FaltaDetalheTipo>(initialChoice);
   const [parcialHoras, setParcialHoras] = useState<number>(1);
   const [submittingTipo, setSubmittingTipo] = useState<FaltaTipo | null>(null);
+  // O estado só desabilita o botão no próximo render; a ref barra o segundo toque na hora.
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     setSelectedTipoFalta(initialChoice);
@@ -76,6 +78,8 @@ export const SmartFaltaSelector: React.FC<SmartFaltaSelectorProps> = ({
     selectedTipoFalta === 'parcial' ? undefined : activeOption?.blocoId;
 
   const handleAction = async (tipo: FaltaTipo) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSubmittingTipo(tipo);
     try {
       await onSubmit({
@@ -89,6 +93,7 @@ export const SmartFaltaSelector: React.FC<SmartFaltaSelectorProps> = ({
         ...(resolvedBlocoId ? { blocoId: resolvedBlocoId } : {}),
       });
     } finally {
+      submittingRef.current = false;
       setSubmittingTipo(null);
     }
   };
