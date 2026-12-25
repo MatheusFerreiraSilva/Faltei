@@ -25,6 +25,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Rodar, testar, publicar | `docs/DESENVOLVIMENTO.md` |
 | O que está aprovado, proposto e feito | `docs/ROADMAP.md` |
 | Decisões tomadas e perguntas abertas | `docs/DECISOES.md` |
+| Retrato do projeto para abrir outra conversa | `docs/PASSAGEM.md` |
 
 ## Armadilhas
 - O app é estático com Firebase; não há servidor. `walkthrough.md` é registro histórico.
