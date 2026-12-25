@@ -19,7 +19,7 @@ import {
   loginWithGoogle,
   registerWithEmail,
   resetUserPassword,
-} from '../lib/firebase';
+} from '../lib/nuvem';
 import { ThemeMode } from '../types/domain';
 import { getSystemPrefersDark, resolveEffectiveTheme } from '../utils/theme';
 import { CumpliceIcon, CumpliceMood } from './CumpliceIcon';

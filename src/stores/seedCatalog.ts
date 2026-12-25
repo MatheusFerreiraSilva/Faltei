@@ -1,7 +1,15 @@
-import { User } from 'firebase/auth';
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import type { User } from 'firebase/auth';
+import {
+  collection,
+  db,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  writeBatch,
+} from '../lib/nuvem';
 import { CATALOGO_2026_2, SEMESTRE_2026_2 } from '../data/seed2026_2';
-import { db } from '../lib/firebase';
 import { CatalogoDisciplina } from '../types/domain';
 import { isStale2026Catalog } from '../utils/catalogMatcher';
 

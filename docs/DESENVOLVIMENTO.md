@@ -7,12 +7,19 @@ npm run dev
 
 | Verificação | Comando |
 |---|---|
-| Tudo (igual ao CI) | `npm run check` |
+| Tipos, testes e build | `npm run check` |
 | Tipos | `npm run lint` |
 | Testes | `npm test` |
 | Build | `npm run build` (avisa que o pacote do Firebase passa de 500 kB) |
 
-O CI (`.github/workflows/ci.yml`) roda em todo PR e na `main`. Não há testes de interface automatizados.
+| Peso da primeira tela (até 180 KB) | `node uso-teste/peso.mjs`, depois do build |
+| Uso no navegador | `npm install --no-save @playwright/test@1`, `npm run build`, `npx playwright test` |
+| Regras do banco | ver abaixo; exige Java 25 |
+| Imagens do README | `node docs/imagens/gerar.mjs`, depois do build |
+
+Sem o Chrome instalado, a variável `NAVEGADOR` aponta outro executável (no computador do dono, o Brave). `@playwright/test`, `firebase-tools` e `@firebase/rules-unit-testing` ficam fora do `package.json` para não pesar na instalação do app no Google AI Studio.
+
+O CI (`.github/workflows/ci.yml`) roda em todo envio, com três trabalhos: verificar, regras do banco e uso no navegador.
 
 ## Fluxo de cada mudança
 1. Escrever o teste do comportamento.
@@ -20,7 +27,7 @@ O CI (`.github/workflows/ci.yml`) roda em todo PR e na `main`. Não há testes d
 3. Só então fazer o commit, com a documentação junto.
 
 ## Testar gravações com as regras reais
-As regras podem ser exercitadas no emulador do Firestore, com `firebase-tools@14` (a versão 15 exige Java 25) e `@firebase/rules-unit-testing`, em projeto `demo-*`. Nunca testar contra o projeto real.
+`regras-teste/firestore.test.mjs` roda no emulador do Firestore, em projeto `demo-*`, com `firebase-tools@16` e Java 25. O comando está no topo do arquivo; o computador do dono só tem Java 8, então roda no CI. Nunca testar contra o projeto real.
 
 ## Teste visual
 Abrir `/?autostart=1&tab=hoje|calendario|materias|simulador|grade`. Fixar o relógio dentro do semestre (ex.: 13/10/2026). Larguras: 360, 390, 768, 1024, 1280, 1440; claro e escuro; movimento normal e reduzido.

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
-import { doc, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { handleFirestoreError, OperationType } from '../lib/erros';
+import { db, doc, runTransaction, serverTimestamp, writeBatch } from '../lib/nuvem';
 import { TURMA_ATIVA } from '../config';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   AvisoColetivo,
   DisciplinaComunidade,

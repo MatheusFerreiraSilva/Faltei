@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { deleteDoc, doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { handleFirestoreError, OperationType } from '../lib/erros';
+import { db, deleteDoc, doc, serverTimestamp, updateDoc, writeBatch } from '../lib/nuvem';
 import { gravar } from '../lib/gravacao';
 import { DiaSemana, FaltaTipo, UserFalta, UserMateria } from '../types/domain';
 import { buildFaltaId, planFaltaRecord, RecordFaltaParams } from '../utils/faltaRecord';

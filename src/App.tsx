@@ -7,7 +7,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { TabHoje } from './components/TabHoje';
 import { TopBar } from './components/TopBar';
 import { useFalteiStore } from './hooks/useFalteiStore';
-import { logoutUser } from './lib/firebase';
+import { logoutUser } from './lib/nuvem';
 import {
   calculateMateriaStats,
   getDiaSemanaFromIso,
@@ -161,11 +161,11 @@ function FalteiAppShell() {
     void store.setThemeMode(effective === 'dark' ? 'light' : 'dark');
   };
 
-  if (!store.authReady) {
+  if (!store.authReady && store.previewMode) {
     return <TelaCarregando />;
   }
 
-  if (!store.firebaseUser && !store.previewMode) {
+  if (!store.firebaseUser && !store.previewMode && !store.copiaVisivel) {
     return (
       <Suspense fallback={<TelaCarregando />}>
         <AuthScreen
@@ -218,7 +218,11 @@ function FalteiAppShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] text-[#0E1A59] dark:text-[#F8FAFC] transition-colors">
+    <div
+      // Só leitura até a conta abrir: um toque antes disso não teria onde ser salvo.
+      inert={!store.authReady}
+      className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] text-[#0E1A59] dark:text-[#F8FAFC] transition-colors"
+    >
       <OfflineIndicator />
 
       <TopBar
@@ -230,6 +234,12 @@ function FalteiAppShell() {
         onOpenConfig={() => setConfigOpen(true)}
         onAuthAction={handleTopAuthAction}
       />
+
+      {!store.authReady && (
+        <p role="status" className="pt-3 text-center text-xs font-bold text-[#475569] dark:text-[#A5B4FC]">
+          Abrindo sua conta…
+        </p>
+      )}
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-4">
         {!isPreview && store.hasLocalPreviewToMigrate && (

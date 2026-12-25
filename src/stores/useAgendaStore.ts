@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { handleFirestoreError, OperationType } from '../lib/erros';
+import { db, deleteDoc, doc, serverTimestamp, setDoc } from '../lib/nuvem';
 import { gravar } from '../lib/gravacao';
 import { UserEvento, UserEventoTipo, UserMateria } from '../types/domain';
 import { resolveDisciplinaKey, slugifyDisciplinaNome } from '../utils/disciplinaKey';

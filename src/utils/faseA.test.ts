@@ -16,7 +16,7 @@ import {
   regraValida,
   sugerirLimiteFaltas,
 } from './regra';
-import { diaSemAula, momentoDoSemestre, separarPorSemestre } from './semestre';
+import { diaSemAula, momentoDoSemestre, proximaAula, separarPorSemestre } from './semestre';
 
 const materia: UserMateria = {
   id: 'm',
@@ -140,6 +140,16 @@ test('O app sabe quando não há aula', () => {
   assert.equal(diaSemAula('2026-09-06', SEM)?.motivo, 'domingo');
   assert.equal(diaSemAula('2026-09-04', SEM), null);
   assert.match(getDynamicHeroGreeting([], [], SEM, '2026-12-25').headline, /acabou/);
+});
+
+test('Próxima aula pula feriado, domingo e fim de semestre', () => {
+  const segunda = { nome: 'Anatomia', horarios: [{ ...materia.horarios[0], diaSemana: 1 as const }] };
+  // 07/09 é feriado, numa segunda.
+  assert.equal(proximaAula([segunda], SEM, '2026-09-04')?.data, '2026-09-14');
+  assert.equal(proximaAula([segunda, materia], SEM, '2026-09-04')?.data, '2026-09-11');
+  assert.equal(proximaAula([segunda], SEM, '2026-07-01')?.data, SEM.dataInicio);
+  assert.equal(proximaAula([materia], SEM, '2026-12-11'), null);
+  assert.equal(proximaAula([], SEM, '2026-09-04'), null);
 });
 
 test('Simulador não conta aula fora do semestre e explica o motivo', () => {

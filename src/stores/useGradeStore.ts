@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
+import { handleFirestoreError, OperationType } from '../lib/erros';
 import {
   collection,
+  db,
   doc,
   onSnapshot,
   serverTimestamp,
   setDoc,
   updateDoc,
   writeBatch,
-} from 'firebase/firestore';
+} from '../lib/nuvem';
 import { CATALOGO_2026_2, SEMESTRE_2026_2 } from '../data/seed2026_2';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { gravar } from '../lib/gravacao';
 import {
   BlocoAula,
@@ -22,6 +23,7 @@ import { countScheduledMeetings, normalizeBlocosFromHorarios } from '../utils/at
 import { isStale2026Catalog } from '../utils/catalogMatcher';
 import { sanitizarLimiteFixo } from '../utils/regra';
 import { resolveDisciplinaKey, slugifyDisciplinaNome } from '../utils/disciplinaKey';
+import { lerCopia } from './copiaLocal';
 import { LocalStateSnapshot, patchLocalState } from './localState';
 import { buildMateriaFromCatalogo, generateDocId, sanitizeHorariosList } from './materiaFactory';
 import { ComunidadeStore } from './useComunidadeStore';
@@ -87,7 +89,8 @@ export function useGradeStore(
 
   useEffect(() => {
     if (!authReady || !firebaseUser) return;
-    setLoadingData(true);
+    // Com a última situação já na tela, não volta para o aviso de carregamento.
+    setLoadingData(lerCopia()?.uid !== firebaseUser.uid);
     return subscribeUserCollection<UserMateria>(firebaseUser.uid, 'materias', (list) => {
       setMaterias(list);
       setLoadingData(false);

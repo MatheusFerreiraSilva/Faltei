@@ -8,10 +8,10 @@ PWA que trata falta como orçamento: **"quanto ainda posso faltar nesta matéria
 - **Repositório (público):** https://github.com/MatheusFerreiraSilva/Faltei
 - **Branch padrão:** `main`
 - **Branch de trabalho:** `docs/abertura-e-tubarao`, no computador do dono
-- **Pull request aberto:** https://github.com/MatheusFerreiraSilva/Faltei/pull/1 (Fase 1 e documentação; verificação automática passando; merge é do dono)
+- **Pull request 1:** aceito em 25/12/2026.
 - **Tecnologia:** React 19, TypeScript, Vite, Tailwind 4, `motion`, Firebase (login, Firestore, notificações). Sem servidor próprio.
 
-Enquanto o PR 1 não for aceito, a `main` **não tem** o `CLAUDE.md`, os documentos, as skills nem as correções. Comece pela branch de trabalho.
+A `main` tem tudo até a Fase A. Cada fase nova parte dela.
 
 ## 2. Como o dono quer trabalhar
 1. **Nada é construído sem aprovação explícita.** Primeiro o plano; aprova-se uma etapa por vez.
@@ -23,7 +23,7 @@ Enquanto o PR 1 não for aceito, a `main` **não tem** o `CLAUDE.md`, os documen
 7. O repositório é público: sem e-mails, dados de alunos, segredos ou mídia de terceiros.
 
 ## 3. O que já foi feito
-**Fase 1 (A2 Blindagem), aprovada e pronta no PR 1:**
+**Fase 1 (A2 Blindagem), aprovada e na `main`:**
 - Usar 100% da cota é CRÍTICO; ESTOURADO só ao passar dela.
 - Toque duplo não duplica falta; testado no emulador com as regras do Firestore.
 - A data vira sozinha à meia-noite.
@@ -37,7 +37,7 @@ Enquanto o PR 1 não for aceito, a `main` **não tem** o `CLAUDE.md`, os documen
 **Também feito:** análise do app, leitura do Calendário 2027 e do Mapa de Aulas 2026.2, análise de 6 imagens e 5 vídeos de referência, protocolo de design.
 
 ## 4. Onde paramos
-O **plano flagship** foi **aprovado em 25/12/2026** (`docs/protocolos/README.md`) e a **Fase A está em andamento**. O que foi feito e o que falta está em `docs/ROADMAP.md`.
+O **plano flagship** foi **aprovado em 25/12/2026** (`docs/protocolos/README.md`) e a **Fase A está feita**. A próxima é a Fase B. Detalhes em `docs/ROADMAP.md`.
 
 O dono aprovou o mascote e o estilo da demo de 10 segundos.
 

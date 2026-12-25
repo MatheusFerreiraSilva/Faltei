@@ -14,7 +14,7 @@ import {
 } from '../types/domain';
 import { LEMBRETE_NOTURNO_ATIVO, TURMA_ATIVA } from '../config';
 import { getDiaSemanaFromIso, getMateriaBlocos } from '../utils/attendance';
-import { diaSemAula } from '../utils/semestre';
+import { diaSemAula, momentoDoSemestre, proximaAula } from '../utils/semestre';
 import { CumpliceMood } from './CumpliceIcon';
 import { AcaoPublicarAviso, AcaoRegistrarFalta } from './tabActions';
 import { AulaDoDia } from './hoje/AulaCard';
@@ -26,6 +26,7 @@ import { BannerNotificacoes } from './hoje/BannerNotificacoes';
 import { OnboardingGrade } from './hoje/OnboardingGrade';
 import { ProximasEntregas } from './hoje/ProximasEntregas';
 import { RadarSemana } from './hoje/RadarSemana';
+import { ResultadoFinal } from './hoje/ResultadoFinal';
 import { ResumoCotas } from './hoje/ResumoCotas';
 import { ResumoSemestre } from './hoje/ResumoSemestre';
 
@@ -127,6 +128,12 @@ export const TabHoje: React.FC<TabHojeProps> = ({
     return list.sort((a, b) => a.horarioInicio.localeCompare(b.horarioInicio));
   }, [faltas, materias, selectedDayStr, selectedDow, diaLivre, statsList]);
 
+  const encerrado = momentoDoSemestre(semestreConfig, todayStr) === 'encerrado';
+  const proxima = useMemo(
+    () => proximaAula(materias, semestreConfig, selectedDayStr),
+    [materias, selectedDayStr, semestreConfig]
+  );
+
   const dayMood: CumpliceMood = useMemo(() => {
     if (diaLivre || (selectedDayStr !== todayStr && aulasDoDia.length === 0)) {
       return 'sem_aula';
@@ -163,7 +170,11 @@ export const TabHoje: React.FC<TabHojeProps> = ({
           onActivateNotifications={onActivateNotifications}
         />
       )}
+      {encerrado ? (
+        <ResultadoFinal statsList={statsList} />
+      ) : (
       <AulasDoDia
+        proxima={proxima}
         todayStr={todayStr}
         selectedDayStr={selectedDayStr}
         diaLivre={diaLivre}
@@ -178,6 +189,7 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         onDeleteFalta={onDeleteFalta}
         onPublishAviso={onPublishAviso}
       />
+      )}
       <ProximasEntregas
         todayStr={todayStr}
         eventos={eventos}
@@ -185,11 +197,13 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         onOpenCalendario={onOpenCalendario}
         onOpenCalendarioDate={onOpenCalendarioDate}
       />
-      <ResumoCotas
-        statsList={statsList}
-        faltas={faltas}
-        onOpenSimulador={onOpenSimulador}
-      />
+      {!encerrado && (
+        <ResumoCotas
+          statsList={statsList}
+          faltas={faltas}
+          onOpenSimulador={onOpenSimulador}
+        />
+      )}
       {TURMA_ATIVA && (
       <AvisosTurma
         todayStr={todayStr}
@@ -208,6 +222,7 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         onOpenConfig={onOpenConfig}
       />
       )}
+      {!encerrado && (
       <RadarSemana
         todayStr={todayStr}
         selectedDayStr={selectedDayStr}
@@ -219,6 +234,7 @@ export const TabHoje: React.FC<TabHojeProps> = ({
         onOpenAgenda={onOpenAgenda}
         onOpenCalendario={onOpenCalendario}
       />
+      )}
     </div>
   );
 };

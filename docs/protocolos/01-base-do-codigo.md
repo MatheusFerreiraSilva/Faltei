@@ -1,4 +1,4 @@
-# 1. Base do código (APROVADO em 25/12/2026; em construção)
+# 1. Base do código (APROVADO em 25/12/2026; feito, menos os itens 3, 4 e 5, propostos para a Fase B; contraste e tamanho de controle no CI também ficam para lá)
 
 **Muda para o aluno:** abre mais rápido, responde na hora e não trava com 4G ruim.
 

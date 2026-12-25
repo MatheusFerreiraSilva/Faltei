@@ -1,5 +1,5 @@
-import { collection, onSnapshot, query, where } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { handleFirestoreError, OperationType } from '../lib/erros';
+import { collection, db, onSnapshot, query, where } from '../lib/nuvem';
 
 /** Escuta em tempo real uma coleção privada do usuário. */
 export function subscribeUserCollection<T>(

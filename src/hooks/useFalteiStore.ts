@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { apagarCopia, lerCopia, salvarCopia } from '../stores/copiaLocal';
 import { EMPTY_SNAPSHOT, loadPreviewSnapshot } from '../stores/previewSeed';
 import { useAgendaStore } from '../stores/useAgendaStore';
 import { useAttendanceStore } from '../stores/useAttendanceStore';
@@ -77,6 +78,53 @@ export function useFalteiStore() {
     setNotificationPrefs,
   ]);
 
+  // Conta já usada neste aparelho: mostra a última situação enquanto o Firebase carrega.
+  const [copia] = useState(() => (previewMode ? null : lerCopia()));
+  const copiaVisivel = !authReady && Boolean(copia);
+  useEffect(() => {
+    if (!copia) return;
+    hydrateProfile(copia);
+    hydrateGrade(copia);
+    setFaltas(copia.faltas);
+    setEventos(copia.eventos || []);
+  }, [copia, hydrateGrade, hydrateProfile, setEventos, setFaltas]);
+  useEffect(() => {
+    if (!copia || !firebaseUser || copia.uid === firebaseUser.uid) return;
+    // Entrou outra conta: nada da anterior pode continuar na tela.
+    apagarCopia();
+    hydrateGrade(EMPTY_SNAPSHOT);
+    setFaltas([]);
+    setEventos([]);
+  }, [copia, firebaseUser, hydrateGrade, setEventos, setFaltas]);
+
+  const { userProfile } = session;
+  useEffect(() => {
+    if (!firebaseUser || grade.loadingData) return;
+    const relogio = setTimeout(
+      () =>
+        salvarCopia({
+          uid: firebaseUser.uid,
+          materias: grade.materias,
+          faltas: attendance.faltas,
+          eventos: agenda.eventos,
+          semestre: semestreConfig,
+          displayName: userProfile?.displayName,
+          periodoAtual: userProfile?.periodoAtual,
+          percentualPadrao: userProfile?.percentualPadrao,
+        }),
+      1500
+    );
+    return () => clearTimeout(relogio);
+  }, [
+    agenda.eventos,
+    attendance.faltas,
+    firebaseUser,
+    grade.loadingData,
+    grade.materias,
+    semestreConfig,
+    userProfile,
+  ]);
+
   const { updateUserPreferences: saveProfile } = session;
   const { renameMyAvisos } = comunidade;
   const updateUserPreferences = useCallback(
@@ -113,6 +161,7 @@ export function useFalteiStore() {
 
   return {
     authReady,
+    copiaVisivel,
     firebaseUser,
     userProfile: session.userProfile,
     isAdmin: session.isAdmin,

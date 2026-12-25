@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { handleFirestoreError, OperationType } from '../lib/erros';
+import { db, doc, serverTimestamp, writeBatch } from '../lib/nuvem';
 import { gravar } from '../lib/gravacao';
 import { DisciplinaComunidade, UserEvento, UserFalta, UserMateria } from '../types/domain';
 import { parseAndValidateBackupJson } from '../utils/backup';

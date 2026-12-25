@@ -12,7 +12,7 @@ Esquema completo: `firebase-blueprint.json`. Regras: `firestore.rules`.
 
 **Estas regras só valem depois que o dono publicar `firestore.rules` no Firebase.** Até lá vale a versão antiga, em que o administrador lê dados de alunos e salvar a regra "número de faltas" na nuvem é recusado.
 
-Testes: `regras-teste/firestore.test.mjs`, no emulador, pelo CI (exige Java 25, que o computador do dono não tem). **Ainda não rodaram nenhuma vez.**
+Testes: `regras-teste/firestore.test.mjs`, no emulador, pelo CI (exige Java 25, que o computador do dono não tem). Passam desde 25/12/2026.
 
 Negação por padrão. Admin identificado por e-mail verificado fixo nas regras.
 
@@ -27,6 +27,9 @@ Google ou e-mail e senha, **com qualquer domínio e sem verificação de e-mail*
 
 ## Gravação
 `src/lib/gravacao.ts`: a tela é liberada em até 400 ms e o envio segue ao fundo. Recusa tardia aparece em aviso. Restaurar backup grava o novo antes de apagar o antigo e exige internet. O registro de erro não leva e-mail nem identificador do aluno.
+
+## Cópia no aparelho
+`faltei_copia_conta_v1` guarda a última situação da conta para a tela abrir na hora, só para leitura, enquanto o Firebase carrega. É apagada ao sair da conta ou ao entrar com outra.
 
 ## Compatibilidade
 PWAs antigos seguem abertos por dias. Campo ou tipo novo exige: publicar regras primeiro, depois o app, e o app antigo precisa tolerar o valor novo.

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react';
+import { handleFirestoreError, OperationType } from '../lib/erros';
 import {
   collection,
+  db,
   deleteDoc,
   doc,
   onSnapshot,
@@ -9,9 +11,8 @@ import {
   serverTimestamp,
   setDoc,
   where,
-} from 'firebase/firestore';
+} from '../lib/nuvem';
 import { TURMA_ATIVA } from '../config';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   AvisoColetivo,
   AvisoColetivoTipo,

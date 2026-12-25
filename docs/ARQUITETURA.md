@@ -9,6 +9,8 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 | Caminho | Papel |
 |---|---|
 | `config.ts` | Recursos desligados: turma e lembrete noturno |
+| `lib/nuvem.ts` | Única porta para o Firebase, carregado depois da primeira tela. Não importar `firebase/*` nem `lib/firebase.ts` em outro lugar |
+| `stores/copiaLocal.ts` | Última situação da conta, para abrir na hora |
 | `lib/gravacao.ts` | Gravação sem esperar o servidor; avisos em `OfflineIndicator.tsx` |
 | `utils/regra.ts`, `components/RegraEditor.tsx` | Regra de falta em frase, usada na Grade e na gaveta |
 | `utils/semestre.ts`, `components/SemestresAnteriores.tsx` | Momento do semestre e histórico |
@@ -53,6 +55,6 @@ Nunito e JetBrains Mono ficam dentro do app (`@fontsource-variable`, licença OF
 
 ## Débitos
 - Cada gravação tem dois caminhos (local e nuvem) dentro da mesma store.
-- Pacote inicial: cerca de 360 KB comprimidos (155 app + 205 Firebase), antes 396. O Firebase é necessário já na abertura, por causa do login; só a mensageria carrega depois.
+- Primeira tela: 163 KB comprimidos, antes 365. O Firebase (205 KB) vem em seguida.
 - `TabGrade.tsx` e `WeeklyScheduleView.tsx` (44 KB cada) ainda não foram divididos.
 - `handleFirestoreError` lança erro dentro de ouvintes.

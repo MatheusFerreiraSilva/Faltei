@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import type { User } from 'firebase/auth';
+import { ADMIN_EMAIL, handleFirestoreError, OperationType } from '../lib/erros';
 import {
-  ADMIN_EMAIL,
+  carregarNuvem,
   auth,
   db,
-  handleFirestoreError,
-  OperationType,
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
   updateFirebaseDisplayName,
-} from '../lib/firebase';
+} from '../lib/nuvem';
 import { PeriodoId, ThemeMode, UserProfile } from '../types/domain';
 import { sanitizeAuthorDisplayName } from '../utils/disciplinaKey';
 import {
@@ -17,6 +21,7 @@ import {
   isValidThemeMode,
   persistThemeMode,
 } from '../utils/theme';
+import { apagarCopia } from './copiaLocal';
 import { LocalStateSnapshot, patchLocalState } from './localState';
 import { seedSharedCatalogIfNeeded } from './seedCatalog';
 
@@ -48,14 +53,31 @@ export function useSessionStore() {
 
   // Auth listener
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setFirebaseUser(u);
-      setAuthReady(true);
-      if (u) {
-        setPreviewMode(false);
-      }
-    });
-    return unsub;
+    let cancelado = false;
+    let parar = () => {};
+    let relogio: ReturnType<typeof setTimeout> | undefined;
+    const abrir = () => {
+      carregarNuvem().then(
+        () => {
+          if (cancelado) return;
+          parar = auth.onAuthStateChanged((u) => {
+            setFirebaseUser(u);
+            setAuthReady(true);
+            if (u) setPreviewMode(false);
+            else apagarCopia();
+          });
+        },
+        () => {
+          if (!cancelado) relogio = setTimeout(abrir, 3000);
+        }
+      );
+    };
+    abrir();
+    return () => {
+      cancelado = true;
+      clearTimeout(relogio);
+      parar();
+    };
   }, []);
 
   // Perfil em tempo real entre abas e aparelhos

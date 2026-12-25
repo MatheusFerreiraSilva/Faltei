@@ -8,7 +8,7 @@ import {
   SemestreConfig,
 } from '../../types/domain';
 import { DIA_SEMANA_LABELS, formatDatePtBr, getDiaSemanaFromIso } from '../../utils/attendance';
-import { DiaSemAula } from '../../utils/semestre';
+import { DiaSemAula, ProximaAula } from '../../utils/semestre';
 import { AcaoPublicarAviso, AcaoRegistrarFalta } from '../tabActions';
 import { AulaCard, AulaDoDia } from './AulaCard';
 
@@ -16,6 +16,7 @@ interface AulasDoDiaProps {
   todayStr: string;
   selectedDayStr: string;
   diaLivre: DiaSemAula | null;
+  proxima: ProximaAula | null;
   aulasDoDia: AulaDoDia[];
   semestreConfig: SemestreConfig;
   comunidadeMap: Record<string, DisciplinaComunidade>;
@@ -33,6 +34,7 @@ export const AulasDoDia: React.FC<AulasDoDiaProps> = ({
   todayStr,
   selectedDayStr,
   diaLivre,
+  proxima,
   aulasDoDia,
   semestreConfig,
   comunidadeMap,
@@ -88,6 +90,12 @@ export const AulasDoDia: React.FC<AulasDoDiaProps> = ({
             <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               {diaLivre.texto}
             </p>
+            {proxima && (
+              <p className="mt-1 text-xs font-bold text-[#0E1A59] dark:text-[#F8FAFC]">
+                Próxima aula: {DIA_SEMANA_LABELS[getDiaSemanaFromIso(proxima.data) as DiaSemana].full.toLowerCase()},{' '}
+                {formatDatePtBr(proxima.data)}, às {proxima.horarioInicio}. {proxima.nome}.
+              </p>
+            )}
           </div>
         </div>
       ) : aulasDoDia.length === 0 ? (
@@ -103,6 +111,12 @@ export const AulasDoDia: React.FC<AulasDoDiaProps> = ({
             <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
               Nenhuma disciplina cadastrada acontece neste dia da semana.
             </p>
+            {proxima && (
+              <p className="mt-1 text-xs font-bold text-[#0E1A59] dark:text-[#F8FAFC]">
+                Próxima aula: {DIA_SEMANA_LABELS[getDiaSemanaFromIso(proxima.data) as DiaSemana].full.toLowerCase()},{' '}
+                {formatDatePtBr(proxima.data)}, às {proxima.horarioInicio}. {proxima.nome}.
+              </p>
+            )}
           </div>
         </div>
       ) : (

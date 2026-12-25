@@ -1,6 +1,6 @@
 # Plano flagship (APROVADO pelo dono em 25/12/2026)
 
-Pedido em 25/12/2026. **Fase A em construção;** o andamento está em `ROADMAP.md`. Cada fase é mostrada em prints antes do commit.
+Pedido em 25/12/2026. **Fase A feita em 25/12/2026;** detalhes em `ROADMAP.md`. Cada fase é mostrada em prints antes do commit.
 
 ## A régua
 **Um app que faz uma coisa só, melhor que qualquer outro: dizer quanto ainda dá para faltar.** O acabamento de app caro vem de número sempre certo, resposta imediata, uma decisão por tela e movimento que explica. Recurso que não ajuda a responder a essa pergunta fica de fora.

@@ -1,4 +1,4 @@
-# 2. Semestre e dados (APROVADO em 25/12/2026; em construção)
+# 2. Semestre e dados (APROVADO em 25/12/2026; feito; falta a versão em cada registro, sem uso por enquanto)
 
 **Muda para o aluno:** o app sabe em que momento do ano está. Em férias ele descansa; em março, começa limpo e com o histórico guardado.
 

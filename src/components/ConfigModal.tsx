@@ -34,7 +34,11 @@ import {
 } from '../types/domain';
 import { LEMBRETE_NOTURNO_ATIVO, TURMA_ATIVA } from '../config';
 import { getPeriodoStyle } from '../utils/attendance';
-import { serializeBackupPayload } from '../utils/backup';
+import {
+  parseAndValidateBackupJson,
+  serializeBackupPayload,
+  ValidatedBackupResult,
+} from '../utils/backup';
 import { sanitizeAuthorDisplayName } from '../utils/disciplinaKey';
 import { isIosNonStandaloneSafari, NIGHTLY_TIME_OPTIONS } from '../utils/notifications';
 import { SemestresAnteriores } from './SemestresAnteriores';
@@ -226,6 +230,11 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
   const showIosInstallHint =
     typeof navigator !== 'undefined' && isIosNonStandaloneSafari(navigator.userAgent, isStandalone);
 
+  const [backupLido, setBackupLido] = useState<{
+    texto: string;
+    conteudo: ValidatedBackupResult;
+  } | null>(null);
+
   const handleExportJson = () => {
     const payload = serializeBackupPayload({
       semestre: semestreConfig,
@@ -251,12 +260,29 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
   const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImportingBackup(true);
     setFeedback(null);
     setErrorMsg(null);
+    setBackupLido(null);
     try {
-      const rawText = await file.text();
-      const restored = await onImportBackupJson(rawText);
+      const texto = await file.text();
+      const conteudo = parseAndValidateBackupJson(texto, {
+        targetUserId: userProfile?.uid || 'local_preview',
+        defaultSemestreId: semestreConfig.id,
+      });
+      setBackupLido({ texto, conteudo });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Falha ao ler o backup.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleRestaurar = async () => {
+    if (!backupLido) return;
+    setImportingBackup(true);
+    try {
+      const restored = await onImportBackupJson(backupLido.texto);
+      setBackupLido(null);
       setFeedback(
         `Backup restaurado: ${restored.materias} matéria(s), ${restored.faltas} registro(s) e ${restored.eventos} evento(s).`
       );
@@ -264,7 +290,6 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
       setErrorMsg(err instanceof Error ? err.message : 'Falha ao importar backup JSON.');
     } finally {
       setImportingBackup(false);
-      e.target.value = '';
     }
   };
 
@@ -733,6 +758,60 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
           semestreAtual={semestreConfig}
           todayStr={todayStr}
         />
+
+        {backupLido && (
+          <section
+            aria-labelledby="previa-backup"
+            className="rounded-2xl border-[1.5px] border-[#E0A93A] bg-[#FFF1D2] dark:bg-amber-500/15 p-4 space-y-3 text-[#5A3D00] dark:text-amber-100"
+          >
+            <h3 id="previa-backup" className="text-sm font-extrabold">
+              Substituir o que está no app?
+            </h3>
+            <table className="w-full text-sm tabular-nums">
+              <thead>
+                <tr className="text-left">
+                  <th scope="col" className="font-semibold"><span className="sr-only">Item</span></th>
+                  <th scope="col" className="font-semibold">Agora</th>
+                  <th scope="col" className="font-semibold">Backup</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    ['Matérias', 'materias'],
+                    ['Registros de falta', 'faltas'],
+                    ['Provas e entregas', 'eventos'],
+                  ] as const
+                ).map(([rotulo, campo]) => (
+                  <tr key={campo}>
+                    <th scope="row" className="text-left font-semibold py-1">{rotulo}</th>
+                    <td className="font-extrabold">{tudo[campo].length}</td>
+                    <td className="font-extrabold">{backupLido.conteudo[campo].length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-xs">Tudo o que está no app agora será trocado pelo backup.</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={importingBackup}
+                onClick={() => void handleRestaurar()}
+                className="min-h-[44px] px-4 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-sm font-extrabold disabled:opacity-60"
+              >
+                {importingBackup ? 'Restaurando...' : 'Substituir'}
+              </button>
+              <button
+                type="button"
+                disabled={importingBackup}
+                onClick={() => setBackupLido(null)}
+                className="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#091036] border border-[#E0A93A] text-sm font-extrabold text-[#0E1A59] dark:text-[#F8FAFC]"
+              >
+                Cancelar
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* Grade & Backup Footer Actions */}
         <div className="pt-3 border-t-[1.5px] border-[#CBD5E1] dark:border-[#24368A] flex flex-wrap items-center justify-between gap-2">

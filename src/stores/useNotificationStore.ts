@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import { handleFirestoreError, OperationType } from '../lib/erros';
 import {
   db,
-  handleFirestoreError,
-  OperationType,
+  doc,
+  onSnapshot,
   registerMessagingToken,
+  serverTimestamp,
+  setDoc,
   subscribeForegroundMessages,
-} from '../lib/firebase';
+} from '../lib/nuvem';
 import {
   AvisoColetivo,
   NotificationDigestPayload,
@@ -17,6 +19,7 @@ import {
   UserFalta,
   UserMateria,
 } from '../types/domain';
+import { LEMBRETE_NOTURNO_ATIVO } from '../config';
 import { calculateMateriaStats } from '../utils/attendance';
 import {
   buildTomorrowDigestNotification,
@@ -245,7 +248,7 @@ export function useNotificationStore(
   // Foreground FCM messages & background nightly briefing scheduler ("Plantão Noturno do Cúmplice")
   useEffect(() => {
     let unsubFcm: (() => void) | null = null;
-    if (firebaseUser) {
+    if (LEMBRETE_NOTURNO_ATIVO && firebaseUser) {
       void subscribeForegroundMessages((incomingMsg) => {
         if (!incomingMsg.title) return;
         void showSystemNotification({

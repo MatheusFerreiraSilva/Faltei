@@ -28,6 +28,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Peso da primeira tela
+        run: node uso-teste/peso.mjs
 
   regras:
     name: Regras do banco
@@ -54,3 +56,20 @@ jobs:
             echo "::error::$(tail -c 6000 saida.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             exit 1
           }
+
+  uso:
+    name: Uso no navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Usa o Chrome que já vem na máquina do GitHub.
+      - run: npm install --no-save @playwright/test@1
+      - run: npm run build
+      - name: Registrar, desfazer, sem internet, semestre, backup e quatro telas
+        run: npx playwright test

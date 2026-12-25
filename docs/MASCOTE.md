@@ -1,6 +1,6 @@
 # Mascote
 
-**Estado:** visual escolhido pelo dono em 25/12/2026. Uso no app ainda depende de aprovação.
+**Estado:** visual escolhido pelo dono em 25/12/2026. Aprovado para substituir o Cúmplice e o ícone; entra no app na Fase B. Já aparece no README (`docs/imagens/`).
 
 ## Quem é
 Um bot simples com barbatana de tubarão: corpo azul acetinado, barbatana larga com a ponta magenta e dois olhos brancos. Sem boca, dentes, guelras ou nadadeiras. A emoção vem só dos olhos e do corpo.

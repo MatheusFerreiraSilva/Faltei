@@ -66,7 +66,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               }`}
               aria-hidden="true"
             />
-            <span className="max-w-[82px] sm:max-w-[140px] truncate">
+            <span className="hidden min-[380px]:inline max-w-[82px] sm:max-w-[140px] truncate">
               {displayName || 'Estudante'}
             </span>
             <Settings className="w-3.5 h-3.5 text-[#475569] dark:text-[#A5B4FC] shrink-0" aria-hidden="true" />

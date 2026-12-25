@@ -1,4 +1,4 @@
-import { SemestreConfig } from '../types/domain';
+import { SemestreConfig, UserMateria } from '../types/domain';
 
 export type MomentoSemestre = 'antes' | 'aulas' | 'encerrado';
 
@@ -58,6 +58,35 @@ export function diaSemAula(iso: string, semestre: SemestreConfig): DiaSemAula | 
     };
   }
   return null;
+}
+
+export interface ProximaAula {
+  data: string;
+  horarioInicio: string;
+  nome: string;
+}
+
+/** Primeira aula depois de `iso`, pulando feriados e respeitando o fim do semestre. */
+export function proximaAula(
+  materias: Pick<UserMateria, 'nome' | 'horarios'>[],
+  semestre: SemestreConfig,
+  iso: string
+): ProximaAula | null {
+  const dia = new Date(`${iso < semestre.dataInicio ? semestre.dataInicio : iso}T12:00:00Z`);
+  if (iso >= semestre.dataInicio) dia.setUTCDate(dia.getUTCDate() + 1);
+  for (; ; dia.setUTCDate(dia.getUTCDate() + 1)) {
+    const data = dia.toISOString().slice(0, 10);
+    if (data > semestre.dataFim) return null;
+    if (diaSemAula(data, semestre)) continue;
+    const aulas = materias.flatMap((m) =>
+      m.horarios
+        .filter((h) => h.diaSemana === dia.getUTCDay())
+        .map((h) => ({ data, horarioInicio: h.horarioInicio, nome: m.nome }))
+    );
+    if (aulas.length > 0) {
+      return aulas.sort((a, b) => a.horarioInicio.localeCompare(b.horarioInicio))[0];
+    }
+  }
 }
 
 /** Separa o que é do semestre vigente do que ficou de semestres anteriores. */
