@@ -141,6 +141,7 @@ test('Mode 1 (horas_totais) computes 25% quota, sem_aula reduction, and risk lev
     ...faltas,
     { id: 'f3', userId: 'u1', materiaId: 'mat_urinario', data: '2026-09-18', diaSemana: 5, horas: 4, tipo: 'falta' },
     { id: 'f4', userId: 'u1', materiaId: 'mat_urinario', data: '2026-09-25', diaSemana: 5, horas: 4, tipo: 'falta' },
+    { id: 'f5', userId: 'u1', materiaId: 'mat_urinario', data: '2026-10-02', diaSemana: 5, horas: 1, tipo: 'falta' },
   ];
   const statsEst = calculateMateriaStats(baseMateriaHoras, faltasEstouradas, SEMESTRE_2026_2, '2026-11-23');
   assert.equal(statsEst.status, 'ESTOURADO');
@@ -170,7 +171,7 @@ test('Mode 2 (diferente_por_dia) with isolated quotas flags critical per day/mod
     percentualLimite: 25,
     cotaIsoladaPorDia: true,
   };
-  const fridayFaltas: UserFalta[] = ['2026-08-21', '2026-08-28', '2026-09-04', '2026-09-11'].map((d, i) => ({
+  const fridayFaltas: UserFalta[] = ['2026-08-21', '2026-08-28', '2026-09-04', '2026-09-11', '2026-09-18'].map((d, i) => ({
     id: `ff_${i}`,
     userId: 'u1',
     materiaId: 'mat_locomotor',
@@ -870,8 +871,17 @@ test('Zona Amarela triggers at >= 80% before busting and clears below 80% or whe
     SEMESTRE_2026_2,
     '2026-11-23'
   );
-  assert.equal(s100.status, 'ESTOURADO');
-  assert.equal(s100.zonaAmarela, false);
+  assert.equal(s100.status, 'CRÍTICO');
+  assert.equal(s100.zonaAmarela, true);
+
+  const s104 = calculateMateriaStats(
+    mat100,
+    [{ id: 'fd', userId: 'u1', materiaId: 'mat_100h', data: '2026-09-04', diaSemana: 5, horas: 26, tipo: 'falta' }],
+    SEMESTRE_2026_2,
+    '2026-11-23'
+  );
+  assert.equal(s104.status, 'ESTOURADO');
+  assert.equal(s104.zonaAmarela, false);
 });
 
 test('Nightly briefing engine prioritizes all 5 humorous scenarios and respects holidays & sem_aula', () => {
@@ -1057,3 +1067,101 @@ test('Backup JSON serializer and validator round-trip valid backups and reject c
 
 
 
+
+const faltaDe = (materiaId: string, data: string, horas: number, extra: Partial<UserFalta> = {}): UserFalta => ({
+  id: `${materiaId}_${data}`,
+  userId: 'u1',
+  materiaId,
+  data,
+  diaSemana: 5,
+  horas,
+  tipo: 'falta',
+  ...extra,
+});
+
+test('Limite exato (25%) ainda aprova: CRÍTICO com zero restante, não ESTOURADO', () => {
+  const datas = ['2026-09-04', '2026-09-11', '2026-09-18', '2026-09-25'];
+  const exato = calculateMateriaStats(
+    baseMateriaHoras,
+    datas.map((d) => faltaDe('mat_urinario', d, 4)),
+    SEMESTRE_2026_2,
+    '2026-11-23'
+  );
+  assert.equal(exato.limiteTotal, 16);
+  assert.equal(exato.percentualConsumido, 100);
+  assert.equal(exato.restanteLivre, 0);
+  assert.equal(exato.excedidoPor, 0);
+  assert.equal(exato.status, 'CRÍTICO');
+  assert.doesNotMatch(exato.fraseComica, /sobrou 1 falta/);
+
+  const umaHoraAcima = calculateMateriaStats(
+    baseMateriaHoras,
+    [...datas.map((d) => faltaDe('mat_urinario', d, 4)), faltaDe('mat_urinario', '2026-10-02', 1)],
+    SEMESTRE_2026_2,
+    '2026-11-23'
+  );
+  assert.equal(umaHoraAcima.excedidoPor, 1);
+  assert.equal(umaHoraAcima.status, 'ESTOURADO');
+});
+
+test('Limite exato por encontros é CRÍTICO; um encontro a mais é ESTOURADO', () => {
+  const mat: UserMateria = {
+    ...baseMateriaHoras,
+    id: 'mat_enc_exato',
+    regraModo: 'por_encontros',
+    encontrosTotaisSemestre: 16,
+  };
+  const datas = ['2026-09-04', '2026-09-11', '2026-09-18', '2026-09-25', '2026-10-02'];
+  const status = (n: number) =>
+    calculateMateriaStats(
+      mat,
+      datas.slice(0, n).map((d) => faltaDe(mat.id, d, 4)),
+      SEMESTRE_2026_2,
+      '2026-11-23'
+    ).status;
+  assert.equal(status(4), 'CRÍTICO');
+  assert.equal(status(5), 'ESTOURADO');
+
+  // Cota menor que um encontro: não há folga, mas sem faltas nada estourou.
+  const semCota = calculateMateriaStats(
+    { ...mat, encontrosTotaisSemestre: 3 },
+    [],
+    SEMESTRE_2026_2,
+    '2026-11-23'
+  );
+  assert.equal(semCota.limiteTotal, 0);
+  assert.notEqual(semCota.status, 'ESTOURADO');
+});
+
+test('Cota isolada por dia só estoura quando o dia passa do próprio limite', () => {
+  const mat: UserMateria = {
+    ...baseMateriaHoras,
+    id: 'mat_iso',
+    horarios: [
+      { diaSemana: 4, horarioInicio: '13:00', horarioFim: '16:00', horas: 3 },
+      { diaSemana: 5, horarioInicio: '13:00', horarioFim: '15:00', horas: 2 },
+    ],
+    blocosAula: undefined,
+    regraModo: 'diferente_por_dia',
+    cargaHorariaTotal: 83,
+    percentualLimite: 25,
+    cotaIsoladaPorDia: true,
+  };
+  // 16 sextas x 2h = 32h; 25% = 8h
+  const datas = ['2026-09-04', '2026-09-11', '2026-09-18', '2026-09-25'];
+  const exato = calculateMateriaStats(
+    mat,
+    datas.map((d) => faltaDe(mat.id, d, 2)),
+    SEMESTRE_2026_2,
+    '2026-11-23'
+  );
+  assert.equal(exato.subCotasPorDia.find((s) => s.diaSemana === 5)?.limiteHoras, 8);
+  assert.equal(exato.status, 'CRÍTICO');
+  const acima = calculateMateriaStats(
+    mat,
+    [...datas.map((d) => faltaDe(mat.id, d, 2)), faltaDe(mat.id, '2026-10-02', 1)],
+    SEMESTRE_2026_2,
+    '2026-11-23'
+  );
+  assert.equal(acima.status, 'ESTOURADO');
+});

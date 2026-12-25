@@ -267,9 +267,12 @@ export function getComicAlertByStatus(
 ): string {
   switch (status) {
     case 'ESTOURADO':
-      return 'Fim da linha: cota zerada. A partir de agora você é patrimônio histórico da sala de aula.';
+      return 'Fim da linha: cota estourada. A partir de agora você é patrimônio histórico da sala de aula.';
     case 'CRÍTICO':
-      if (encontrosRestantes <= 1) {
+      if (encontrosRestantes <= 0) {
+        return 'Modo sobrevivência: acabou a folga. Mais uma falta e a cota estoura.';
+      }
+      if (encontrosRestantes === 1) {
         return 'Modo sobrevivência: só sobrou 1 falta. Se pisar fora de casa hoje, já era.';
       }
       return `Modo sobrevivência em ${materiaNome || 'campo minado'}: margem no osso. Respira e vai pra aula.`;
@@ -590,7 +593,8 @@ export function calculateMateriaStats(
     const encontrosRestantesCota = Math.max(0, Math.floor(restanteLivre));
 
     let status: RiskLevel = 'SEGURO';
-    if (percentualConsumido >= 100 || restanteRaw < 0 || (limiteTotal > 0 && consumidoTotal >= limiteTotal)) {
+    // Usar 100% da cota ainda aprova; só passar dela estoura.
+    if (restanteRaw < 0) {
       status = 'ESTOURADO';
     } else if (percentualConsumido >= 85 || encontrosRestantesCota <= 1) {
       status = 'CRÍTICO';
@@ -643,6 +647,9 @@ export function calculateMateriaStats(
   let subCotasPorDia: SubCotaDia[] = [];
   let worstSubPct = 0;
   let worstSubRemainingMeetings = Infinity;
+  let algumDiaEstourado = false;
+  const cotaPorDiaIsolada =
+    materia.regraModo === 'diferente_por_dia' && Boolean(materia.cotaIsoladaPorDia);
 
   const dayLoads = getWeekdayBlockLoads(materia);
 
@@ -670,6 +677,7 @@ export function calculateMateriaStats(
       const dayPct = dayLimite > 0 ? round2((dayConsumido / dayLimite) * 100) : 100;
       const dayMeetingsLeft = Math.floor(dayRest / Math.max(0.5, dl.totalHoras));
       if (dayPct > worstSubPct) worstSubPct = dayPct;
+      if (dayConsumido > dayLimite) algumDiaEstourado = true;
       if (dayMeetingsLeft < worstSubRemainingMeetings) worstSubRemainingMeetings = dayMeetingsLeft;
 
       return {
@@ -691,19 +699,20 @@ export function calculateMateriaStats(
   const encontrosRestantesGlobal = Math.floor(restanteLivre / Math.max(0.5, minHorasPorAula));
 
   const effectivePct =
-    materia.regraModo === 'diferente_por_dia' && materia.cotaIsoladaPorDia
+    cotaPorDiaIsolada
       ? Math.max(limiteTotal > 0 ? round2((consumidoTotal / limiteTotal) * 100) : 100, worstSubPct)
       : limiteTotal > 0
       ? round2((consumidoTotal / limiteTotal) * 100)
       : 100;
 
   const encontrosRestantesCota =
-    materia.regraModo === 'diferente_por_dia' && materia.cotaIsoladaPorDia && Number.isFinite(worstSubRemainingMeetings)
+    cotaPorDiaIsolada && Number.isFinite(worstSubRemainingMeetings)
       ? Math.min(encontrosRestantesGlobal, worstSubRemainingMeetings)
       : encontrosRestantesGlobal;
 
   let status: RiskLevel = 'SEGURO';
-  if (effectivePct >= 100 || restanteRaw < 0 || (consumidoTotal > 0 && restanteLivre < minHorasPorAula && effectivePct >= 99.9)) {
+  // Usar 100% da cota ainda aprova; só passar dela estoura.
+  if (restanteRaw < 0 || (cotaPorDiaIsolada && algumDiaEstourado)) {
     status = 'ESTOURADO';
   } else if (effectivePct >= 85 || (consumidoTotal > 0 && encontrosRestantesCota <= 1)) {
     status = 'CRÍTICO';
