@@ -1,0 +1,471 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  collection,
+  doc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
+import { CATALOGO_2026_2, SEMESTRE_2026_2 } from '../data/seed2026_2';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  BlocoAula,
+  CatalogoDisciplina,
+  PeriodoId,
+  SemestreConfig,
+  UserMateria,
+} from '../types/domain';
+import { countScheduledMeetings, normalizeBlocosFromHorarios } from '../utils/attendance';
+import { isStale2026Catalog } from '../utils/catalogMatcher';
+import { resolveDisciplinaKey, slugifyDisciplinaNome } from '../utils/disciplinaKey';
+import { LocalStateSnapshot, patchLocalState } from './localState';
+import { buildMateriaFromCatalogo, generateDocId, sanitizeHorariosList } from './materiaFactory';
+import { ComunidadeStore } from './useComunidadeStore';
+import { SessionStore } from './useSessionStore';
+import { subscribeUserCollection } from './userCollection';
+
+/** Semestre vigente, catálogo oficial e matérias do usuário. */
+export function useGradeStore(
+  { authReady, firebaseUser, userProfile }: SessionStore,
+  {
+    applyLocalEnrollment,
+    ensureCommunityEnrollment,
+    leaveCommunityEnrollment,
+    syncedKeysRef,
+  }: ComunidadeStore
+) {
+  const [semestreConfig, setSemestreConfig] = useState<SemestreConfig>(SEMESTRE_2026_2);
+  const [catalogo, setCatalogo] = useState<CatalogoDisciplina[]>(CATALOGO_2026_2);
+  const [materias, setMaterias] = useState<UserMateria[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+
+  // Shared config & catalog listeners (authenticated only per Firestore rules)
+  useEffect(() => {
+    if (!authReady || !firebaseUser) return;
+
+    const configRef = doc(db, 'config', 'semestre_atual');
+    const unsubConfig = onSnapshot(
+      configRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as SemestreConfig;
+          if (data?.id && data?.dataInicio && data?.dataFim) {
+            setSemestreConfig(data);
+          }
+        }
+      },
+      (error) => {
+        console.warn('Config listener warning:', error.message);
+      }
+    );
+
+    const catCol = collection(db, 'catalogo_disciplinas');
+    const unsubCat = onSnapshot(
+      catCol,
+      (snap) => {
+        if (!snap.empty) {
+          const docs = snap.docs.map((d) => d.data() as CatalogoDisciplina);
+          if (!isStale2026Catalog(docs)) {
+            setCatalogo(docs);
+          }
+        }
+      },
+      (error) => {
+        console.warn('Catalog listener warning:', error.message);
+      }
+    );
+
+    return () => {
+      unsubConfig();
+      unsubCat();
+    };
+  }, [authReady, firebaseUser]);
+
+  useEffect(() => {
+    if (!authReady || !firebaseUser) return;
+    setLoadingData(true);
+    return subscribeUserCollection<UserMateria>(firebaseUser.uid, 'materias', (list) => {
+      setMaterias(list);
+      setLoadingData(false);
+    });
+  }, [authReady, firebaseUser]);
+
+  const hydrateGrade = useCallback((snapshot: LocalStateSnapshot) => {
+    setMaterias(snapshot.materias);
+    if (snapshot.semestre) setSemestreConfig(snapshot.semestre);
+    if (snapshot.catalogo?.length && !isStale2026Catalog(snapshot.catalogo)) {
+      setCatalogo(snapshot.catalogo);
+    }
+    setLoadingData(false);
+  }, []);
+
+  const importPeriodo = useCallback(
+    async (periodo: PeriodoId, selectedCatalogIds?: string[]) => {
+      const uid = firebaseUser?.uid || 'local_preview';
+      const selectedSet = selectedCatalogIds ? new Set(selectedCatalogIds) : null;
+      const toImport = catalogo.filter(
+        (c) =>
+          c.periodo === periodo &&
+          (!selectedSet || selectedSet.has(c.id)) &&
+          !materias.some((m) => m.catalogoId === c.id || m.nome === c.nome)
+      );
+      if (toImport.length === 0) return 0;
+
+      const defaultPct = userProfile?.percentualPadrao ?? 25;
+      const built = toImport.map((c) => buildMateriaFromCatalogo(c, uid, semestreConfig, defaultPct));
+
+      if (!firebaseUser) {
+        const next = [...materias, ...built];
+        const joined = built.filter(
+          (b) => !materias.some((m) => resolveDisciplinaKey(m) === resolveDisciplinaKey(b))
+        );
+        setMaterias(next);
+        patchLocalState({ materias: next });
+        applyLocalEnrollment(
+          {
+            join: joined.map((b) => ({
+              key: resolveDisciplinaKey(b),
+              nome: b.nome,
+              catalogoId: b.catalogoId,
+            })),
+          },
+          semestreConfig.id
+        );
+        return built.length;
+      }
+
+      const pathPrefix = `users/${firebaseUser.uid}/materias`;
+      try {
+        const batch = writeBatch(db);
+        for (const item of built) {
+          batch.set(doc(db, pathPrefix, item.id), {
+            ...item,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+        await batch.commit();
+        for (const item of built) {
+          const k = resolveDisciplinaKey(item);
+          syncedKeysRef.current.add(`${firebaseUser.uid}:${k}`);
+          void ensureCommunityEnrollment(
+            firebaseUser.uid,
+            k,
+            item.nome,
+            semestreConfig.id,
+            item.catalogoId
+          );
+        }
+        return built.length;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, pathPrefix);
+      }
+    },
+    [applyLocalEnrollment, catalogo, ensureCommunityEnrollment, firebaseUser, materias, semestreConfig, syncedKeysRef, userProfile?.percentualPadrao]
+  );
+
+  const addMateria = useCallback(
+    async (
+      input: Omit<UserMateria, 'id' | 'userId' | 'semestreId' | 'createdAt' | 'updatedAt'>
+    ) => {
+      const uid = firebaseUser?.uid || 'local_preview';
+      const id = generateDocId('mat');
+      const encontros =
+        input.encontrosTotaisSemestre ||
+        Math.max(
+          1,
+          countScheduledMeetings(
+            input.horarios,
+            semestreConfig.dataInicio,
+            semestreConfig.dataFim,
+            semestreConfig.feriados
+          )
+        );
+      const disciplinaKey = resolveDisciplinaKey({
+        catalogoId: input.catalogoId,
+        disciplinaKey: input.disciplinaKey,
+        nome: input.nome,
+      });
+      const safeHorarios = sanitizeHorariosList(input.horarios);
+      const computedBlocos: BlocoAula[] = (
+        input.blocosAula && input.blocosAula.length > 0
+          ? input.blocosAula
+          : normalizeBlocosFromHorarios(safeHorarios, input.local || '', id)
+      ).slice(0, 14);
+      const payload: UserMateria = {
+        id,
+        userId: uid,
+        ...(input.catalogoId ? { catalogoId: input.catalogoId.slice(0, 128) } : {}),
+        disciplinaKey,
+        semestreId: semestreConfig.id,
+        nome: input.nome.trim().slice(0, 160) || 'Disciplina',
+        local: (input.local || '').trim().slice(0, 160),
+        periodo: input.periodo,
+        horarios: safeHorarios,
+        blocosAula: computedBlocos,
+        regraModo: input.regraModo,
+        cargaHorariaTotal: Math.max(1, Math.min(1000, Number(input.cargaHorariaTotal) || 32)),
+        percentualLimite: Math.max(1, Math.min(99, Number(input.percentualLimite) || 25)),
+        cotaIsoladaPorDia: Boolean(input.cotaIsoladaPorDia),
+        encontrosTotaisSemestre: Math.max(1, Math.min(400, encontros)),
+      };
+
+      if (!firebaseUser) {
+        const next = [...materias, payload];
+        setMaterias(next);
+        patchLocalState({ materias: next });
+        if (!materias.some((m) => resolveDisciplinaKey(m) === disciplinaKey)) {
+          applyLocalEnrollment(
+            { join: [{ key: disciplinaKey, nome: payload.nome, catalogoId: payload.catalogoId }] },
+            semestreConfig.id
+          );
+        }
+        return payload;
+      }
+
+      const path = `users/${firebaseUser.uid}/materias/${id}`;
+      try {
+        await setDoc(doc(db, 'users', firebaseUser.uid, 'materias', id), {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        syncedKeysRef.current.add(`${firebaseUser.uid}:${disciplinaKey}`);
+        await ensureCommunityEnrollment(
+          firebaseUser.uid,
+          disciplinaKey,
+          payload.nome,
+          semestreConfig.id,
+          payload.catalogoId
+        );
+        return payload;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      }
+    },
+    [applyLocalEnrollment, ensureCommunityEnrollment, firebaseUser, materias, semestreConfig, syncedKeysRef]
+  );
+
+  const updateMateria = useCallback(
+    async (materiaId: string, updates: Partial<UserMateria>) => {
+      const existingMat = materias.find((m) => m.id === materiaId);
+      const oldKey = existingMat ? resolveDisciplinaKey(existingMat) : null;
+      const trimmedNome = updates.nome !== undefined ? updates.nome.trim().slice(0, 160) : '';
+      const nextNome = trimmedNome || existingMat?.nome || 'Disciplina';
+      const computedNewKey =
+        existingMat && !existingMat.catalogoId && trimmedNome
+          ? slugifyDisciplinaNome(nextNome)
+          : updates.disciplinaKey || oldKey || undefined;
+
+      if (!firebaseUser) {
+        const next = materias.map((m) =>
+          m.id === materiaId
+            ? { ...m, ...updates, nome: nextNome, ...(computedNewKey ? { disciplinaKey: computedNewKey } : {}) }
+            : m
+        );
+        setMaterias(next);
+        patchLocalState({ materias: next });
+        if (oldKey && computedNewKey && oldKey !== computedNewKey) {
+          const stillHasOld = next.some((m) => resolveDisciplinaKey(m) === oldKey);
+          const alreadyHadNew = materias.some((m) => resolveDisciplinaKey(m) === computedNewKey);
+          applyLocalEnrollment(
+            {
+              leave: stillHasOld ? [] : [oldKey],
+              join: alreadyHadNew ? [] : [{ key: computedNewKey, nome: nextNome }],
+            },
+            semestreConfig.id
+          );
+        }
+        return;
+      }
+
+      const path = `users/${firebaseUser.uid}/materias/${materiaId}`;
+      try {
+        const sanitized: Record<string, unknown> = { updatedAt: serverTimestamp() };
+        if (updates.nome !== undefined && trimmedNome) sanitized.nome = nextNome;
+        if (computedNewKey) sanitized.disciplinaKey = computedNewKey;
+        if (updates.local !== undefined) sanitized.local = updates.local.trim().slice(0, 160);
+        if (updates.periodo !== undefined) sanitized.periodo = updates.periodo;
+        if (updates.horarios !== undefined) {
+          const slicedHorarios = sanitizeHorariosList(updates.horarios);
+          sanitized.horarios = slicedHorarios;
+          if (updates.blocosAula === undefined) {
+            sanitized.blocosAula = normalizeBlocosFromHorarios(
+              slicedHorarios,
+              updates.local ?? existingMat?.local ?? '',
+              materiaId
+            ).slice(0, 14);
+          }
+        }
+        if (updates.blocosAula !== undefined) {
+          sanitized.blocosAula = updates.blocosAula.slice(0, 14);
+        }
+        if (updates.regraModo !== undefined) sanitized.regraModo = updates.regraModo;
+        if (updates.cargaHorariaTotal !== undefined)
+          sanitized.cargaHorariaTotal = Math.max(1, Math.min(1000, Number(updates.cargaHorariaTotal)));
+        if (updates.percentualLimite !== undefined)
+          sanitized.percentualLimite = Math.max(1, Math.min(99, Number(updates.percentualLimite)));
+        if (updates.cotaIsoladaPorDia !== undefined)
+          sanitized.cotaIsoladaPorDia = Boolean(updates.cotaIsoladaPorDia);
+        if (updates.encontrosTotaisSemestre !== undefined)
+          sanitized.encontrosTotaisSemestre = Math.max(
+            1,
+            Math.min(400, Number(updates.encontrosTotaisSemestre))
+          );
+
+        await updateDoc(doc(db, 'users', firebaseUser.uid, 'materias', materiaId), sanitized);
+        if (oldKey && computedNewKey && oldKey !== computedNewKey) {
+          const remaining = materias.map((m) =>
+            m.id === materiaId ? { ...m, nome: nextNome, disciplinaKey: computedNewKey } : m
+          );
+          await leaveCommunityEnrollment(firebaseUser.uid, oldKey, remaining);
+          await ensureCommunityEnrollment(
+            firebaseUser.uid,
+            computedNewKey,
+            nextNome,
+            semestreConfig.id,
+            existingMat?.catalogoId
+          );
+        }
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    },
+    [applyLocalEnrollment, ensureCommunityEnrollment, firebaseUser, leaveCommunityEnrollment, materias, semestreConfig.id]
+  );
+
+  const updateSemestreConfig = useCallback(
+    async (nextConfig: SemestreConfig) => {
+      if (!firebaseUser) {
+        setSemestreConfig(nextConfig);
+        patchLocalState({ semestre: nextConfig });
+        return;
+      }
+      const path = 'config/semestre_atual';
+      try {
+        await setDoc(doc(db, 'config', 'semestre_atual'), {
+          id: nextConfig.id.slice(0, 32),
+          nome: nextConfig.nome.slice(0, 120),
+          dataInicio: nextConfig.dataInicio,
+          dataFim: nextConfig.dataFim,
+          feriados: nextConfig.feriados.slice(0, 60),
+          updatedAt: serverTimestamp(),
+          updatedBy: firebaseUser.uid,
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, path);
+      }
+    },
+    [firebaseUser]
+  );
+
+  const publishCatalogUpdate = useCallback(
+    async (nextSemestre: SemestreConfig, nextDisciplinas: CatalogoDisciplina[]) => {
+      if (!firebaseUser) {
+        setSemestreConfig(nextSemestre);
+        setCatalogo(nextDisciplinas);
+        patchLocalState({ semestre: nextSemestre, catalogo: nextDisciplinas });
+        return;
+      }
+      try {
+        await setDoc(doc(db, 'config', 'semestre_atual'), {
+          id: nextSemestre.id.slice(0, 32),
+          nome: nextSemestre.nome.slice(0, 120),
+          dataInicio: nextSemestre.dataInicio,
+          dataFim: nextSemestre.dataFim,
+          feriados: nextSemestre.feriados.slice(0, 60),
+          updatedAt: serverTimestamp(),
+          updatedBy: firebaseUser.uid,
+        });
+
+        // Remove obsolete items and upsert new ones
+        const nextIds = new Set(nextDisciplinas.map((d) => d.id));
+        const toDelete = catalogo.filter((c) => !nextIds.has(c.id));
+
+        for (let i = 0; i < toDelete.length; i += 400) {
+          const batch = writeBatch(db);
+          for (const rem of toDelete.slice(i, i + 400)) {
+            batch.delete(doc(db, 'catalogo_disciplinas', rem.id));
+          }
+          await batch.commit();
+        }
+
+        for (let i = 0; i < nextDisciplinas.length; i += 400) {
+          const batch = writeBatch(db);
+          for (const item of nextDisciplinas.slice(i, i + 400)) {
+            const safeId = item.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+            const itemBlocos =
+              item.blocosAula && item.blocosAula.length > 0
+                ? item.blocosAula.slice(0, 14)
+                : normalizeBlocosFromHorarios(item.horarios, item.local || '', safeId);
+            batch.set(doc(db, 'catalogo_disciplinas', safeId), {
+              id: safeId,
+              semestreId: nextSemestre.id.slice(0, 32),
+              nome: item.nome.slice(0, 160),
+              local: (item.local || '').slice(0, 160),
+              periodo: item.periodo,
+              horarios: item.horarios.slice(0, 7),
+              blocosAula: itemBlocos,
+              divisaoDiferente: Boolean(item.divisaoDiferente),
+              cargaHorariaTotal: Math.max(1, Math.min(1000, item.cargaHorariaTotal)),
+              updatedAt: serverTimestamp(),
+            });
+          }
+          await batch.commit();
+        }
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, 'catalogo_disciplinas');
+      }
+    },
+    [catalogo, firebaseUser]
+  );
+
+  const applyDefaultPercentualAll = useCallback(
+    async (percentual: number) => {
+      const clamped = Math.max(1, Math.min(99, Math.round(percentual)));
+      if (materias.length === 0) return 0;
+
+      if (!firebaseUser) {
+        const next = materias.map((m) => ({ ...m, percentualLimite: clamped }));
+        setMaterias(next);
+        patchLocalState({ materias: next });
+        return next.length;
+      }
+
+      const path = `users/${firebaseUser.uid}/materias`;
+      try {
+        const batch = writeBatch(db);
+        for (const m of materias) {
+          batch.update(doc(db, path, m.id), {
+            percentualLimite: clamped,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        await batch.commit();
+        return materias.length;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    },
+    [firebaseUser, materias]
+  );
+
+  return {
+    semestreConfig,
+    catalogo,
+    materias,
+    setMaterias,
+    loadingData,
+    hydrateGrade,
+    importPeriodo,
+    addMateria,
+    updateMateria,
+    updateSemestreConfig,
+    publishCatalogUpdate,
+    applyDefaultPercentualAll,
+  };
+}
+
+export type GradeStore = ReturnType<typeof useGradeStore>;
