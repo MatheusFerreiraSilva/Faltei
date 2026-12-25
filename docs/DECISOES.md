@@ -14,6 +14,7 @@
 | 25/12/2026 | Testar localmente com prints antes de cada commit |
 | 25/12/2026 | Depois da Fase 1, parar e planejar design e funcionalidades antes de construir |
 | 25/12/2026 | Referências de design recebidas; quer Liquid Glass, animação suave a 60 fps e apresentação no primeiro uso |
+| 25/12/2026 | Quer o tubarão, mascote da Medicina UNIRIO, nas cenas do app |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
@@ -23,3 +24,4 @@
 5. Já há alunos usando? Se sim, com contas de fora de `@edu.unirio.br`?
 6. Quem não tem e-mail institucional ativo pode usar o modo local?
 7. Quando sai o mapa de aulas de 2027.1?
+8. A atlética autoriza o uso do tubarão oficial no app?

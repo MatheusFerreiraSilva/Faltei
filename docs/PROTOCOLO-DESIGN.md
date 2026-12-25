@@ -42,6 +42,27 @@ Nunito continua. Saldo de 56 a 72px; título 28; corpo 16; apoio 14; mínimo 12.
 ## Cúmplice
 Um único desenho com olhos, sobrancelha e boca que se transformam entre os 5 humores existentes. Pisca de vez em quando, olha para o que foi tocado e reage ao registro. O rosto atual e o magenta são mantidos.
 
+## Tubarão da Medicina UNIRIO
+Pedido do dono em 25/12/2026. Mascote da atlética do curso (AAARD, Associação Atlética Acadêmica Reinaldo Dias).
+
+**Sabido:** o mascote é um tubarão (portfólio de João Faraco, 2010, `cargocollective.com/jpfaraco/Medicina-UniRio`; os perfis da atlética usam "Shark").
+**Falta ver:** desenho atual, cores, traço e acessórios. Nada será desenhado como sendo o mascote oficial antes disso.
+
+**Papéis:** o Cúmplice é o rosto do dia a dia e mostra o risco; o tubarão é a estrela das cenas. Os dois não competem na mesma tela de uso comum.
+
+| Momento | O que o tubarão faz |
+|---|---|
+| Abertura | A barbatana cruza a tela marinho, o tubarão emerge e o ponto magenta vira o Cúmplice |
+| Grade montada | Passa nadando e as matérias se encaixam no rastro |
+| Zona crítica | Só a barbatana circula o saldo, com o aviso escrito ao lado |
+| Carregando e tela vazia | Barbatana cruzando a linha d'água |
+| Encerrar semestre | Engole a grade antiga e a nova aparece |
+| Wrapped | Apresenta os capítulos |
+
+No registro diário de falta ele não aparece, para não atrasar nem cansar.
+
+**Uso da marca:** o desenho pertence à atlética. Antes de publicar, obter autorização por escrito, ou criar um tubarão próprio do faltei., sem copiar o escudo.
+
 ## Cenas
 | Cena | Quando | Duração | Etapa |
 |---|---|---|---|
@@ -80,7 +101,7 @@ Toda etapa já sai pronta nos três, em claro e escuro.
 ## Etapas
 | # | Entrega | Aprovação do dono |
 |---|---|---|
-| 0 | Protótipo navegável, fora do app: Hoje, registrar falta, dock, Cúmplice e primeiros passos da abertura | visual e ritmo |
+| 0 | Protótipo navegável, fora do app: Hoje, registrar falta, dock, Cúmplice e primeiros passos da abertura, com o tubarão | visual e ritmo |
 | 1 | Fundação: cores, tipografia, vidro, dock, Cúmplice e navegação por tamanho de tela | prints |
 | 2 | Hoje e registro de falta com desfazer | prints e vídeo |
 | 3 | Matérias e página da matéria | prints e vídeo |
