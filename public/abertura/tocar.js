@@ -19,9 +19,12 @@ const icone = () => { $('pausa').setAttribute('aria-label', rodando ? 'Pausar' :
 function parar() { rodando = false; try { fonte?.stop(); } catch { /* já parou */ } fonte = null; icone(); }
 function seguir() { if (comSom) { fonte = ax.createBufferSource(); fonte.buffer = voz; fonte.connect(ax.destination); const z = ax.currentTime + 0.06; fonte.start(z, t); base = z - t; } else base = performance.now() / 1000 - t; rodando = true; icone(); requestAnimationFrame(laco); }
 function sair() { parar(); ax?.close(); ax = null; if (parent !== window) parent.postMessage('faltei-fim', location.origin); else { t = 0; comSom = false; $('inicio').hidden = $('titulo').hidden = false; $('linha').hidden = $('pausa').hidden = true; t = CAPA; quadro(); $('fala').textContent = ''; } }
+const lerVoz = () => fetch('voz.mp3').then((r) => r.arrayBuffer());
+function avisar(s) { $('aviso').textContent = s; $('aviso').hidden = !s; if (s) setTimeout(() => { $('aviso').hidden = true; }, 6000); }
 async function comecar(som) {
   $('inicio').hidden = $('titulo').hidden = true; $('linha').hidden = $('pausa').hidden = false; t = 0;
-  if (som) try { ax = new (window.AudioContext || window.webkitAudioContext)(); await ax.resume(); voz ??= await Promise.race([fetch('voz.mp3').then((r) => r.arrayBuffer()).then((b) => ax.decodeAudioData(b)), new Promise((_, x) => setTimeout(x, 3000))]); comSom = true; } catch { comSom = false; }
+  if (som && navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: toca mesmo com a chave no silencioso
+  if (som) try { ax = new (window.AudioContext || window.webkitAudioContext)(); await ax.resume(); voz ??= await Promise.race([lerVoz().then((b) => ax.decodeAudioData(b)), new Promise((_, x) => setTimeout(x, 3000))]); comSom = true; } catch { comSom = false; avisar('A voz não carregou. O filme segue com legenda.'); }
   seguir();
 }
 $('som').onclick = () => comecar(true); $('mudo').onclick = () => comecar(false); $('pular').onclick = sair; $('pausa').onclick = () => (rodando ? parar() : seguir());

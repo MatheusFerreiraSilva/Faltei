@@ -87,6 +87,8 @@ Mesma voz, mesmos marcos, mesma história. Girar ou redimensionar reorganiza sem
 - Formato vem da proporção da tela: até 0,62 celular; até 1,42 tablet; acima, desktop.
 - O mascote não cobre número nem botão, e nada útil fica atrás dele por mais de um instante.
 
+- Voz que não carrega nunca falha calada: o filme segue com legenda e mostra um aviso. Pré-visualizações bloqueiam `fetch`; o arquivo único lê a voz sem ele.
+
 ### Falta para a D5
 Tirar `public/abertura/` da instalação do app (o `vite.config.ts` inclui js, html, webp e woff2) e trocar a apresentação de 10 segundos.
 

@@ -20,10 +20,12 @@
   @media(max-height:500px){#leg{bottom:22px}#leg p{font-size:15px;padding:5px 16px}#linha{bottom:10px}#topo{top:10px;right:max(14px,env(safe-area-inset-right))}}
   #titulo{position:fixed;z-index:1;margin:0;left:0;right:0;top:15%;text-align:center;color:#0E1A59;font-weight:900;font-size:clamp(64px,20vw,150px);letter-spacing:-.05em;line-height:1}#titulo i{font-style:normal;color:#EC1580}
   @media(max-height:500px){#titulo{font-size:22vh;top:6%}#inicio{grid-auto-flow:column;max-width:520px;bottom:24px}}
+  #aviso{position:fixed;z-index:2;margin:0;left:16px;top:calc(14px + env(safe-area-inset-top));max-width:min(320px,calc(100% - 180px));padding:10px 16px;border-radius:20px;background:#fff;color:#0E1A59;font-weight:800;font-size:15px;line-height:1.25}
   [hidden]{display:none!important}
 </style>
 <canvas id="c" role="img" aria-label="Apresentação do Faltei. O texto falado aparece em legenda."></canvas>
 <div id="topo"><button id="pausa" aria-label="Pausar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="pular">Pular</button></div>
+<p id="aviso" role="status" hidden></p>
 <div id="leg" aria-live="polite"><p id="fala"></p></div><div id="linha" aria-hidden="true" hidden></div>
 <h1 id="titulo">Faltei<i>.</i></h1>
 <div id="inicio"><button id="som">Assistir com som</button><button id="mudo">Sem som</button></div>
