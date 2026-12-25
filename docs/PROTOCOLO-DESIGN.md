@@ -62,6 +62,7 @@ As horas do passo 3 são fictícias e não são gravadas.
 
 ## Técnica
 - JavaScript, com a biblioteca `motion`, que já está no projeto, mais CSS e SVG. Nada de vídeo: pesa, não acompanha o tema e não usa os dados do aluno.
+- **Remotion não entra no app:** ele gera vídeos prontos (MP4), e as cenas daqui respondem ao toque e aos dados do aluno. Serve para divulgação: vídeo de lançamento, Reels e Stories.
 - Cenas em arquivos separados, baixados só quando necessários; aumento máximo de 40 KB comprimidos na abertura.
 - Animar posição, escala e opacidade. Desfoque animado só em áreas pequenas, como o número.
 - Meta de 60 quadros por segundo em Android intermediário. O modo de economia do aparelho pode limitar a 30.
