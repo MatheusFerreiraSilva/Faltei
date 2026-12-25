@@ -30,3 +30,12 @@ Ter patrocínio de empresas de preparação para residência e, se houver parcer
 
 ## Se for para a atlética
 Decidir por escrito antes: quem é o dono do código e do nome, como a receita é dividida, quem responde pelos dados dos alunos e quem tem acesso ao Firebase. Trocar o responsável pelos dados exige novo aviso aos alunos. A atlética não deve ganhar acesso às faltas.
+
+## Formatos criativos em estudo (25/12/2026)
+O dono quer mensalidade, com algo bonito e moderno, e pensa em negociar junto com a atlética. Nenhum formato foi aprovado.
+- **Questão da semana:** uma pergunta de Medicina no fim do resumo da semana, assinada pelo patrocinador. É o formato preferido, porque serve ao aluno mesmo sem clicar.
+- **Mascote vestido:** acessório na cor da marca, só no resumo e em Parceiros. Quem não quiser desliga.
+- **Clube da turma:** cartões de benefício em Parceiros, com cupom de um toque.
+- **Retrospectiva do semestre:** assinatura discreta no Wrapped, se ele for aprovado.
+
+A marca segue o desenho do Faltei: logo em uma cor, fonte e fundo do app.
