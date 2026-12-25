@@ -20,7 +20,7 @@ import {
   where,
 } from 'firebase/firestore';
 
-const regras = readFileSync('firestore.rules', 'utf8');
+const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
 const emailAdmin = regras.match(/token\.email == '([^']+)'/)[1];
 let env;
 const como = (uid, email = `${uid}@edu.unirio.br`) =>

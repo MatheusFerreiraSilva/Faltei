@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -34,12 +34,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -47,4 +47,10 @@ jobs:
       # Só o CI usa estas duas; ficam fora do package.json para não pesar na instalação do app.
       - run: npm install --no-save @firebase/rules-unit-testing@6.0.0 firebase-tools@16.0.1
       - name: Isolamento entre contas
-        run: npx firebase emulators:exec --config regras-teste/firebase.json --only firestore --project demo-faltei "node --test regras-teste/firestore.test.mjs"
+        run: |
+          set -o pipefail
+          npx firebase emulators:exec --config regras-teste/firebase.json --only firestore --project demo-faltei "node --test $GITHUB_WORKSPACE/regras-teste/firestore.test.mjs" 2>&1 | tee saida.txt || {
+            # Repete o fim da saída como anotação, visível sem abrir o registro completo.
+            echo "::error::$(tail -c 6000 saida.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          }
