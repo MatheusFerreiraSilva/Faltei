@@ -1,8 +1,10 @@
 # Security Summary
 
-**Reviewed Files:** `firestore.rules`, `security_spec.md`, `firebase-blueprint.json`, `server.ts`, `src/hooks/useFalteiStore.ts`, `src/utils/backup.ts`, `src/utils/disciplinaKey.ts`, `src/data/seed2026_2.ts`, `eslint.config.js`
+> Registro histórico de uma revisão de segurança. O servidor Express e o Gemini citados na versão original não existem mais; os itens deles foram retirados. Trechos de `useFalteiStore.ts` hoje ficam em `src/stores/`.
 
-**Issues Resolved:** 10 Firestore rule and client/backend hardening fixes applied and deployed (`npx eslint firestore.rules` clean, `deploy_firebase` verified).
+**Reviewed Files:** `firestore.rules`, `security_spec.md`, `firebase-blueprint.json`, `src/hooks/useFalteiStore.ts`, `src/utils/backup.ts`, `src/utils/disciplinaKey.ts`, `src/data/seed2026_2.ts`, `eslint.config.js`
+
+**Issues Resolved:** 9 Firestore rule and client/backend hardening fixes applied and deployed (`npx eslint firestore.rules` clean, `deploy_firebase` verified).
 
 ### Issues Resolved
 
@@ -17,16 +19,14 @@
 | Collective events enrollment & parent gate (`firestore.rules`) | `disciplinas_comunidade/{disciplinaKey}/eventos_coletivos/{eventKey}` allowed any signed-in non-member to create or vote without checking community existence or enrollment, and lacked string item validation on `votosUserIds` and `list` key matching. | Required parent `disciplinas_comunidade/{disciplinaKey}` existence on `create`, restricted `create` and voting `update` to enrolled peers or verified admin, validated `votosUserIds[0] is string`, and enforced `resource.data.disciplinaKey == disciplinaKey` on `list`. |
 | Community & consensus decrement guards (`firestore.rules`) | Community counter decrements omitted an explicit `existing().inscritosCount >= 1` floor, and `sem_aula_consenso` vote withdrawal (`-1`) allowed overwriting `ultimoAutorNome`. | Added explicit `existing().inscritosCount >= 1` floor on community leave and locked `ultimoAutorNome` unchanged during `sem_aula_consenso` `-1` updates. |
 | Collection `list` query boundaries (`firestore.rules`) | `list` rules on `config`, `catalogo_disciplinas`, `avisos_coletivos`, and `sem_aula_consenso` had looser field assertions than `create`/`update`. | Added `isValidId` and bounded `semestreId.size() <= 32` assertions on `resource.data` in `list` rules without using `get()`/`exists()`. |
-| Admin catalog parsing API route (`server.ts`) | `POST /api/gemini/parse-catalog` checked `requireFirebaseAuth` (any signed-in user) instead of restricting to the exclusive verified admin. | Added `requireAdmin` middleware verifying `emailVerified === true` and `email === 'mat.ben.henrique@gmail.com'` (`HTTP 403` otherwise). |
 
 ### Safeguards Verified
 
 | Layer | Safeguard Status |
 | :--- | :--- |
 | Global default deny & tenant isolation (`firestore.rules`) | Root `match /{document=**} { allow read, write: if false; }` present; all `/users/{userId}/*` subcollections enforce `request.auth.uid == userId` (`list` queries bound `resource.data.userId == request.auth.uid`, `/config` `list` disabled). |
-| Role escalation & admin locking (`firestore.rules`, `server.ts`) | Users cannot self-assign `role: "admin"` on `create` or modify `role` on `update`; admin requires `email_verified == true` and exact exclusive admin email in both Firestore rules and `server.ts`. |
+| Role escalation & admin locking (`firestore.rules`) | Users cannot self-assign `role: "admin"` on `create` or modify `role` on `update`; admin requires `email_verified == true` and exact exclusive admin email in Firestore rules. |
 | Atomic community & consensus counters (`firestore.rules`) | `disciplinas_comunidade`, `avisos_coletivos`, and `sem_aula_consenso` enforce `exists`/`existsAfter` transaction pairs and exact `+1`/`-1` deltas. |
-| Backend auth, rate limits & secret isolation (`server.ts`) | All `/api/*` mutation routes verify Firebase ID tokens via `accounts:lookup` (`Authorization: Bearer`), Gemini routes apply a 12 req/h per-UID rate limiter, and `GEMINI_API_KEY` remains strictly server-side. |
 | Client XSS & backup sanitization (`src/`, `src/utils/backup.ts`) | Zero `dangerouslySetInnerHTML`, `innerHTML`, `eval`, or `window.open` sinks in `src/`; backup JSON imports enforce size caps, type/enum whitelists, and strict `HH:MM` / `YYYY-MM-DD` validation. |
 
 ### Dependency Audit Notes
@@ -50,7 +50,7 @@
   2. Because User B has no `/inscritos/{userB}` record (and is not `isAdmin()`), Firestore rejects both operations with `PERMISSION_DENIED`.
 
 ### 3. Profile Email Spoofing & Empty `displayName` (`firestore.rules`)
-- **Attack / Failure Path:** Signed-in User A (`token.email = "aluno@unirio.br"`) sends `setDoc` on `/users/{userA}` with `{ email: "mat.ben.henrique@gmail.com", displayName: "" }` or updates `role: "admin"`.
+- **Attack / Failure Path:** Signed-in User A (`token.email = "aluno@unirio.br"`) sends `setDoc` on `/users/{userA}` with `{ email: "<e-mail do admin>", displayName: "" }` or updates `role: "admin"`.
 - **Expected & Enforced Outcome:**
   1. `isValidUserProfile` enforces `data.displayName.size() >= 1`, rejecting empty strings.
   2. `allow create` enforces `incoming().email == request.auth.token.email` and `(incoming().role == 'student' || isAdmin())`.
@@ -61,9 +61,3 @@
 - **Expected & Enforced Outcome:**
   1. `isValidTimeStr` (`^([01]\d|2[0-3]):[0-5]\d$`) rejects `"29:99"` in `firestore.rules`, and `update` enforces `affectedKeys().hasOnly(['ativo', 'horarioNoturno', 'alertasRisco', 'alertasAvaliacao', 'alertasTurma', 'fcmToken', 'ultimoDisparoData', 'updatedAt'])`, rejecting any extra key with `PERMISSION_DENIED`.
   2. `src/utils/backup.ts` (`TIME_HM_RE`) and `src/hooks/useFalteiStore.ts` (`normalizeTime24h`) sanitize malformed time strings before any Firestore write.
-
-### 5. Non-Admin Access to Catalog AI Parser (`server.ts`)
-- **Attack / Failure Path:** A regular authenticated student obtains their Firebase ID token and sends `POST /api/gemini/parse-catalog` directly with a PDF payload.
-- **Expected & Enforced Outcome:**
-  1. `requireFirebaseAuth` verifies the ID token and populates `req.authUser`.
-  2. `requireAdmin` verifies `req.authUser?.emailVerified && req.authUser?.email === 'mat.ben.henrique@gmail.com'` and immediately returns `HTTP 403` before invoking `@google/genai`.

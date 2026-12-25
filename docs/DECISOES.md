@@ -11,6 +11,8 @@
 | 25/12/2026 | Paleta da UNIRIO já usada no app; regra 60/30/10; PWA para iOS, Android, tablet e desktop |
 | 25/12/2026 | Redesenho com muitas animações suaves e cenas cinematográficas |
 | 25/12/2026 | Fase 1 (A2 Blindagem) aprovada; demais fases seguem propostas |
+| 25/12/2026 | Testar localmente com prints antes de cada commit |
+| 25/12/2026 | Depois da Fase 1, parar e planejar design e funcionalidades antes de construir |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?

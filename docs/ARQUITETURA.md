@@ -8,9 +8,18 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 ## Mapa
 | Caminho | Papel |
 |---|---|
-| `hooks/useFalteiStore.ts` (94 KB) | Todo o estado, ouvintes do Firestore, gravações, preview local, notificações |
-| `components/TabHoje.tsx` (60 KB) | Aulas do dia, registro, avisos |
-| `components/TabCalendario.tsx` (58 KB) | Mês, semana, agenda, eventos |
+| `hooks/useFalteiStore.ts` | Só compõe as stores em uma interface única para as telas |
+| `stores/useSessionStore.ts` | Conta, perfil, tema, modo local |
+| `stores/useGradeStore.ts` | Semestre, catálogo, matérias |
+| `stores/useAttendanceStore.ts` | Faltas |
+| `stores/useAgendaStore.ts` | Eventos pessoais |
+| `stores/useComunidadeStore.ts`, `useTurma.ts` | Dados da turma; ouvintes e avisos |
+| `stores/useNotificationStore.ts` | Resumo noturno |
+| `stores/useCrossStoreActions.ts` | Excluir matéria, backup, migração do modo local |
+| `stores/localState.ts`, `previewSeed.ts` | Estado salvo no aparelho; dados de exemplo |
+| `utils/faltaRecord.ts`, `singleFlight.ts` | Registro sem duplicar; trava de ação repetida |
+| `components/TabHoje.tsx` + `components/hoje/` | Aulas do dia, registro, avisos |
+| `components/TabCalendario.tsx` + `components/calendario/` | Mês, semana, agenda, eventos |
 | `components/TabGrade.tsx` (44 KB) | Importar período, matéria manual |
 | `components/WeeklyScheduleView.tsx` (44 KB) | Grade proporcional |
 | `components/TabSimulador.tsx`, `TabMaterias.tsx`, `MateriaDrawer.tsx` | Simulação, saldos, detalhe |
@@ -26,8 +35,17 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 - **Preview local:** `localStorage`, chave `faltei_preview_state_v1`, migrável para a conta.
 - `?autostart=1`: preview com dados de exemplo do 4º período; útil para testes visuais.
 
+## Regras das stores
+- Cada store é dona do próprio estado e do próprio ouvinte do Firestore.
+- No modo local, gravar só os campos alterados com `patchLocalState`.
+- Ação que mexe em mais de uma store fica em `useCrossStoreActions`.
+- Só a aba Hoje vem no pacote inicial; as outras telas usam `React.lazy` em `App.tsx`.
+
+## Ícones
+`public/icon-512.svg` é o original; `pwa-*.png` e `apple-touch-icon.png` são gerados dele. `icon-rounded.svg` é o favicon, `badge-96x96.png` o selo da notificação no Android.
+
 ## Débitos
-- Cada gravação tem dois caminhos (local e nuvem) dentro do mesmo hook.
-- Pacote inicial: cerca de 396 KB comprimidos (187 app + 210 Firebase).
-- `public/assets/aistudio/` publica dois PDFs (~512 KB) sem uso.
+- Cada gravação tem dois caminhos (local e nuvem) dentro da mesma store.
+- Pacote inicial: cerca de 360 KB comprimidos (155 app + 205 Firebase), antes 396. O Firebase é necessário já na abertura, por causa do login; só a mensageria carrega depois.
+- `TabGrade.tsx` e `WeeklyScheduleView.tsx` (44 KB cada) ainda não foram divididos.
 - `handleFirestoreError` lança erro dentro de ouvintes e escreve o e-mail do usuário no console.

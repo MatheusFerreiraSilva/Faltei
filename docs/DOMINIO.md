@@ -24,17 +24,19 @@ Fonte: `src/utils/attendance.ts` e `src/types/domain.ts`.
 |---|---|
 | SEGURO | abaixo de 60% da cota |
 | ATENÇÃO | 60% ou mais |
-| CRÍTICO | 85% ou mais, ou no máximo 1 aula restante |
-| ESTOURADO | 100% ou mais |
+| CRÍTICO | 85% ou mais, ou no máximo 1 aula restante; inclui 100% exatos |
+| ESTOURADO | passou da cota (ou da cota de um dia, quando isolada) |
 
-## Problemas confirmados por teste (não corrigidos)
-1. **Limite exato vira ESTOURADO.** 64h a 25% = 16h; com 16h usadas mostra estourado. A UNIRIO exige 75% de presença, então 25% exatos ainda aprovam.
+## Problemas confirmados por teste
+Corrigidos na Fase 1: 1, 6 e 7. Os demais seguem abertos.
+
+1. ~~**Limite exato vira ESTOURADO.**~~ Corrigido: 64h a 25% = 16h; com 16h usadas mostra CRÍTICO com zero restante. A UNIRIO exige 75% de presença, então 25% exatos ainda aprovam.
 2. **"Sem aula" encolhe a cota.** 64h com 12h de falta e 16h sem aula: o limite cai de 16h para 12h e o status vira ESTOURADO sem falta nova. Falta confirmar a regra da UNIRIO.
 3. **Sem fim de semestre.** Após `dataFim` a aba Hoje ainda lista aulas.
 4. **Semestres se misturam.** Matérias, faltas e eventos não são filtrados por `semestreId`.
 5. **Repetente bloqueado.** `importPeriodo` ignora disciplina com nome igual a uma já cadastrada.
-6. **Toque duplo pode duplicar falta.** O id é gerado por horário + aleatório, então dois toques antes da atualização da lista criam dois registros.
-7. **Virada do dia.** `todayStr` é calculado uma vez; app aberto de um dia para o outro mostra a data antiga.
+6. ~~**Toque duplo pode duplicar falta.**~~ Corrigido: o id vem de matéria + data + bloco (`utils/faltaRecord.ts`) e ações repetidas são barradas (`utils/singleFlight.ts`). Registros antigos, com id aleatório, são reaproveitados.
+7. ~~**Virada do dia.**~~ Corrigido: `hooks/useTodayStr.ts` atualiza à meia-noite e ao voltar para o app.
 
 ## Casos que todo cálculo deve cobrir
 Turno duplo no mesmo dia · cargas desiguais · falta parcial · feriado em dia de aula · ponto facultativo · sábado letivo · cota menor que uma aula · matéria puxada de outro período · repetente · antes, durante e depois do semestre · limite exato · uma hora acima do limite.

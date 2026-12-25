@@ -7,6 +7,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 2. **O contexto vive no repositório, não na conversa.** Toda decisão, regra ou descoberta relevante é gravada no MD correspondente, no mesmo commit da mudança.
 3. Dentro de um protocolo aprovado, pode abrir pull request e corrigir sozinho os erros de CI/revisão dele. Merge é do dono.
 4. O cálculo de faltas nunca muda sem teste cobrindo o caso.
+5. **Rodar o app localmente e tirar prints antes de cada commit de interface**, e mostrar os prints ao dono.
 
 ## O que ler antes de mexer
 | Assunto | Arquivo |
@@ -24,8 +25,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Decisões tomadas e perguntas abertas | `docs/DECISOES.md` |
 
 ## Armadilhas
-- `npm install` puro falha; ver `docs/DESENVOLVIMENTO.md`.
-- `README.md`, `walkthrough.md` e `security_spec.md` ainda citam `server.ts`, Express e Gemini, que **não existem mais**. O app é estático com Firebase.
+- O app é estático com Firebase; não há servidor. `walkthrough.md` é registro histórico.
 - `firestore.rules` neste repositório só vale depois de publicado no Firebase pelo dono.
 - O repositório é público: não gravar e-mails, dados de alunos nem segredos.
 - Skills em `.claude/skills` são de terceiros; procedência em `.claude/skills/THIRD_PARTY.md`.
