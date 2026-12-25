@@ -50,6 +50,7 @@
 | 25/12/2026 | Contato dos textos legais: Matheus Henrique, @itsmatheusin. Patrocínio e parceria com a atlética são ideias em estudo (`PATROCINIO.md`), sem aprovação para construir |
 | 25/12/2026 | Pediu a Fase D: abertura narrada com mais de 50 segundos, explicando as funções e convidando a usar, em desktop, tablet e celular, em JavaScript, com efeitos de qualidade e voz do Google AI Studio pelo Brave. Primeiro o plano, para aprovar (`ABERTURA.md`, versão 2) |
 | 25/12/2026 | **Plano da abertura aprovado;** pode passar de 74 s e melhorar o texto (ficou em 86 s). Voz: Sulafat, "por enquanto"; Gacrux, Tova e Zali recusadas. Cada etapa da Fase D é aprovada antes da seguinte |
+| 25/12/2026 | Viu o rascunho da abertura e pediu só mais efeitos sonoros; mandou concluir a Fase D inteira, sem nova aprovação por etapa |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?

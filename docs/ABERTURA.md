@@ -1,8 +1,8 @@
 # 14. Abertura do app: "O mergulho" (plano APROVADO em 25/12/2026)
 
-Filme narrado de 86 segundos que apresenta o Faltei, em três versões: celular, tablet e desktop. Vai substituir a apresentação de 10 segundos na etapa D5. O dono aprovou o plano, liberou mais tempo e melhorias no texto.
+Filme narrado de 86 segundos que apresenta o Faltei, em três versões: celular, tablet e desktop. Substituiu a apresentação de 10 segundos. O dono aprovou o plano, liberou mais tempo e melhorias no texto.
 
-**Situação:** D1 construída (cenas e voz), aguardando o dono. Efeitos e música entram na D2.
+**Situação:** no app desde 25/12/2026. O dono viu a D1, pediu mais efeitos sonoros (clique, aparecimento e outros) sem mudar o resto, e mandou terminar a fase.
 
 ## Ideia
 **O saldo de faltas é a água onde o mascote nada.** O filme é um mergulho só, sem corte: ele entra na água, passa por cada função e volta à superfície dentro do app. A narradora conduz; o mascote reage e não fala.
@@ -52,10 +52,24 @@ Mesma voz, mesmos marcos, mesma história. Girar ou redimensionar reorganiza sem
 - O Google pode usar texto e áudio do nível gratuito para melhorar produtos. O roteiro não tem dado pessoal. Os [termos](https://aistudio.google.com/docs/terms) não tratam direto de áudio publicado em app e vetam a menores apps que usem a API. O Faltei leva só o áudio pronto e não chama a API; confirmar na revisão jurídica.
 
 ## Som
-- **Música:** cama eletrônica submarina, perto de 90 batidas por minuto, feita em JavaScript. Baixa sozinha quando a voz entra.
-- **Efeitos:** uma família de sons de água e vidro macio, em camadas (ataque, corpo e eco), com posição esquerda e direita. Cada som marca algo que mudou na tela.
-- **Se a água sintetizada soar artificial,** usar gravações de domínio público (CC0), com origem registrada. O dono aprova antes de baixar.
-- Conferir em alto-falante de celular, fone e computador.
+Tudo feito em JavaScript (`som.js`), sem arquivo além da voz. São 285 momentos com som, cada um preso ao marco da imagem.
+
+| Família | Onde |
+|---|---|
+| Clique em dois tempos (desce seco, volta agudo) | Todo toque na tela |
+| Aparecer: sopro curto e bolha, subindo na escala | Cartões, etiquetas, dias, períodos |
+| Gole para baixo ou para cima | Saldo descendo ou voltando |
+| Tique | Número rolando, confirmações |
+| Queda na água, bolhas | Limite, faltas, saltos |
+| Bloco com nota e lugar próprios | Cada matéria que cai na grade |
+| Trinco | Pré-requisito, regra, "só na sua conta" |
+| Vidro | Acertos, lembretes, assinatura final |
+
+- **Música:** 90 batidas por minuto, em ré, com espaço para a voz. Os efeitos usam as mesmas notas, então nada desafina. Abafa na cena 10 e reabre na 11.
+- **Dois silêncios de propósito:** antes de os olhos abrirem e depois do aviso "Só mais 1 aula".
+- **Volumes medidos:** mistura em −16,9 LUFS, pico em −0,9 dB; voz sempre à frente. Um limitador impede estouro.
+- Os sons são criados 1,2 s antes de tocar, para não pesar no celular. Pausar congela voz, música e efeitos juntos.
+- Falta conferir em alto-falante de celular e fone.
 
 ## Controles
 - Tela inicial com dois botões: "Assistir com som" e "Sem som". O navegador exige o toque para liberar áudio.
@@ -77,6 +91,7 @@ Mesma voz, mesmos marcos, mesma história. Girar ou redimensionar reorganiza sem
 | `marcos.js` | Início das cenas, frases, legendas e duração |
 | `cena.js` | Desenha qualquer instante, em qualquer formato: `pinta(ctx, w, h, t)` |
 | `tocar.js`, `index.html` | Relógio, voz, legenda, botões; `?t=38` mostra um quadro fixo |
+| `som.js` | Música, efeitos e volume final |
 | `voz.mp3` | Narração montada |
 
 `node scripts/abertura-arquivo.mjs ../prototipo/abertura.html` gera um arquivo único para assistir fora do app.
@@ -89,20 +104,25 @@ Mesma voz, mesmos marcos, mesma história. Girar ou redimensionar reorganiza sem
 
 - Voz que não carrega nunca falha calada: o filme segue com legenda e mostra um aviso. Pré-visualizações bloqueiam `fetch`; o arquivo único lê a voz sem ele.
 
-### Falta para a D5
-Tirar `public/abertura/` da instalação do app (o `vite.config.ts` inclui js, html, webp e woff2) e trocar a apresentação de 10 segundos.
+### No app
+- `Apresentacao.tsx` abre o filme em um quadro próprio. Com animações desligadas, abre com `?parado`: 11 quadros parados, mesma voz e legenda.
+- Fica fora da instalação (`globIgnores`); depois de visto uma vez, o aparelho guarda para tocar sem internet.
+- Se não abrir em 6 s, o app segue e tenta de novo na próxima vez.
+- Quem já tinha visto a apresentação antiga não é interrompido: o filme está em Ajustes → "Rever apresentação".
 
 ## Cenas dentro do app
-As curtas, já aprovadas, estão em `protocolos/13-cenas.md` e entram nesta fase com a mesma água e os mesmos sons.
+Feitas. Gatilhos e regras em `protocolos/13-cenas.md`.
 
 ## Etapas
 | Etapa | Entrega | O dono aprova |
 |---|---|---|
-| D1 (feita, a aprovar) | 11 quadros nas três versões, com a voz | imagem, texto e voz |
-| D2 | Filme completo de celular, fora do app | ritmo e som |
-| D3 | Versões de tablet e desktop | composição |
-| D4 | Cenas curtas dentro do app | prints e vídeo curto |
-| D5 | Tudo no app, testes, documentação e `main` | aparelho real |
+| D1 (feita) | 11 quadros nas três versões, com a voz | imagem, texto e voz |
+| D2 (feita) | Filme completo de celular, fora do app | ritmo e som |
+| D3 (feita) | Versões de tablet e desktop | composição |
+| D4 (feita) | Cenas curtas dentro do app | prints e vídeo curto |
+| D5 (feita) | Tudo no app, testes, documentação e `main` | falta o aparelho real |
+
+Na D3, o revisor de movimento foi trocado por uma medição: os 86 s comparados quadro a quadro nos três formatos, sem salto fora do previsto. O dono pediu mudança só no som.
 
 ## Ferramentas e skills
 | Para | Usar |

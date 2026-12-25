@@ -1,6 +1,7 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../contexto';
 import { addDaysIso, getDiaSemanaFromIso } from '../utils/attendance';
+import { quaisCenas } from '../utils/cenas';
 import { aulasDoDia, tituloDoEvento } from '../utils/aulas';
 import { dataCurta, diaCurto, faixaDeDias, maiuscula, numeroDoDia } from '../utils/datas';
 import { emenda, simularDias, veredito } from '../utils/simulacao';
@@ -8,7 +9,7 @@ import { situacao } from '../utils/situacao';
 import { Bicho } from '../visual/bicho';
 import { Gaveta } from '../visual/Janela';
 import { MascoteVivo } from '../visual/Mascote';
-import { anima, MOLA, tinge } from '../visual/movimento';
+import { anima, gotas, MOLA, parado, tinge } from '../visual/movimento';
 import { corDoHumor } from './hoje/HeroiHoje';
 import { SemMaterias } from './SemMaterias';
 
@@ -71,6 +72,35 @@ const Intervalo: React.FC<{ inicio: string; fim: string; onEscolher: (d: string[
   );
 };
 
+/** Uma cópia pequena do mascote pula de botão em botão e mergulha no fim. */
+function salta(dias: Array<Element | null>, bicho: Element | null) {
+  const pontos = dias
+    .filter((d) => d !== null)
+    .map((d) => [d, d.getBoundingClientRect()] as const)
+    .filter(([, r]) => r.left >= 0 && r.right <= innerWidth);
+  if (parado() || !bicho || pontos.length < 2) return;
+  const c = bicho.cloneNode(true) as HTMLElement;
+  c.className = 'bicho saltador';
+  document.body.append(c);
+  const T = 1500;
+  const n = pontos.length;
+  const quadros: Keyframe[] = [];
+  pontos.forEach(([d, r], i) => {
+    const x = r.x + r.width / 2;
+    const antes = pontos[i - 1]?.[1];
+    if (antes) quadros.push({ transform: `translate(${(x + antes.x + antes.width / 2) / 2}px,${Math.min(r.y, antes.y) - 46}px) rotate(8deg)`, offset: (i - 0.5) / n, easing: 'cubic-bezier(.5,0,.9,.6)' });
+    quadros.push({ transform: `translate(${x}px,${r.y + 6}px) scale(1.1,.86)`, offset: i / n, easing: 'cubic-bezier(.1,.5,.5,1)' });
+    anima(d, [{ transform: 'none' }, { transform: 'translateY(6px)', offset: 0.3 }, { transform: 'none' }], { duration: 320, delay: (T * i) / n, fill: 'none' });
+  });
+  const fim = pontos[n - 1][1];
+  const fx = fim.x + fim.width / 2;
+  quadros.push({ transform: `translate(${fx}px,${fim.y - 40}px) scale(.9)`, opacity: 1, offset: (n - 0.5) / n }, { transform: `translate(${fx}px,${fim.y - 6}px) scale(0)`, opacity: 0, offset: 1 });
+  c.animate(quadros, { duration: T }).onfinish = () => {
+    c.remove();
+    gotas(fx, fim.y, 8, 60);
+  };
+}
+
 export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
   const { store, marcarVarias } = useApp();
   const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
@@ -118,6 +148,21 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
     });
     if (v.titulo !== 'Quando?') bicho.current?.reage();
   }, [v.humor, v.titulo]);
+
+  // Emenda que cabe: ele salta de um dia ao outro, uma vez por simulação.
+  const saltou = useRef('');
+  useEffect(() => {
+    const chave = dias.join();
+    if (!ponte || v.titulo !== 'Pode' || !dias.includes(ponte) || saltou.current === chave || quaisCenas() !== 'todas') return;
+    saltou.current = chave;
+    const i = faixa.findIndex((f) => f.data === ponte);
+    const livre = (k: number) => faixa[k] && (dias.includes(faixa[k].data) || !faixa[k].temAula);
+    let a = i;
+    let b = i;
+    while (livre(a - 1)) a -= 1;
+    while (livre(b + 1)) b += 1;
+    salta(faixa.slice(a, b + 1).map((f) => document.querySelector(`.faixa [data-d="${f.data}"]`)), document.querySelector('.bicho.sim'));
+  });
 
   // Tocar marca um dia; arrastar marca vários.
   const arrasto = useRef<{ liga: boolean; ultimo: string; dias: Set<string>; moveu: boolean } | null>(null);

@@ -8,6 +8,8 @@ interface Mensagem {
   /** O que o botão do aviso faz: desfazer, quase sempre. */
   acao?: () => void;
   rotulo: string;
+  /** Segunda linha, para ensinar algo na primeira vez. */
+  dica?: string;
 }
 const DESFAZER = 'Desfazer';
 let proximo = 1;
@@ -15,8 +17,8 @@ let mostrar: ((m: Mensagem | null) => void) | null = null;
 let atual: Mensagem | null = null;
 
 /** Aviso curto no pé da tela, com "Desfazer" por 6 segundos quando houver o que desfazer. */
-export function avisar(texto: string, acao?: () => void, rotulo = DESFAZER) {
-  atual = { id: proximo++, texto, acao, rotulo };
+export function avisar(texto: string, acao?: () => void, rotulo = DESFAZER, dica?: string) {
+  atual = { id: proximo++, texto, acao, rotulo, dica };
   mostrar?.(atual);
 }
 export function desfazerUltimo() {
@@ -49,8 +51,11 @@ export const Avisos: React.FC = () => {
   return createPortal(
     <div className="aviso" role="status" aria-live="polite">
       {m && (
-        <div key={m.id}>
-          <span>{m.texto}</span>
+        <div key={m.id} className={m.dica ? 'ensina' : ''}>
+          <span>
+            {m.texto}
+            {m.dica && <small>{m.dica}</small>}
+          </span>
           {m.acao && (
             <button type="button" className="texto" onClick={agir}>
               {m.rotulo}

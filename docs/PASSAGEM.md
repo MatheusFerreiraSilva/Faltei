@@ -11,7 +11,7 @@ PWA que trata falta como orçamento: **"quanto ainda posso faltar nesta matéria
 - **Pull request 1:** aceito em 25/12/2026.
 - **Tecnologia:** React 19, TypeScript, Vite, Tailwind 4, Firebase (login, Firestore, notificações). Sem servidor próprio.
 
-A `main` tem tudo até a Fase B. Cada fase nova parte dela.
+A `main` tem as Fases A a D. Cada fase nova parte dela.
 
 ## 2. Como o dono quer trabalhar
 1. **Nada é construído sem aprovação explícita.** Primeiro o plano; aprova-se uma etapa por vez.
@@ -37,7 +37,7 @@ A `main` tem tudo até a Fase B. Cada fase nova parte dela.
 **Também feito:** análise do app, leitura do Calendário 2027 e do Mapa de Aulas 2026.2, análise de 6 imagens e 5 vídeos de referência, protocolo de design.
 
 ## 4. Onde paramos
-O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A, B e C estão feitas**. O app já tem o desenho novo, o mascote e as animações. Também está feito o teste da próxima grade, com matérias de vários períodos, choque de horário e pré-requisito (`docs/protocolos/15-planejar-grade.md`; inscrição abre em 11/01). A C trouxe entrada só com `@edu.unirio.br`, termos, apagar conta e agenda do celular; **o dono precisa criar o registro de administrador e publicar as regras** (`docs/DADOS-E-SEGURANCA.md`). Depois vem a **Fase D**. O que ficou de fora da B está em `docs/ROADMAP.md`.
+O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A, B, C e D estão feitas**. O app já tem o desenho novo, o mascote e as animações. Também está feito o teste da próxima grade, com matérias de vários períodos, choque de horário e pré-requisito (`docs/protocolos/15-planejar-grade.md`; inscrição abre em 11/01). A C trouxe entrada só com `@edu.unirio.br`, termos, apagar conta e agenda do celular; **o dono precisa criar o registro de administrador e publicar as regras** (`docs/DADOS-E-SEGURANCA.md`). A D trouxe o filme narrado de abertura e as cenas curtas (`docs/ABERTURA.md`, `docs/protocolos/13-cenas.md`). **Falta conferir em iPhone e Android reais.** O que ficou de fora da B está em `docs/ROADMAP.md`.
 
 O dono aprovou o mascote e o estilo da demo de 10 segundos.
 
@@ -48,7 +48,7 @@ O que existe está em `DESIGN.md`; movimento em `docs/MOTION.md`; mascote em `do
 - **Cinco abas, uma pergunta cada.** Um botão principal por tela e desfazer em tudo que muda o saldo.
 - **Cor 60/30/10:** neutros, marinho `#0E1A59`, magenta `#EC1580` (em texto, `#C70F69`).
 - **Vidro** só no que flutua. **Cenas** com gatilho, nunca atrasando o registro.
-- **Abertura:** 86 s, narrada (voz Sulafat, Google AI Studio), em três versões. Plano aprovado; etapa D1 na branch `fase/d-abertura`.
+- **Abertura:** 86 s, narrada (voz Sulafat, Google AI Studio), em três versões. No app.
 
 ## 6. Fases (aprovadas; uma por vez)
 | Fase | Entrega |

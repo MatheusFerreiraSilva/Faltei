@@ -436,6 +436,100 @@ test('apresentação toca na primeira vez e pode ser pulada', async ({ page }) =
   await expect(page.locator('iframe')).toHaveCount(0);
 });
 
+test('o filme toca, pausa e tem versão parada para quem desligou as animações', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'hoje', { animacoes: 'nao', apresentacao: false });
+  await expect(page.locator('iframe')).toHaveAttribute('src', '/abertura/index.html?parado');
+  const filme = page.frameLocator('iframe');
+  await filme.getByRole('button', { name: 'Sem som' }).click();
+  await expect(filme.getByText('Faltar faz parte.')).toBeVisible();
+  await filme.getByRole('button', { name: 'Pausar' }).click();
+  await expect(filme.getByRole('button', { name: 'Continuar' })).toBeVisible();
+  await filme.getByRole('button', { name: 'Pular' }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+test('o filme não entra na instalação do app', async ({ request }) => {
+  expect(await (await request.get('/sw.js')).text()).not.toContain('abertura/cena.js');
+});
+
+test('primeira falta de todas ensina a desfazer', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA);
+  await expect(saldo(page)).toBeVisible();
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('faltei_preview_state_v1'));
+    s.faltas = [];
+    localStorage.setItem('faltei_preview_state_v1', JSON.stringify(s));
+  });
+  await page.reload();
+  await faltei(page).click();
+  await expect(page.getByText('Errou? É só desfazer')).toBeVisible();
+});
+
+/** Deixa a matéria do topo a uma aula do zero. */
+async function quaseNoZero(page) {
+  await faltei(page).click();
+  await expect(saldo(page)).toHaveAccessibleName('6 horas');
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('faltei_preview_state_v1'));
+    const i = s.faltas.findIndex((f) => f.data === '2026-11-18');
+    const [f] = s.faltas.splice(i, 1);
+    for (const data of ['2026-08-19', '2026-08-26', '2026-09-02']) s.faltas.push({ ...f, id: `${f.materiaId}_${data}`, data });
+    localStorage.setItem('faltei_preview_state_v1', JSON.stringify(s));
+  });
+  await page.reload();
+  await expect(saldo(page)).toHaveAccessibleName('2 horas');
+}
+
+for (const animacoes of ['sim', 'nao'])
+  test(`saldo zerado: a cena avisa, um toque fecha e a falta continua, animações: ${animacoes}`, async ({ page }) => {
+    const erros = await abrir(page, DIA_DE_AULA, 'hoje', { animacoes });
+    await quaseNoZero(page);
+    await faltei(page).click();
+    const cena = page.getByRole('dialog', { name: 'Não dá mais para faltar' });
+    await expect(cena).toBeVisible();
+    await expect(cena.getByRole('button', { name: 'Desfazer' })).toBeVisible();
+    await cena.click({ position: { x: 60, y: 120 } });
+    await expect(cena).toHaveCount(0);
+    await expect(saldo(page)).toHaveAccessibleName('0 horas');
+    expect(erros).toEqual([]);
+  });
+
+test('cenas desligadas em Ajustes não aparecem', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'hoje', { animacoes: 'sim' });
+  await quaseNoZero(page);
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('group', { name: 'Cenas curtas' }).getByRole('button', { name: 'Nenhuma' }).click();
+  await page.getByRole('button', { name: 'Fechar ajustes' }).click();
+  await faltei(page).click();
+  await expect(saldo(page)).toHaveAccessibleName('0 horas');
+  await expect(page.locator('dialog.cena')).toHaveCount(0);
+});
+
+test('fim do semestre: a cena toca uma vez só', async ({ page }) => {
+  await abrir(page, FERIAS, 'hoje', { animacoes: 'sim' });
+  await expect(page.locator('dialog.c-fim')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.c-fim')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Como você terminou' })).toBeVisible();
+  await expect(page.locator('dialog.c-fim')).toHaveCount(0);
+});
+
+test('primeira grade com animação: as matérias se encaixam no rastro', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('faltei_apresentacao', 'vista');
+    localStorage.setItem('faltei_animacoes', 'sim');
+  });
+  await page.clock.install({ time: new Date(DIA_DE_AULA) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explorar sem conta' }).click();
+  await page.getByRole('button', { name: '4º' }).click();
+  await page.getByRole('button', { name: 'Adicionar 10 matérias' }).click();
+  await expect(page.locator('dialog.c-grade').getByText('e mais 4')).toBeVisible();
+  await expect(page.locator('dialog.c-grade')).toHaveCount(0);
+  await expect(saldo(page)).toHaveAccessibleName('8 horas');
+});
+
 for (const [largura, altura] of [[360, 740], [390, 844], [820, 1180], [1440, 900]]) {
   for (const colorScheme of ['light', 'dark']) {
     test(`cinco abas em ${largura}px, ${colorScheme}, sem erro nem rolagem lateral`, async ({ page }) => {

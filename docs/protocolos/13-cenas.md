@@ -1,4 +1,4 @@
-# 13. Movimento e cenas dentro do app (APROVADO em 25/12/2026)
+# 13. Movimento e cenas dentro do app (FEITO em 25/12/2026)
 
 Curvas, tempos e técnica: `../MOTION.md`. Estilo aprovado pelo dono na demo de 10 segundos.
 
@@ -38,6 +38,19 @@ O nível da água no topo é o saldo. Desce ao faltar, sobe ao desfazer, balanç
 - Nunca comemorar falta nem brincar com reprovação.
 - "Reduzir movimento" troca a cena por um quadro parado com o mesmo texto.
 - Tudo em JavaScript, cada cena em arquivo próprio, baixado depois da primeira tela.
+
+## Como ficou
+| Cena | Onde | Diferença do plano |
+|---|---|---|
+| Crítica, saldo zero, grade montada, semestre novo, fim do semestre | `components/cenas/CenaCurta.tsx` | – |
+| Primeira falta | Aviso no pé da tela | Não cobre a tela: "Errou? É só desfazer" fica junto do botão. Só para quem nunca registrou nada |
+| Emenda | `TabSimulador.tsx` | O mascote salta sobre os próprios dias |
+| Dia sem aula | `HeroiHoje.tsx` | Já existia |
+
+- Quem pode tocar e a ordem de importância: `utils/cenas.ts`, com teste. Uma por abertura; só uma mais importante passa na frente.
+- "Desfazer" continua à mão durante a cena.
+- Com animações desligadas, só os avisos (crítica e zero) viram quadro parado; as outras não dizem nada que a tela já não mostre.
+- Som desligado de início; liga em Ajustes → Cenas curtas.
 
 ## Pronto quando
 60 quadros por segundo em Android intermediário real, nenhuma cena atrasa um toque e o texto é entendido sem a animação.

@@ -20,7 +20,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Redesenho: hierarquia, cores e etapas (histórico) | `docs/PROTOCOLO-DESIGN.md` |
 | Protótipo da Fase B (aprovado e construído) | `docs/PROTOTIPO.md` |
 | Animação | `docs/MOTION.md` |
-| Abertura: roteiro, voz, som e etapas (em construção) | `docs/ABERTURA.md` |
+| Abertura: roteiro, voz, som e arquivos (feita) | `docs/ABERTURA.md` |
 | Mascote: visual, humores, como gerar poses | `docs/MASCOTE.md` |
 | O que aproveitar de cada referência visual | `docs/referencias/README.md` |
 | Regras de falta, status, glossário | `docs/DOMINIO.md` |
@@ -34,6 +34,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | O que está aprovado, proposto e feito | `docs/ROADMAP.md` |
 | Decisões tomadas e perguntas abertas | `docs/DECISOES.md` |
 | Retrato do projeto para abrir outra conversa | `docs/PASSAGEM.md` |
+| **Onde o trabalho parou (pausa)** | `docs/PAUSA.md` |
 
 ## Armadilhas
 - O app é estático com Firebase; não há servidor. `walkthrough.md` é registro histórico.

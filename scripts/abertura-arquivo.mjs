@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const P = new URL('../public/abertura/', import.meta.url), le = (n) => readFileSync(new URL(n, P), 'utf8');
 const TIPO = { webp: 'image/webp', woff2: 'font/woff2', mp3: 'audio/mpeg' };
 const dado = (n) => `data:${TIPO[n.split('.').pop()]};base64,${readFileSync(new URL(n, P)).toString('base64')}`;
-const js = ['marcos.js', 'cena.js', 'tocar.js'].map((n) => le(n).replace(/^import .*$/gm, '').replace(/^export /gm, '')).map((s, i) => (i === 2 ? `{${s}}` : s)).join('\n')
+const js = ['marcos.js', 'cena.js', 'som.js', 'tocar.js'].map((n) => le(n).replace(/^import .*$/gm, '').replace(/^export /gm, '')).map((s, i) => (i > 1 ? (i === 2 ? `const { mesa, trilha } = (() => {${s}; return { mesa, trilha }; })();` : `{${s}}`) : s)).join('\n')
   .replace(/new URL\(s, import\.meta\.url\)\.href/, 's').replace(/'((?:mascote|mascote-lado)\.webp|voz\.mp3)'/g, (_, n) => `'${dado(n)}'`)
   // pré-visualizações bloqueiam fetch, até de dados embutidos
   .replace(/fetch\(('data:audio[^']+')\)\.then\(\(r\) => r\.arrayBuffer\(\)\)/, (_, d) => `Promise.resolve(Uint8Array.from(atob(${d}.split(',')[1]), (x) => x.charCodeAt(0)).buffer)`)

@@ -3,6 +3,7 @@ import type { useFalteiStore } from './hooks/useFalteiStore';
 import { FaltaTipo, MateriaStats, UserFalta } from './types/domain';
 import type { RecordFaltaParams } from './utils/faltaRecord';
 import type { TabKey } from './visual/Menu';
+import { primeiraVez } from './utils/cenas';
 import { avisar } from './visual/Aviso';
 
 type Store = ReturnType<typeof useFalteiStore>;
@@ -57,14 +58,16 @@ export const ProvedorApp: React.FC<{
         if (!atual || !igual(atual, a)) await vivo.current.recordFalta(a);
       }
     };
-    const fazer = (materiaId: string, data: string, aviso: string, gravar: () => Promise<unknown>) => {
+    const fazer = (materiaId: string, data: string, aviso: string, gravar: () => Promise<unknown>, dica?: string) => {
       const antes = doDia(materiaId, data);
-      avisar(aviso, () => void restaurar(materiaId, data, antes).catch(() => avisar(FALHA)));
+      avisar(aviso, () => void restaurar(materiaId, data, antes).catch(() => avisar(FALHA)), undefined, dica);
       gravar().catch(() => avisar(FALHA));
     };
     return {
-      registrar: (p: RecordFaltaParams, aviso: string) =>
-        fazer(p.materiaId, p.data, aviso, () => vivo.current.recordFalta(p)),
+      registrar: (p: RecordFaltaParams, aviso: string) => {
+        const estreia = vivo.current.tudo.faltas.length === 0 && primeiraVez('primeira_falta');
+        fazer(p.materiaId, p.data, aviso, () => vivo.current.recordFalta(p), estreia ? 'Errou? É só desfazer' : undefined);
+      },
       apagar: (lista: UserFalta[], aviso: string) =>
         fazer(lista[0].materiaId, lista[0].data, aviso, async () => {
           for (const f of lista) await vivo.current.deleteFalta(f.id);

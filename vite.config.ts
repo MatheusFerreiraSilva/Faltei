@@ -59,6 +59,12 @@ export default defineConfig(() => {
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
+          // O filme de abertura só baixa quando toca; depois de visto, funciona sem internet.
+          globIgnores: ['abertura/**'],
+          navigateFallbackDenylist: [/^\/abertura\//],
+          runtimeCaching: [
+            { urlPattern: /\/abertura\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'abertura' } },
+          ],
           navigateFallback: '/index.html',
         },
         devOptions: {

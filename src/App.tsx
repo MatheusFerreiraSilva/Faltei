@@ -9,9 +9,11 @@ import { useTela } from './hooks/useAgora';
 import { useFalteiStore } from './hooks/useFalteiStore';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { pedeInstalacao } from './utils/instalacao';
+import { aoPedirCena, Cena, pedirCena, semestreNovo } from './utils/cenas';
+import { momentoDoSemestre } from './utils/semestre';
 import { jaViuApresentacao } from './utils/apresentacao';
 import { calculateMateriaStats } from './utils/attendance';
-import { porUrgencia } from './utils/situacao';
+import { porUrgencia, situacao } from './utils/situacao';
 import { avisar, Avisos, desfazerUltimo } from './visual/Aviso';
 import { Gaveta } from './visual/Janela';
 import { Mascote } from './visual/Mascote';
@@ -27,6 +29,15 @@ const TabMaterias = React.lazy(() => import('./components/TabMaterias').then((m)
 const TabSimulador = React.lazy(() => import('./components/TabSimulador').then((m) => ({ default: m.TabSimulador })));
 const Ajustes = React.lazy(() => import('./components/Ajustes'));
 const Apresentacao = React.lazy(() => import('./components/Apresentacao'));
+// A cena é um extra: se o arquivo não vier, o app segue sem ela.
+const CenaCurta = React.lazy<React.FC<{ cena: Cena; onFim: () => void }>>(() =>
+  import('./components/cenas/CenaCurta').catch(() => ({
+    default: ({ onFim }) => {
+      useEffect(onFim, [onFim]);
+      return null;
+    },
+  }))
+);
 const DiaGaveta = React.lazy(() => import('./components/calendario/DiaGaveta').then((m) => ({ default: m.DiaGaveta })));
 const NovaProva = React.lazy(() => import('./components/calendario/NovaProva').then((m) => ({ default: m.NovaProva })));
 const EditarGrade = React.lazy(() => import('./components/grade/EditarGrade'));
@@ -65,8 +76,10 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
   const [diasSimulados, setDiasSimulados] = useState<string[]>([]);
   const [janela, setJanela] = useState<Janelas>(() => {
     if (precisaPerguntar()) return 'perguntar';
-    return jaViuApresentacao() || parado() ? null : 'apresentacao';
+    return jaViuApresentacao() ? null : 'apresentacao';
   });
+  const [cena, setCena] = useState<Cena | null>(null);
+  const fimDaCena = useCallback(() => setCena(null), []);
   const largo = useTela('(min-width: 1200px)');
   const { materias, faltas, semestreConfig, todayStr } = store;
 
@@ -169,6 +182,21 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
     () => materias.map((m) => calculateMateriaStats(m, faltas, semestreConfig, todayStr)),
     [faltas, materias, semestreConfig, todayStr]
   );
+  useEffect(() => {
+    aoPedirCena(setCena);
+    return () => aoPedirCena(null);
+  }, []);
+  // Começo e fim de semestre, uma vez cada, só para quem já usa o app.
+  const abriu = store.authReady && !store.loadingData;
+  useEffect(() => {
+    if (!abriu) return;
+    const { id } = semestreConfig;
+    if (semestreNovo(id)) pedirCena({ tipo: 'novo', semestre: id }, `novo:${id}`, !parado());
+    if (janela || stats.length === 0 || momentoDoSemestre(semestreConfig, todayStr) !== 'encerrado') return;
+    const dentro = stats.filter((s) => situacao(s).estado !== 'passou').length;
+    pedirCena({ tipo: 'fim', semestre: id, dentro, total: stats.length }, `fim:${id}`, !parado());
+    // Só ao abrir: mudar uma falta depois não chama a cena.
+  }, [abriu]);
   const existe = (id: string | null) => (id && materias.some((m) => m.id === id) ? id : null);
   const noPainel = existe(painel) ?? porUrgencia(stats)[0]?.materia.id ?? null;
   const focar = useCallback((id: string | null) => {
@@ -223,6 +251,7 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
           <Ajustes onFechar={() => setJanela(null)} onRever={() => setJanela('apresentacao')} />
         )}
         {janela === 'apresentacao' && <Apresentacao onFim={() => setJanela(null)} />}
+        {cena && <CenaCurta cena={cena} onFim={fimDaCena} />}
         {janela === 'retrospectiva' && (
           <FalteiWrappedModal
             open
@@ -235,17 +264,17 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
         )}
       </Suspense>
       {janela === 'perguntar' && (
-        <PerguntaAnimacoes onEscolher={(sim) => setJanela(sim && !jaViuApresentacao() ? 'apresentacao' : null)} />
+        <PerguntaAnimacoes onEscolher={() => setJanela(jaViuApresentacao() ? null : 'apresentacao')} />
       )}
       <Avisos />
     </ProvedorApp>
   );
 }
 
-const PerguntaAnimacoes: React.FC<{ onEscolher: (sim: boolean) => void }> = ({ onEscolher }) => {
+const PerguntaAnimacoes: React.FC<{ onEscolher: () => void }> = ({ onEscolher }) => {
   const escolher = (sim: boolean) => {
     escolherAnimacoes(sim ? 'sim' : 'nao');
-    onEscolher(sim);
+    onEscolher();
   };
   return (
     <Gaveta titulo="Quer ver as animações?" onFechar={() => escolher(false)}>

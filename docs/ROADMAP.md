@@ -6,7 +6,7 @@ Estados: **Aprovado** · **Proposto** · **Em andamento** · **Feito**. Só "Apr
 |---|---|---|---|
 | 0 | Skills e documentação em MD | Feito | `.claude/skills`, estes arquivos |
 | 1 | A2 Blindagem | Feito, aguardando merge | base estável, cálculo correto, CI |
-| 2 | **Plano flagship**, 14 protocolos | Aprovado; Fases A e B feitas; a próxima é a C | [protocolos/README.md](protocolos/README.md) |
+| 2 | **Plano flagship**, 14 protocolos | Fases A, B, C e D feitas | [protocolos/README.md](protocolos/README.md) |
 | 3 | [Testar a próxima grade](protocolos/15-planejar-grade.md) | **Feito em 25/12/2026**; a inscrição de 2027.1 abre em 11/01 | escolha por matéria, choque de horário e pré-requisito |
 | 4 | E1 Wrapped | Proposto, para o fim de 2027.1 | aba e estúdio social |
 
@@ -32,6 +32,11 @@ O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1
 | 12 | Texto do sistema a 200% não foi conferido |
 
 **Não testado:** iPhone e Android reais, som ouvido por uma pessoa, leitor de tela e conta real da UNIRIO.
+
+## Fase D — Inesquecível (feita em 25/12/2026)
+**Feito:** filme de abertura de 86 s, narrado, em celular, tablet e computador, com música e efeitos ([ABERTURA.md](ABERTURA.md)); cenas curtas de primeira falta, matéria crítica, saldo zero, grade montada, emenda, fim e começo de semestre ([13-cenas.md](protocolos/13-cenas.md)); escolha de cenas e de som em Ajustes.
+
+**Não testado:** iPhone e Android reais, alto-falante de celular, e se alguém que nunca viu o app o entende só pelo filme.
 
 ## A2 — Blindagem
 - Corrigir instalação e gravar lockfile; CI com tipos, testes e build.

@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useApp } from '../../contexto';
 import { PeriodoId } from '../../types/domain';
 import { batidas } from '../../utils/planejar';
+import { pedirCena } from '../../utils/cenas';
 import { avisar } from '../../visual/Aviso';
+import { parado } from '../../visual/movimento';
 import { EscolherMaterias, jaNaGrade } from './EscolherMaterias';
 import { Sinais } from './Sinais';
 
@@ -23,9 +25,15 @@ export const ImportarPeriodo: React.FC<{ onPronto?: () => void }> = ({ onPronto 
 
   const adicionar = async () => {
     setSalvando(true);
+    const primeira = materias.length === 0;
     try {
       const n = await store.importarMaterias(novas.map((c) => c.id));
-      avisar(n === 1 ? '1 matéria na sua grade' : `${n} matérias na sua grade`);
+      const cena =
+        primeira &&
+        n > 0 &&
+        pedirCena({ tipo: 'grade', nomes: novas.map((c) => c.nome) }, `grade:${store.semestreConfig.id}`, !parado());
+      // A cena já diz quantas entraram.
+      if (!cena) avisar(n === 1 ? '1 matéria na sua grade' : `${n} matérias na sua grade`);
       setMarcadas(new Set());
       onPronto?.();
     } catch {

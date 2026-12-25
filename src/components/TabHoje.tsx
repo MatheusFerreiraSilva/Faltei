@@ -5,13 +5,13 @@ import { useFollowToday } from '../hooks/useTodayStr';
 import { addDaysIso } from '../utils/attendance';
 import { AulaDoDia, aulasDoDia, detalheDoEvento, registrosDe, resumoDaSemana, tituloDoEvento } from '../utils/aulas';
 import { dataRelativa, hora } from '../utils/datas';
+import { pedirCena } from '../utils/cenas';
 import { diaSemAula, momentoDoSemestre } from '../utils/semestre';
-import { situacao, Situacao } from '../utils/situacao';
+import { situacao } from '../utils/situacao';
 import { Humor } from '../visual/bicho';
 import { Icone } from '../visual/Icone';
-import { anima, cascata } from '../visual/movimento';
+import { anima, cascata, parado } from '../visual/movimento';
 import { ListaAulas } from './aula/ListaAulas';
-import { CenaCritica, podeTocarCena } from './hoje/CenaCritica';
 import { FaixaDias } from './hoje/FaixaDias';
 import { HeroiHoje } from './hoje/HeroiHoje';
 import { ResultadoFinal } from './hoje/ResultadoFinal';
@@ -26,7 +26,6 @@ export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> =
   const [dia, setDia] = useState(hoje);
   // undefined: o app escolhe a aula em foco; null: a pessoa recolheu todas.
   const [aberta, setAberta] = useState<string | null | undefined>(undefined);
-  const [cena, setCena] = useState<{ s: Situacao; nome: string } | null>(null);
   const corpo = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLUListElement>(null);
   useFollowToday(hoje, setDia);
@@ -68,7 +67,10 @@ export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> =
     antes.current = { id: topo?.materia.id, estado: c?.estado, valor };
     if (!topo || !c || a.id !== topo.materia.id || valor >= a.valor) return;
     const apertou = c.humor === 'critico' && (a.estado === 'folga' || a.estado === 'atencao');
-    if (apertou && podeTocarCena(topo.materia.id)) setCena({ s: c, nome: topo.materia.nome });
+    const acabou = c.estado === 'limite' && a.estado !== 'passou';
+    if (!apertou && !acabou) return;
+    const tipo = acabou ? 'limite' : 'critica';
+    pedirCena({ tipo, situacao: c, nome: topo.materia.nome }, `${tipo}:${topo.materia.id}`, !parado());
   });
 
   useLayoutEffect(() => {
@@ -194,7 +196,6 @@ export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> =
           )}
         </div>
       </div>
-      {cena && <CenaCritica situacao={cena.s} nome={cena.nome} onFim={() => setCena(null)} />}
     </>
   );
 };

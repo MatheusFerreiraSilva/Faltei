@@ -6,6 +6,7 @@ import { logoutUser } from '../lib/nuvem';
 import { PeriodoId, ThemeMode } from '../types/domain';
 import { getPeriodoStyle } from '../utils/attendance';
 import { parseAndValidateBackupJson, serializeBackupPayload, ValidatedBackupResult } from '../utils/backup';
+import { comSom, escolherCenas, escolherSom, QuaisCenas, quaisCenas } from '../utils/cenas';
 import { sanitizeAuthorDisplayName } from '../utils/disciplinaKey';
 import { avisar } from '../visual/Aviso';
 import { Icone } from '../visual/Icone';
@@ -29,6 +30,11 @@ const CAMPOS = [
   ['Registros de falta', 'faltas'],
   ['Provas e entregas', 'eventos'],
 ] as const;
+const CENAS: Array<[QuaisCenas, string]> = [
+  ['todas', 'Todas'],
+  ['avisos', 'Só avisos'],
+  ['nenhuma', 'Nenhuma'],
+];
 const FALHA = 'Não deu para salvar. Tente de novo.';
 
 /** O tema novo se abre em círculo a partir do botão tocado. */
@@ -60,6 +66,8 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
   const [nome, setNome] = useState(userProfile?.displayName || 'Estudante');
   const [periodo, setPeriodo] = useState<PeriodoId>(userProfile?.periodoAtual || '4');
   const [percentual, setPercentual] = useState(userProfile?.percentualPadrao ?? 25);
+  const [cenas, setCenas] = useState(quaisCenas);
+  const [som, setSom] = useState(comSom);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [backup, setBackup] = useState<{ texto: string; conteudo: ValidatedBackupResult } | null>(null);
@@ -153,6 +161,40 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
               Desligadas
             </button>
           </div>
+          <h2>Cenas curtas</h2>
+          <div className="seg" role="group" aria-label="Cenas curtas">
+            {CENAS.map(([id, rotulo]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={cenas === id}
+                onClick={() => {
+                  escolherCenas(id);
+                  setCenas(id);
+                }}
+              >
+                {rotulo}
+              </button>
+            ))}
+          </div>
+          {cenas !== 'nenhuma' && (
+            <div className="seg" role="group" aria-label="Som das cenas" style={{ marginTop: 8 }}>
+              {[false, true].map((liga) => (
+                <button
+                  key={String(liga)}
+                  type="button"
+                  aria-pressed={som === liga}
+                  onClick={() => {
+                    escolherSom(liga);
+                    setSom(liga);
+                    if (liga) void import('../visual/sons').then((m) => m.tocarSom('grade')).catch(() => {});
+                  }}
+                >
+                  {liga ? 'Com som' : 'Sem som'}
+                </button>
+              ))}
+            </div>
+          )}
           <button type="button" className="linha" onClick={onRever}>
             <span>Rever apresentação</span>
             <Icone nome="vai" />
