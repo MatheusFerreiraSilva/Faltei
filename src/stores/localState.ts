@@ -4,6 +4,7 @@ import {
   DisciplinaComunidade,
   NotificationPreferences,
   PeriodoId,
+  Planejamento,
   SemAulaConsenso,
   SemestreConfig,
   UserEvento,
@@ -27,6 +28,7 @@ export interface LocalStateSnapshot {
   periodoAtual?: PeriodoId;
   percentualPadrao?: number;
   notificationPrefs?: NotificationPreferences;
+  planejamento?: Planejamento;
   migratedToCloudUid?: string;
 }
 

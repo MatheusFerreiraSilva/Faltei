@@ -45,6 +45,7 @@
 | 25/12/2026 | Fase B, na construção: a faixa de dias do Hoje volta três semanas; as telas de turma e lembrete, já desligadas, saíram do código; as cenas da Fase D que estavam no protótipo aprovado (matéria crítica e apresentação) entraram agora |
 | 25/12/2026 | Quer escolher matéria por matéria, de vários períodos, e uma tela para testar a próxima grade com sinal de choque e de pré-requisito. Planejar e mostrar antes de construir |
 | 25/12/2026 | Reforçou: entrada só com o e-mail da UNIRIO, para usar em vários aparelhos |
+| 25/12/2026 | Protocolo 15 aprovado inteiro, com sinais e animações a mais; em seguida, a Fase C. Outras funcionalidades continuam dependendo de pergunta |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?

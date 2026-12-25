@@ -8,9 +8,10 @@ Esquema completo: `firebase-blueprint.json`. Regras: `firestore.rules`.
 | `/config/semestre_atual` | autenticado | admin |
 | `/catalogo_disciplinas/{id}` | autenticado | admin |
 | `/users/{uid}` e `materias`, `faltas`, `eventos`, `config` | **só o dono da conta** | só o dono da conta |
+| `/users/{uid}/config/planejamento` | **só o dono da conta** | só o dono da conta: matérias em que passou e até três versões da próxima grade, sem notas |
 | `disciplinas_comunidade`, `avisos_coletivos`, `sem_aula_consenso` | ninguém | ninguém (fora do lançamento) |
 
-**Estas regras só valem depois que o dono publicar `firestore.rules` no Firebase.** Até lá vale a versão antiga, em que o administrador lê dados de alunos e salvar a regra "número de faltas" na nuvem é recusado.
+**Estas regras só valem depois que o dono publicar `firestore.rules` no Firebase.** Até lá vale a versão antiga, em que o administrador lê dados de alunos e salvar na nuvem a regra "número de faltas" e o teste da próxima grade é recusado (o plano se perde ao recarregar).
 
 Testes: `regras-teste/firestore.test.mjs`, no emulador, pelo CI (exige Java 25, que o computador do dono não tem). Passam desde 25/12/2026.
 

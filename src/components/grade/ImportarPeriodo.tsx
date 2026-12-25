@@ -1,35 +1,32 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../contexto';
-import { CatalogoDisciplina, PeriodoId, UserMateria } from '../../types/domain';
-import { getPeriodoStyle } from '../../utils/attendance';
-import { DIAS, hora, maiuscula } from '../../utils/datas';
+import { PeriodoId } from '../../types/domain';
+import { batidas } from '../../utils/planejar';
 import { avisar } from '../../visual/Aviso';
-import { Icone } from '../../visual/Icone';
+import { EscolherMaterias, jaNaGrade } from './EscolherMaterias';
+import { Sinais } from './Sinais';
 
-export const PERIODOS: PeriodoId[] = ['1', '2', '3', '4', '5', '6', '7', '8', 'optativa'];
-export const horariosCurtos = (c: Pick<CatalogoDisciplina, 'horarios'>) =>
-  c.horarios
-    .map((h) => `${maiuscula(DIAS[h.diaSemana].slice(0, 3))} ${hora(h.horarioInicio)} às ${hora(h.horarioFim)}`)
-    .join(' · ');
-export const jaNaGrade = (materias: UserMateria[], c: CatalogoDisciplina) =>
-  materias.some((m) => m.catalogoId === c.id || m.nome === c.nome);
-
-/** Escolher o período e tirar o que a pessoa não cursa. */
+/** Montar a grade do semestre com matérias de um ou de vários períodos. */
 export const ImportarPeriodo: React.FC<{ onPronto?: () => void }> = ({ onPronto }) => {
   const { store } = useApp();
   const { catalogo, materias, userProfile } = store;
-  const [periodo, setPeriodo] = useState<PeriodoId | null>(userProfile?.periodoAtual ?? null);
-  const [tiradas, setTiradas] = useState<string[]>([]);
+  const doPeriodo = (p: PeriodoId | null | undefined) =>
+    p && p !== 'optativa' ? catalogo.filter((c) => c.periodo === p).map((c) => c.id) : [];
+  const meu = userProfile?.periodoAtual ?? null;
+  // O primeiro período vem todo marcado, que é o caso mais comum; os outros a pessoa soma.
+  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(() => new Set(doPeriodo(meu)));
+  const [comecou, setComecou] = useState(Boolean(meu));
   const [salvando, setSalvando] = useState(false);
-  const lista = useMemo(() => catalogo.filter((c) => c.periodo === periodo), [catalogo, periodo]);
-  const ids = lista.filter((c) => !jaNaGrade(materias, c) && !tiradas.includes(c.id)).map((c) => c.id);
+  const novas = catalogo.filter((c) => marcadas.has(c.id) && !jaNaGrade(materias, c));
+  const periodos = new Set(novas.map((c) => c.periodo)).size;
+  const juntas = [...materias, ...novas];
 
   const adicionar = async () => {
-    if (!periodo) return;
     setSalvando(true);
     try {
-      const n = await store.importPeriodo(periodo, ids);
+      const n = await store.importarMaterias(novas.map((c) => c.id));
       avisar(n === 1 ? '1 matéria na sua grade' : `${n} matérias na sua grade`);
+      setMarcadas(new Set());
       onPronto?.();
     } catch {
       avisar('Não deu para adicionar. Tente de novo.');
@@ -40,59 +37,40 @@ export const ImportarPeriodo: React.FC<{ onPronto?: () => void }> = ({ onPronto 
 
   return (
     <div data-testid="importar-periodo">
-      <div className="periodos" role="group" aria-label="Seu período">
-        {PERIODOS.map((p) => (
+      <EscolherMaterias
+        catalogo={catalogo}
+        inicial={meu}
+        marcadas={marcadas}
+        onPeriodo={(p) => {
+          if (!comecou) setMarcadas(new Set(doPeriodo(p)));
+          setComecou(true);
+        }}
+        onMarcar={(ids, liga) =>
+          setMarcadas((antes) => {
+            const s = new Set(antes);
+            for (const id of ids) {
+              if (liga) s.add(id);
+              else s.delete(id);
+            }
+            return s;
+          })
+        }
+        trava={(c) => (jaNaGrade(materias, c) ? 'Já está na grade' : null)}
+        extra={(c) => <Sinais curto sinais={batidas(c, juntas)} />}
+      />
+      {comecou && (
+        <div className="grudado">
           <button
-            key={p}
             type="button"
-            aria-pressed={p === periodo}
-            onClick={() => {
-              setPeriodo(p);
-              setTiradas(p === 'optativa' ? catalogo.filter((c) => c.periodo === p).map((c) => c.id) : []);
-            }}
+            className="cheio inteiro"
+            disabled={salvando || novas.length === 0}
+            onClick={() => void adicionar()}
           >
-            {p === 'optativa' ? 'Optativas' : `${p}º`}
+            {novas.length === 0
+              ? 'Marque o que você cursa'
+              : `Adicionar ${novas.length} ${novas.length === 1 ? 'matéria' : 'matérias'}${periodos > 1 ? ` de ${periodos} períodos` : ''}`}
           </button>
-        ))}
-      </div>
-      {periodo && (
-        <>
-          {lista.map((c) => {
-            const tem = jaNaGrade(materias, c);
-            return (
-              <button
-                key={c.id}
-                type="button"
-                className="marcar"
-                disabled={tem}
-                aria-pressed={tem || !tiradas.includes(c.id)}
-                onClick={() => setTiradas((t) => (t.includes(c.id) ? t.filter((x) => x !== c.id) : [...t, c.id]))}
-              >
-                <span className="caixa">
-                  <Icone nome="ok" />
-                </span>
-                <span>
-                  {c.nome}
-                  <span className="apoio">{tem ? 'Já está na grade' : horariosCurtos(c)}</span>
-                </span>
-              </button>
-            );
-          })}
-          <div className="grudado">
-            <button
-              type="button"
-              className="cheio inteiro"
-              disabled={salvando || ids.length === 0}
-              onClick={() => void adicionar()}
-            >
-              {ids.length === 0
-                ? `${getPeriodoStyle(periodo).label}: nada a adicionar`
-                : ids.length === 1
-                  ? 'Adicionar 1 matéria'
-                  : `Adicionar ${ids.length} matérias`}
-            </button>
-          </div>
-        </>
+        </div>
       )}
     </div>
   );

@@ -9,7 +9,7 @@ import { emHoras } from '../../utils/semanaGrade';
 import { avisar } from '../../visual/Aviso';
 import { Gaveta } from '../../visual/Janela';
 import { RegraEditor } from '../RegraEditor';
-import { PERIODOS } from './ImportarPeriodo';
+import { PERIODOS } from './EscolherMaterias';
 
 /** Matéria que não está no catálogo: nome, horários e regra. */
 export const NovaMateria: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {

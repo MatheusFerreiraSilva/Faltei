@@ -37,7 +37,7 @@ A `main` tem tudo até a Fase B. Cada fase nova parte dela.
 **Também feito:** análise do app, leitura do Calendário 2027 e do Mapa de Aulas 2026.2, análise de 6 imagens e 5 vídeos de referência, protocolo de design.
 
 ## 4. Onde paramos
-O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A e B estão feitas**. O app já tem o desenho novo, o mascote e as animações. Proposta aguardando aprovação: escolher matérias de vários períodos e testar a próxima grade (`docs/protocolos/15-planejar-grade.md`; inscrição abre em 11/01). Depois vem a **Fase C**: login `@edu.unirio.br`, textos legais e exportar agenda. O que ficou de fora da B está em `docs/ROADMAP.md`.
+O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A e B estão feitas**. O app já tem o desenho novo, o mascote e as animações. Também está feito o teste da próxima grade, com matérias de vários períodos, choque de horário e pré-requisito (`docs/protocolos/15-planejar-grade.md`; inscrição abre em 11/01). Agora vem a **Fase C**: login `@edu.unirio.br`, textos legais e exportar agenda. O que ficou de fora da B está em `docs/ROADMAP.md`.
 
 O dono aprovou o mascote e o estilo da demo de 10 segundos.
 

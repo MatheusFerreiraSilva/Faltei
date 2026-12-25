@@ -33,6 +33,20 @@ const TRACOS = {
   fecha: <path d="M6 6l12 12M18 6L6 18" />,
   volta: <path d="M15 5l-7 7 7 7" />,
   vai: <path d="M9 5l7 7-7 7" />,
+  bate: (
+    <>
+      <rect x="3.5" y="3.5" width="11" height="11" rx="3.5" />
+      <rect x="9.5" y="9.5" width="11" height="11" rx="3.5" />
+    </>
+  ),
+  falta: (
+    <>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="3.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </>
+  ),
+  depende: <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 5 8 6 8 8.5s-8 3.500-8 8.500M16 3.500c0 5-8 6-8 8.500s8 3.500 8 8.500" />,
+  libera: <path d="M4 12h6M10 12c4 0 3-6 7-6h3M10 12c4 0 3 6 7 6h3M10 12h10" />,
   ok: <path d="M5 12.5l4.5 4.5L19 7.5" />,
 };
 

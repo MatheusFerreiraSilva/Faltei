@@ -11,7 +11,7 @@ import { avisar } from '../visual/Aviso';
 import { Icone } from '../visual/Icone';
 import { Gaveta, Janela } from '../visual/Janela';
 import { escolherAnimacoes, parado, useParado } from '../visual/movimento';
-import { PERIODOS } from './grade/ImportarPeriodo';
+import { PERIODOS } from './grade/EscolherMaterias';
 import { PassosIphone } from './PassosIphone';
 import { SemestresAnteriores } from './SemestresAnteriores';
 

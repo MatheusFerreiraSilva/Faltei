@@ -4,11 +4,13 @@ import { db, doc, serverTimestamp, writeBatch } from '../lib/nuvem';
 import { gravar } from '../lib/gravacao';
 import { DisciplinaComunidade, UserEvento, UserFalta, UserMateria } from '../types/domain';
 import { parseAndValidateBackupJson } from '../utils/backup';
+import { lerPlano } from '../utils/planejar';
 import { resolveDisciplinaKey } from '../utils/disciplinaKey';
 import { patchLocalState, readLocalState, writeLocalState } from './localState';
 import { generateDocId, sanitizeHorariosList } from './materiaFactory';
 import { useAgendaStore } from './useAgendaStore';
 import { useAttendanceStore } from './useAttendanceStore';
+import { PlanoStore } from './usePlanoStore';
 import { ComunidadeStore } from './useComunidadeStore';
 import { GradeStore } from './useGradeStore';
 import { SessionStore } from './useSessionStore';
@@ -19,6 +21,7 @@ interface Stores {
   grade: GradeStore;
   attendance: ReturnType<typeof useAttendanceStore>;
   agenda: ReturnType<typeof useAgendaStore>;
+  planos: PlanoStore;
   updateUserPreferences: (
     updates: Parameters<SessionStore['updateUserPreferences']>[0]
   ) => Promise<void>;
@@ -31,9 +34,12 @@ export function useCrossStoreActions({
   grade,
   attendance,
   agenda,
+  planos,
   updateUserPreferences,
 }: Stores) {
   const { firebaseUser } = session;
+  const { salvarPlano } = planos;
+  const temPlano = planos.plano !== null;
   const [hasLocalPreviewToMigrate, setHasLocalPreviewToMigrate] = useState(false);
 
   useEffect(() => {
@@ -48,7 +54,8 @@ export function useCrossStoreActions({
         localSnapshot.migratedToCloudUid !== firebaseUser.uid &&
         (localSnapshot.materias?.length > 0 ||
           (localSnapshot.faltas?.length || 0) > 0 ||
-          (localSnapshot.eventos?.length || 0) > 0)
+          (localSnapshot.eventos?.length || 0) > 0 ||
+          localSnapshot.planejamento)
     );
     setHasLocalPreviewToMigrate(hasCustomLocal);
   }, [firebaseUser]);
@@ -199,6 +206,9 @@ export function useCrossStoreActions({
         );
       }
 
+      const planoLocal = lerPlano(stored.planejamento);
+      if (planoLocal && !temPlano) salvarPlano(planoLocal);
+
       writeLocalState({ ...stored, migratedToCloudUid: firebaseUser.uid });
       setHasLocalPreviewToMigrate(false);
       return {
@@ -209,7 +219,7 @@ export function useCrossStoreActions({
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${firebaseUser.uid}`);
     }
-  }, [agenda.eventos, attendance.faltas, comunidade, firebaseUser, grade.materias]);
+  }, [agenda.eventos, attendance.faltas, comunidade, firebaseUser, grade.materias, salvarPlano, temPlano]);
 
   const dismissLocalMigrationBanner = useCallback(() => {
     if (!firebaseUser) return;
@@ -264,6 +274,7 @@ export function useCrossStoreActions({
           comunidadeMap: nextCom,
           ...restored.profilePatch,
         });
+        if (restored.planejamento) salvarPlano(restored.planejamento);
         return {
           materias: restored.materias.length,
           faltas: restored.faltas.length,
@@ -330,6 +341,8 @@ export function useCrossStoreActions({
           await updateUserPreferences(restored.profilePatch);
         }
 
+        if (restored.planejamento) salvarPlano(restored.planejamento);
+
         for (const m of restored.materias) {
           const key = resolveDisciplinaKey(m);
           comunidade.syncedKeysRef.current.add(`${firebaseUser.uid}:${key}`);
@@ -351,7 +364,7 @@ export function useCrossStoreActions({
         handleFirestoreError(error, OperationType.WRITE, path);
       }
     },
-    [agenda, attendance, comunidade, firebaseUser, grade, session, updateUserPreferences]
+    [agenda, attendance, comunidade, firebaseUser, grade, salvarPlano, session, updateUserPreferences]
   );
 
   return {

@@ -1,4 +1,4 @@
-# 15. Escolher matérias e testar a próxima grade (PROPOSTO em 25/12/2026, aguarda aprovação)
+# 15. Escolher matérias e testar a próxima grade (APROVADO E CONSTRUÍDO em 25/12/2026)
 
 **Pergunta da tela:** o que dá para eu cursar no próximo semestre?
 
@@ -83,6 +83,28 @@ As demais, até a 69, não têm pré-requisito escrito. **A conferir com o dono:
 
 ## Dados e privacidade
 Fica salvo na conta: matérias em que passou e os planos. Só o aluno lê, com a mesma regra das faltas. Sem notas, sem histórico importado do Portal. Entra no backup, em "apagar conta" e no aviso de privacidade.
+
+## Como ficou
+| Parte | Arquivo |
+|---|---|
+| Tabela do fluxograma | `src/data/fluxograma.ts` |
+| Choque, pré-requisito, "libera", o que cabe, virada de semestre | `src/utils/planejar.ts` (testes em `planejar.test.ts`) |
+| Gravação na conta | `src/stores/usePlanoStore.ts` |
+| Tela e peças | `src/components/grade/PlanejarGrade.tsx`, `SemanaPlano`, `EscolherMaterias`, `JaPassei`, `DetalhePlano`, `Sinais` |
+
+O que entrou além do texto original, dentro do pedido de "mais sinais e animações":
+- **Cartão com o mascote:** resume a grade em uma frase ("Cabe tudo", "1 horário bate") e muda de cor e humor. Quando tudo passa a caber, a água salta.
+- **O que cabe:** lista só o que não bate nem pede pré-requisito, primeiro o que mais libera o curso.
+- **Prévia:** no computador, passar o cursor em uma matéria mostra tracejado onde ela cairia.
+- **Miniaturas:** cada versão é um desenho da semana. No celular, uma barra com o desenho acompanha a escolha.
+- **Animação:** a matéria cai no horário e assenta; ao bater, os blocos tremem. Respeita as animações desligadas.
+
+Regras de comportamento:
+- As matérias são guardadas pelo nome sem acento, não pelo id do catálogo, que muda a cada semestre. **Se o mapa novo mudar o nome de uma matéria, ajustar `fluxograma.ts`.**
+- Sem resposta sobre o que já passou, o app só mostra choque de horário. Exceção: quem cursa matéria do 1º período.
+- Os atalhos "Tudo até o 3º" não mexem nas optativas nem nas matérias do semestre atual.
+- Depois do fim das aulas, a pergunta é "Passou em tudo neste semestre?". O app nunca supõe que a pessoa passou.
+- "Usar esta grade" só aparece quando o semestre planejado é o vigente. Depois de usar, a tela passa a planejar o seguinte.
 
 ## Fora desta proposta
 Montar a grade sozinho, vagas e professores, inscrição pelo app. O app só testa; a inscrição é no Portal.

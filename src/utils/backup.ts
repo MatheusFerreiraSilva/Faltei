@@ -5,6 +5,7 @@ import {
   FaltaTipo,
   HorarioAula,
   PeriodoId,
+  Planejamento,
   RegraModo,
   SemestreConfig,
   UserEvento,
@@ -15,6 +16,7 @@ import {
 } from '../types/domain';
 import { normalizeBlocosFromHorarios } from './attendance';
 import { resolveDisciplinaKey } from './disciplinaKey';
+import { lerPlano } from './planejar';
 import { sanitizarLimiteFixo } from './regra';
 
 const VALID_PERIODOS = new Set<PeriodoId>(['1', '2', '3', '4', '5', '6', '7', '8', 'optativa']);
@@ -59,12 +61,14 @@ export interface BackupPayload {
   materias: UserMateria[];
   faltas: UserFalta[];
   eventos: UserEvento[];
+  planejamento?: Planejamento;
 }
 
 export interface ValidatedBackupResult {
   materias: UserMateria[];
   faltas: UserFalta[];
   eventos: UserEvento[];
+  planejamento?: Planejamento;
   profilePatch?: {
     displayName?: string;
     periodoAtual?: PeriodoId;
@@ -91,6 +95,7 @@ export function serializeBackupPayload(params: {
   materias: UserMateria[];
   faltas: UserFalta[];
   eventos: UserEvento[];
+  planejamento?: Planejamento | null;
 }): BackupPayload {
   return {
     version: 1,
@@ -110,6 +115,7 @@ export function serializeBackupPayload(params: {
     materias: params.materias.map(({ createdAt: _c, updatedAt: _u, ...rest }) => rest),
     faltas: params.faltas.map(({ createdAt: _c, updatedAt: _u, ...rest }) => rest),
     eventos: params.eventos.map(({ createdAt: _c, updatedAt: _u, ...rest }) => rest),
+    ...(params.planejamento ? { planejamento: params.planejamento } : {}),
   };
 }
 
@@ -391,10 +397,12 @@ export function parseAndValidateBackupJson(
     };
   }
 
+  const planejamento = lerPlano(parsed.planejamento);
   return {
     materias,
     faltas,
     eventos,
+    ...(planejamento ? { planejamento } : {}),
     ...(profilePatch ? { profilePatch } : {}),
   };
 }

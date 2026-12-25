@@ -65,6 +65,19 @@ export interface CatalogoDisciplina {
   updatedAt?: unknown;
 }
 
+export type VersaoPlano = 'A' | 'B' | 'C';
+/** Teste da próxima grade. As matérias são guardadas pela chave do nome, que não muda entre semestres. */
+export interface Planejamento {
+  para: string;
+  /** Matérias em que a pessoa já passou. */
+  feitas: string[];
+  planos: Record<VersaoPlano, string[]>;
+  aberto: VersaoPlano;
+  /** Horário que cada matéria tinha quando foi escolhida. */
+  fotos: Record<string, string>;
+  usado?: boolean;
+}
+
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 export interface UserProfile {

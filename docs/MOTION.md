@@ -19,7 +19,7 @@ Tese: **o app respira como o orçamento.** Folga é fluida e ampla; risco é con
 
 ## Cenas (puláveis com um toque)
 1. **Abertura:** apresentação interativa em 6 planos, com som opcional, só no primeiro uso. Nas demais vezes, o mascote abre os olhos em até 400 ms, sem segurar a tela.
-2. **Grade montada:** as matérias importadas voam para seus horários na semana.
+2. **Próxima grade (feito):** a matéria cai no horário e assenta; ao bater, os blocos tremem; quando tudo cabe, a água salta. **Grade montada:** as matérias importadas voam para seus horários na semana.
 3. **Falta registrada:** as horas saem do saldo, a barra recua, o mascote reage. Até 500 ms e sem bloquear a tela.
 4. **Zona crítica:** o fundo desfoca e o foco fecha no saldo. Uma vez por matéria e por mudança de status.
 5. **Encerrar semestre:** os cartões se arquivam em um só e a grade nova surge.

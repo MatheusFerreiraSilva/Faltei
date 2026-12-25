@@ -6,10 +6,12 @@ import { useAttendanceStore } from '../stores/useAttendanceStore';
 import { useComunidadeStore } from '../stores/useComunidadeStore';
 import { useCrossStoreActions } from '../stores/useCrossStoreActions';
 import { useGradeStore } from '../stores/useGradeStore';
+import { usePlanoStore } from '../stores/usePlanoStore';
 import { useNotificationStore } from '../stores/useNotificationStore';
 import { useSessionStore } from '../stores/useSessionStore';
 import { useTurma } from '../stores/useTurma';
 import { DEFAULT_NOTIFICATION_PREFS } from '../utils/notifications';
+import { lerPlano, planoVigente } from '../utils/planejar';
 import { separarPorSemestre } from '../utils/semestre';
 import { createSingleFlight } from '../utils/singleFlight';
 import { useTodayStr } from './useTodayStr';
@@ -21,6 +23,8 @@ export function useFalteiStore() {
   const comunidade = useComunidadeStore(session);
   const grade = useGradeStore(session, comunidade);
   const { semestreConfig } = grade;
+  const planos = usePlanoStore(session);
+  const plano = useMemo(() => planoVigente(planos.plano, semestreConfig.id), [planos.plano, semestreConfig.id]);
   // As telas veem só o semestre vigente; os anteriores ficam guardados para consulta.
   const { atuais: materias, anteriores: materiasAnteriores } = useMemo(
     () => separarPorSemestre(grade.materias, semestreConfig.id),
@@ -53,6 +57,11 @@ export function useFalteiStore() {
   const { setEventos } = agenda;
   const { hydrateComunidade } = comunidade;
   const { setNotificationPrefs } = notifications;
+  const { hidratarPlano, mudarPlano: mudarPlanoDe } = planos;
+  const mudarPlano = useCallback(
+    (mudar: Parameters<typeof mudarPlanoDe>[1]) => mudarPlanoDe(semestreConfig.id, mudar),
+    [mudarPlanoDe, semestreConfig.id]
+  );
 
   // Sem conta: carrega o modo local ou limpa tudo ao sair. Com conta, cada store ouve o Firestore.
   const todayRef = useRef(todayStr);
@@ -64,11 +73,13 @@ export function useFalteiStore() {
     hydrateGrade(snapshot);
     setFaltas(snapshot.faltas || []);
     setEventos(snapshot.eventos || []);
+    hidratarPlano(lerPlano(snapshot.planejamento));
     hydrateComunidade(snapshot);
     if (previewMode) setNotificationPrefs(snapshot.notificationPrefs || DEFAULT_NOTIFICATION_PREFS);
   }, [
     authReady,
     firebaseUser,
+    hidratarPlano,
     hydrateComunidade,
     hydrateGrade,
     hydrateProfile,
@@ -87,7 +98,8 @@ export function useFalteiStore() {
     hydrateGrade(copia);
     setFaltas(copia.faltas);
     setEventos(copia.eventos || []);
-  }, [copia, hydrateGrade, hydrateProfile, setEventos, setFaltas]);
+    hidratarPlano(lerPlano(copia.planejamento));
+  }, [copia, hidratarPlano, hydrateGrade, hydrateProfile, setEventos, setFaltas]);
   useEffect(() => {
     if (!copia || !firebaseUser || copia.uid === firebaseUser.uid) return;
     // Entrou outra conta: nada da anterior pode continuar na tela.
@@ -95,7 +107,8 @@ export function useFalteiStore() {
     hydrateGrade(EMPTY_SNAPSHOT);
     setFaltas([]);
     setEventos([]);
-  }, [copia, firebaseUser, hydrateGrade, setEventos, setFaltas]);
+    hidratarPlano(null);
+  }, [copia, firebaseUser, hidratarPlano, hydrateGrade, setEventos, setFaltas]);
 
   const { userProfile } = session;
   useEffect(() => {
@@ -108,6 +121,7 @@ export function useFalteiStore() {
           faltas: attendance.faltas,
           eventos: agenda.eventos,
           semestre: semestreConfig,
+          planejamento: planos.plano ?? undefined,
           displayName: userProfile?.displayName,
           periodoAtual: userProfile?.periodoAtual,
           percentualPadrao: userProfile?.percentualPadrao,
@@ -121,6 +135,7 @@ export function useFalteiStore() {
     firebaseUser,
     grade.loadingData,
     grade.materias,
+    planos.plano,
     semestreConfig,
     userProfile,
   ]);
@@ -141,13 +156,14 @@ export function useFalteiStore() {
     grade,
     attendance,
     agenda,
+    planos,
     updateUserPreferences,
   });
 
   // Toque duplo: a segunda chamada igual recebe o resultado da primeira.
   const [once] = useState(() => createSingleFlight());
-  const importPeriodo: typeof grade.importPeriodo = (periodo, ids) =>
-    once(`periodo:${periodo}`, () => grade.importPeriodo(periodo, ids));
+  const importarMaterias: typeof grade.importarMaterias = (ids) =>
+    once(`materias:${ids.join()}`, () => grade.importarMaterias(ids));
   const addMateria: typeof grade.addMateria = (input) =>
     once(`materia:${input.nome}`, () => grade.addMateria(input));
   const addEvento: typeof agenda.addEvento = (params) =>
@@ -179,8 +195,15 @@ export function useFalteiStore() {
     materias,
     materiasAnteriores,
     /** Tudo o que o aluno tem, de todos os semestres: usado no backup e no histórico. */
-    tudo: { materias: grade.materias, faltas: attendance.faltas, eventos: agenda.eventos },
-    importPeriodo,
+    tudo: {
+      materias: grade.materias,
+      faltas: attendance.faltas,
+      eventos: agenda.eventos,
+      planejamento: planos.plano,
+    },
+    plano,
+    mudarPlano,
+    importarMaterias,
     addMateria,
     updateMateria: grade.updateMateria,
     updateSemestreConfig: grade.updateSemestreConfig,

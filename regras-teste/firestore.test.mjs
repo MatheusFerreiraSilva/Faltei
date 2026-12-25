@@ -86,7 +86,7 @@ test('a dona lê o que é dela', async () => {
 test('colega, administrador e visitante não leem nem escrevem nada da Ana', async () => {
   const intrusos = [como('bia'), admin(), env.unauthenticatedContext().firestore()];
   for (const db of intrusos) {
-    for (const caminho of ['users/ana', 'users/ana/materias/m1', 'users/ana/faltas/f1', 'users/ana/eventos/e1', 'users/ana/config/notificacoes']) {
+    for (const caminho of ['users/ana', 'users/ana/materias/m1', 'users/ana/faltas/f1', 'users/ana/eventos/e1', 'users/ana/config/notificacoes', 'users/ana/config/planejamento']) {
       await assertFails(getDoc(doc(db, caminho)));
       await assertFails(deleteDoc(doc(db, caminho)));
     }
@@ -118,6 +118,30 @@ test('regra por número de faltas é aceita só com valores válidos', async () 
   await assertFails(mudar({ regraModo: 'limite_fixo', limiteFaltas: 2.5 }));
   await assertFails(mudar({ regraModo: 'inventada' }));
   await assertSucceeds(mudar({ regraModo: 'limite_fixo', limiteFaltas: 3, horasSemanais: 2 }));
+});
+
+test('o teste da próxima grade é só da dona e tem formato fechado', async () => {
+  const plano = (extra = {}) => ({
+    para: '2027.1',
+    feitas: ['fund-biologicos'],
+    planos: { A: ['farmacologia-i'], B: [], C: [] },
+    aberto: 'A',
+    fotos: { 'farmacologia-i': '208:0012:00' },
+    updatedAt: serverTimestamp(),
+    ...extra,
+  });
+  const ref = doc(como('ana'), 'users/ana/config/planejamento');
+  await assertSucceeds(setDoc(ref, plano()));
+  await assertSucceeds(setDoc(ref, plano({ aberto: 'B', usado: true })));
+  await assertSucceeds(getDoc(ref));
+  await assertFails(setDoc(ref, plano({ notas: [10] })));
+  await assertFails(setDoc(ref, plano({ aberto: 'D' })));
+  await assertFails(setDoc(ref, plano({ feitas: Array(121).fill('x') })));
+  for (const db of [como('bia'), admin(), env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDoc(doc(db, 'users/ana/config/planejamento')));
+    await assertFails(setDoc(doc(db, 'users/ana/config/planejamento'), plano()));
+  }
+  await assertSucceeds(deleteDoc(ref));
 });
 
 test('recursos coletivos estão fechados', async () => {

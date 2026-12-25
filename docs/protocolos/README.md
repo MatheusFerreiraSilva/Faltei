@@ -44,7 +44,7 @@ Medição de 25/12/2026, modo de exemplo com 10 matérias, Chrome sem interface.
 | 12 | [Aparelhos e instalação](12-aparelhos.md) | Funciona bem em iPhone, Android, tablet e computador | 3 |
 | 13 | [Movimento e cenas](13-cenas.md) | O mascote reage nos momentos certos | 3 a 8 |
 | 14 | [Abertura](../ABERTURA.md) | Filme de quase 1 minuto, com voz e som | todos |
-| 15 | [Testar a próxima grade](15-planejar-grade.md) (**proposto**) | Escolhe matérias de vários períodos e vê o que bate ou pede pré-requisito | 8 |
+| 15 | [Testar a próxima grade](15-planejar-grade.md) (**feito**) | Escolhe matérias de vários períodos e vê o que bate ou pede pré-requisito | 8 |
 
 ## Ordem
 | Fase | Protocolos | Termina com |

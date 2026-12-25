@@ -7,7 +7,8 @@ import { descreverRegra } from '../../utils/regra';
 import { avisar } from '../../visual/Aviso';
 import { Icone } from '../../visual/Icone';
 import { Janela } from '../../visual/Janela';
-import { horariosCurtos, ImportarPeriodo, jaNaGrade } from './ImportarPeriodo';
+import { horariosCurtos, jaNaGrade } from './EscolherMaterias';
+import { ImportarPeriodo } from './ImportarPeriodo';
 import { NovaMateria } from './NovaMateria';
 
 /** Montar a grade: período inteiro, busca no catálogo ou matéria própria. */
@@ -75,7 +76,7 @@ const EditarGrade: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {
           </div>
         )}
 
-        <h2>Adicionar um período</h2>
+        <h2>Adicionar matérias</h2>
         <div className="painel solto" style={{ marginTop: 8 }}>
           <ImportarPeriodo />
         </div>

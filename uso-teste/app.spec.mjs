@@ -220,6 +220,95 @@ test('primeira grade: escolhe o período e já vê o saldo', async ({ page }) =>
   await expect(saldo(page)).toHaveAccessibleName('8 horas');
 });
 
+test('grade com matérias de vários períodos: as marcas de cada um ficam', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('faltei_apresentacao', 'vista');
+    localStorage.setItem('faltei_animacoes', 'nao');
+  });
+  await page.clock.install({ time: new Date(DIA_DE_AULA) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explorar sem conta' }).click();
+  await page.getByRole('button', { name: '4º' }).click();
+  await page.getByRole('button', { name: 'Desmarcar todas' }).click();
+  await page.getByRole('button', { name: /^Farmacologia I/ }).click();
+  await page.getByRole('button', { name: '3º' }).click();
+  await page.getByRole('button', { name: /^Parasitologia/ }).click();
+  await page.getByRole('button', { name: '6º' }).click();
+  await page.getByRole('button', { name: /^Nefrologia/ }).click();
+  await expect(page.getByRole('button', { name: '4º, 1 marcada' })).toBeVisible();
+  await page.getByRole('button', { name: 'Adicionar 3 matérias de 3 períodos' }).click();
+  await expect(page.getByRole('status').getByText('3 matérias na sua grade')).toBeVisible();
+});
+
+test('próximo semestre: três períodos, choque, pré-requisito e troca, sem tocar no saldo', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'grade');
+  const guardado = () =>
+    page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('faltei_preview_state_v1'));
+      return { materias: s.materias.length, faltas: s.faltas.length, plano: s.planejamento };
+    });
+  const antes = await guardado();
+  await page.getByRole('button', { name: 'Próximo semestre' }).click();
+  await expect(page.getByRole('heading', { name: 'Grade de 2027.1' })).toBeVisible();
+  await page.getByRole('button', { name: /O que você já passou/ }).click();
+  await page.getByRole('group', { name: 'Passei em tudo até o período' }).getByRole('button', { name: '3º' }).click();
+  await page.getByRole('button', { name: 'Pronto' }).click();
+  await expect(page.getByText('Você já passou em 23 matérias')).toBeVisible();
+
+  const lista = page.locator('.escolher');
+  await lista.getByRole('button', { name: '5º' }).click();
+  await lista.getByRole('button', { name: /^Semiologia e Propedêutica do Adulto II/ }).click();
+  await expect(page.getByRole('heading', { name: 'Cabe, se passar' })).toBeVisible();
+  await lista.getByRole('button', { name: '6º' }).click();
+  const angio = lista.getByRole('button', { name: /^Angiologia/ });
+  // O aviso vem antes da escolha, e não impede.
+  await expect(angio).toContainText('Bate com Semiologia e Propedêutica do Adulto II, segunda das 9h às 10h');
+  await expect(angio).toContainText('Antes, faça Técnica Operatória e Cirurgia Experimental');
+  await angio.click();
+  await expect(page.getByRole('heading', { name: '1 horário bate' })).toBeVisible();
+
+  await page.locator('.avisosP').getByRole('button', { name: /^Angiologia/ }).click();
+  await page.getByRole('button', { name: 'Trocar por Técnica Operatória e Cirurgia Experimental' }).click();
+  await expect(page.getByRole('heading', { name: 'Cabe, se passar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Copiar para B' }).click();
+  await expect(page.getByRole('group', { name: 'Versões da grade' }).getByRole('button', { name: /^B/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+
+  const depois = await guardado();
+  expect([depois.materias, depois.faltas]).toEqual([antes.materias, antes.faltas]);
+  expect(depois.plano.planos.A).toEqual(depois.plano.planos.B);
+  await page.reload();
+  await page.getByRole('button', { name: 'Próximo semestre' }).click();
+  await expect(page.getByText('Você já passou em 23 matérias')).toBeVisible();
+});
+
+test('quando sai o horário oficial, mostra o que mudou e a grade entra com um toque', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'grade');
+  await page.getByRole('button', { name: 'Próximo semestre' }).click();
+  const lista = page.locator('.escolher');
+  await lista.getByRole('button', { name: '5º' }).click();
+  await lista.getByRole('button', { name: /^Farmacologia II/ }).click();
+  await lista.getByRole('button', { name: /^Patologia Clínica II/ }).click();
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('faltei_preview_state_v1'));
+    s.semestre = { id: '2027.1', nome: '2027.1', dataInicio: '2026-11-01', dataFim: '2027-06-30', feriados: [] };
+    s.planejamento.fotos['farmacologia-ii'] = '108:0010:00';
+    localStorage.setItem('faltei_preview_state_v1', JSON.stringify(s));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Próximo semestre' }).click();
+  await expect(page.getByText('1 matéria sua mudou de horário: Farmacologia II.')).toBeVisible();
+  await page.getByRole('button', { name: 'Entendi' }).click();
+  await expect(page.getByText('O horário oficial saiu')).toBeHidden();
+  await page.getByRole('button', { name: 'Usar a grade A em 2027.1' }).click();
+  await expect(page.getByText('2 matérias na grade de 2027.1')).toBeVisible();
+  await expect(page.locator('.semana .bl')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Próximo semestre' }).click();
+  await expect(page.getByRole('heading', { name: 'Grade de 2027.2' })).toBeVisible();
+});
+
 test('aparelho com animações desligadas pergunta uma vez, e a escolha vale', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page, DIA_DE_AULA, 'hoje', { animacoes: null });

@@ -378,3 +378,66 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 .aula:last-child{border-bottom:0}
 @media(max-width:767px){.heroi.simples+.folha{min-height:calc(100dvh - 268px)}}
 .pilhaE .passos{text-align:left;margin-top:0}
+
+/* Grade: escolher de vários períodos e testar o próximo semestre */
+.gradeSeg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px;background:var(--folha);max-width:440px}
+.periodos button{position:relative}
+.conta{position:absolute;right:-3px;top:-5px;box-shadow:0 0 0 2px var(--folha);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--acao);color:#fff;font-size:14px;line-height:22px;letter-spacing:0;animation:confirma .4s var(--mola)}
+.periodos button[aria-pressed=true] .conta{background:#fff;color:#0E1A59}
+.todas{padding:0}
+.sinal{display:flex;gap:6px;align-items:flex-start;font-size:14px;font-weight:700;margin-top:4px;line-height:1.3}
+.sinal svg{width:17px;height:17px;stroke-width:2.4;margin-top:1px}
+.sinal.bate,.sinal.falta{color:var(--alerta)}.sinal.depende{color:var(--atencao-texto)}.sinal.libera{color:var(--agua)}
+.dark .sinal.libera{color:var(--menu-texto)}.sinal.ok{color:var(--apoio)}
+.rotulo{font-size:16px;font-weight:800;margin:14px 0 8px}
+.ate button{min-width:52px}
+.cartaoPlano{--cor:var(--folga);position:relative;isolation:isolate;overflow:hidden;min-height:150px;border-radius:var(--raio);background:var(--cor);color:var(--marinho);padding:20px 132px 44px 20px;margin-bottom:16px}
+.cartaoPlano>div:first-child{position:relative;z-index:3}
+.cartaoPlano h2{font-size:clamp(28px,8vw,36px);font-weight:900;letter-spacing:-.04em;line-height:1.05;text-wrap:balance}
+.cartaoPlano p{font-weight:700;margin-top:6px;line-height:1.3}
+.cartaoPlano .bicho{right:12px;bottom:-6px;width:112px;height:134px;z-index:1}
+.cartaoPlano .mar{height:32px;z-index:2;opacity:.9}
+.versoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.versoes button{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;text-align:left;padding:12px;border-radius:22px;background:var(--folha)}
+.versoes b{font-size:18px;font-weight:900;grid-column:1}.versoes small{font-size:14px;font-weight:700;grid-column:2;text-align:right;white-space:nowrap}
+.versoes button[aria-pressed=true]{background:var(--acao);color:#fff}
+.miniSemana{grid-column:1/-1;grid-row:2;width:100%;height:auto}.miniSemana rect{fill:var(--agua)}.miniSemana .trilho{fill:var(--alto)}.miniSemana .mal{fill:var(--magenta)}
+.versoes button[aria-pressed=true] .miniSemana rect{fill:#fff}.versoes button[aria-pressed=true] .miniSemana .trilho{fill:#ffffff24}.versoes button[aria-pressed=true] .miniSemana .mal{fill:#FF8FC4}
+.planoSemana{display:grid;grid-template-columns:30px repeat(var(--cols,5),1fr);gap:4px}
+.planoSemana h3{font-size:14px;font-weight:800;text-align:center}
+.planoSemana .horas{height:auto}.planoSemana .col{border-radius:14px;height:auto;overflow:clip}
+.planoSemana .bl{padding:5px 2px 2px 6px;border-radius:11px;min-height:0;font-size:13px;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.planoSemana .bl svg{width:15px;height:15px;stroke-width:2.6;margin-top:auto;margin-bottom:3px}
+.bl.bate,.bl.falta{background-color:var(--critico);color:var(--marinho)}.bl.depende{background-color:var(--atencao);color:var(--marinho)}
+.bl.bate{background-image:repeating-linear-gradient(-45deg,#0e1a5930 0 1.5px,transparent 1.5px 7px)}
+.bl.bate small,.bl.falta small,.bl.depende small{color:var(--marinho)}
+.fantasma{position:absolute;left:3px;right:3px;border-radius:11px;border:2px dashed var(--agua);background:color-mix(in srgb,var(--agua) 16%,transparent);pointer-events:none;z-index:2;animation:confirma .3s var(--mola)}
+.dark .fantasma{border-color:#B9C4FF}
+.fonte{margin:10px 0 16px}.plano .chips{margin-bottom:16px}
+.avisosP{padding-top:18px}.avisosP svg.i{margin-left:auto}.avisosP .sinal svg{margin-left:0}
+.passei{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 20px;font-weight:800}
+.passei .apoio{display:block}
+.escolher .seg{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}
+.painel.solto>h2+p,.painel.solto>h2+.pares{margin-top:8px}
+.painel.solto>.texto{padding:0}
+.sinaisG{margin:10px 0}.nota{margin-top:10px;font-weight:600}.nota b{font-weight:800}
+@media(min-width:768px){
+  .planoSemana{gap:6px;grid-template-columns:36px repeat(var(--cols,5),1fr)}
+  .planoSemana .col h2{display:none}
+  .planoSemana .bl{padding:8px;font-size:14px;letter-spacing:-.02em;white-space:normal;line-height:1.15}
+  .cartaoPlano{padding-right:180px}.cartaoPlano .bicho{right:28px}
+  .planoSemana .bl svg{position:absolute;right:6px;bottom:4px;margin:0}
+}
+@media(min-width:1100px){
+  .pag.plano{max-width:1240px}
+  .planoCols{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+  .planoCols>div:first-child{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:thin;border-radius:var(--raio)}
+}
+.barraPlano{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 16px 10px 12px;border-radius:24px;background:var(--acao);color:#fff;font-weight:800;line-height:1.2;box-shadow:0 12px 32px -8px var(--sombra)}
+.barraPlano small{display:block;font-size:14px;font-weight:600}
+.barraPlano .miniSemana{grid-column:auto;grid-row:auto}.barraPlano .miniSemana rect{fill:#fff}.barraPlano .miniSemana .trilho{fill:#ffffff24}.barraPlano .miniSemana .mal{fill:#FF8FC4}
+.barraPlano svg.i{rotate:90deg}
+.usar{margin-bottom:14px}
+.escolher:has(.barraPlano){overflow:visible}
+@media(min-width:768px){.versoes .miniSemana{height:60px;width:auto;justify-self:center}}
+.buscaM{margin:0 0 12px}

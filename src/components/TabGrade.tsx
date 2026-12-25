@@ -5,11 +5,31 @@ import { getDiaSemanaFromIso } from '../utils/attendance';
 import { DIAS, hora, maiuscula } from '../utils/datas';
 import { emHoras, montarSemana } from '../utils/semanaGrade';
 import { anima } from '../visual/movimento';
+import { PlanejarGrade } from './grade/PlanejarGrade';
 import { SemMaterias } from './SemMaterias';
 
 const ALTURA_HORA = 66;
 
-export const TabGrade: React.FC = () => {
+interface TabGradeProps {
+  planejando: boolean;
+  onPlanejar: (v: boolean) => void;
+}
+
+export const TabGrade: React.FC<TabGradeProps> = ({ planejando, onPlanejar }) => {
+  const seg = (
+    <div className="seg gradeSeg" role="group" aria-label="Qual grade ver">
+      <button type="button" aria-pressed={!planejando} onClick={() => onPlanejar(false)}>
+        Atual
+      </button>
+      <button type="button" aria-pressed={planejando} onClick={() => onPlanejar(true)}>
+        Próximo semestre
+      </button>
+    </div>
+  );
+  return planejando ? <PlanejarGrade seg={seg} onUsada={() => onPlanejar(false)} /> : <GradeAtual seg={seg} />;
+};
+
+const GradeAtual: React.FC<{ seg: React.ReactNode }> = ({ seg }) => {
   const { store, abrirMateria, editarGrade } = useApp();
   const agora = useAgora();
   const largo = useTela('(min-width: 768px)');
@@ -48,6 +68,7 @@ export const TabGrade: React.FC = () => {
           </button>
         )}
       </header>
+      {seg}
       {store.materias.length === 0 ? (
         <SemMaterias />
       ) : (

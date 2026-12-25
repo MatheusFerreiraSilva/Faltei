@@ -7,7 +7,7 @@ Estados: **Aprovado** · **Proposto** · **Em andamento** · **Feito**. Só "Apr
 | 0 | Skills e documentação em MD | Feito | `.claude/skills`, estes arquivos |
 | 1 | A2 Blindagem | Feito, aguardando merge | base estável, cálculo correto, CI |
 | 2 | **Plano flagship**, 14 protocolos | Aprovado; Fases A e B feitas; a próxima é a C | [protocolos/README.md](protocolos/README.md) |
-| 3 | [Testar a próxima grade](protocolos/15-planejar-grade.md) | Proposto; a inscrição de 2027.1 abre em 11/01 | escolha por matéria, choque de horário e pré-requisito |
+| 3 | [Testar a próxima grade](protocolos/15-planejar-grade.md) | **Feito em 25/12/2026**; a inscrição de 2027.1 abre em 11/01 | escolha por matéria, choque de horário e pré-requisito |
 | 4 | E1 Wrapped | Proposto, para o fim de 2027.1 | aba e estúdio social |
 
 O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1 (9), C1 (10 e 11) e B2 (5 e 11). Os detalhes antigos foram incorporados lá.

@@ -16,6 +16,7 @@ O Faltei é um projeto independente de um estudante de Medicina, responsável pe
 |---|---|
 | Nome e e-mail institucional | Entrar na conta e confirmar que você é da UNIRIO |
 | Período, matérias, horários e regras | Calcular quanto você pode faltar |
+| Matérias em que você já passou e as grades que testou, sem notas | Avisar choque de horário e pré-requisito no próximo semestre |
 | Faltas, aulas canceladas e observações | O cálculo e o seu histórico |
 | Provas e trabalhos que você cadastra | Mostrar a sua agenda |
 | Preferências, como tema claro ou escuro | Lembrar das suas escolhas |

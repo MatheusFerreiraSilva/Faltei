@@ -134,6 +134,22 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // Teste da próxima grade: nomes de matérias, sem notas nem faltas
+    function isValidPlanejamento(data) {
+      return data.keys().hasAll(['para', 'feitas', 'planos', 'aberto', 'fotos', 'updatedAt'])
+        && data.keys().hasOnly(['para', 'feitas', 'planos', 'aberto', 'fotos', 'usado', 'updatedAt'])
+        && data.para is string && data.para.matches('^\\d{4}\\.\\d$')
+        && data.feitas is list && data.feitas.size() <= 120
+        && data.planos is map && data.planos.keys().hasAll(['A', 'B', 'C']) && data.planos.keys().hasOnly(['A', 'B', 'C'])
+        && data.planos.A is list && data.planos.A.size() <= 40
+        && data.planos.B is list && data.planos.B.size() <= 40
+        && data.planos.C is list && data.planos.C.size() <= 40
+        && data.aberto in ['A', 'B', 'C']
+        && data.fotos is map && data.fotos.size() <= 120
+        && (!('usado' in data) || data.usado is bool)
+        && data.updatedAt == request.time;
+    }
+
     function isValidUserMateria(data, userId, materiaId) {
       return data.keys().hasAll([
           'id', 'userId', 'semestreId', 'nome', 'periodo', 'horarios',
@@ -284,6 +300,11 @@ service cloud.firestore {
             'alertasTurma', 'fcmToken', 'ultimoDisparoData', 'updatedAt'
           ]);
         allow delete: if isOwner(userId) && isValidId(userId) && configId == 'notificacoes';
+      }
+      // Teste da próxima grade (/users/{userId}/config/planejamento)
+      match /config/planejamento {
+        allow create, update: if isOwner(userId) && isValidId(userId) && isValidPlanejamento(incoming());
+        allow delete: if isOwner(userId) && isValidId(userId);
       }
 
       // User's enrolled subjects (/users/{userId}/materias/{materiaId})

@@ -15,7 +15,6 @@ import { gravar } from '../lib/gravacao';
 import {
   BlocoAula,
   CatalogoDisciplina,
-  PeriodoId,
   SemestreConfig,
   UserMateria,
 } from '../types/domain';
@@ -106,14 +105,14 @@ export function useGradeStore(
     setLoadingData(false);
   }, []);
 
-  const importPeriodo = useCallback(
-    async (periodo: PeriodoId, selectedCatalogIds?: string[]) => {
+  /** Põe na grade do semestre vigente as matérias escolhidas, de um ou de vários períodos. */
+  const importarMaterias = useCallback(
+    async (ids: string[]) => {
       const uid = firebaseUser?.uid || 'local_preview';
-      const selectedSet = selectedCatalogIds ? new Set(selectedCatalogIds) : null;
+      const escolhidas = new Set(ids);
       const toImport = catalogo.filter(
         (c) =>
-          c.periodo === periodo &&
-          (!selectedSet || selectedSet.has(c.id)) &&
+          escolhidas.has(c.id) &&
           // Só o semestre vigente conta: quem repete a disciplina consegue adicioná-la de novo.
           !materias.some(
             (m) =>
@@ -478,7 +477,7 @@ export function useGradeStore(
     setMaterias,
     loadingData,
     hydrateGrade,
-    importPeriodo,
+    importarMaterias,
     addMateria,
     updateMateria,
     updateSemestreConfig,

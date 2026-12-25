@@ -58,6 +58,7 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
   const [aba, setAba] = useState<TabKey>('hoje');
   const [lado, setLado] = useState(0);
   const [pagina, setPagina] = useState<string | null>(null);
+  const [planejando, setPlanejando] = useState(false);
   const [painel, setPainel] = useState<string | null>(null);
   const [dia, setDia] = useState<string | null>(null);
   const [prova, setProva] = useState<string | null>(null);
@@ -201,12 +202,12 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
                 {aba === 'calendario' && <TabCalendario />}
                 {aba === 'materias' && <TabMaterias onRetrospectiva={() => setJanela('retrospectiva')} />}
                 {aba === 'simulador' && <TabSimulador dias={diasSimulados} onDias={setDiasSimulados} />}
-                {aba === 'grade' && <TabGrade />}
+                {aba === 'grade' && <TabGrade planejando={planejando} onPlanejar={setPlanejando} />}
               </Tela>
             </Suspense>
           )}
         </main>
-        {largo && noPainel && (
+        {largo && noPainel && !(aba === 'grade' && planejando) && (
           <aside className="lado" aria-label="Matéria em foco">
             <DetalheMateria key={noPainel} id={noPainel} onFechar={() => setPainel(null)} />
           </aside>
