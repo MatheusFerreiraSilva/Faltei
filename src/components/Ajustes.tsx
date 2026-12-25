@@ -12,6 +12,8 @@ import { Icone } from '../visual/Icone';
 import { Gaveta, Janela } from '../visual/Janela';
 import { escolherAnimacoes, parado, useParado } from '../visual/movimento';
 import { PERIODOS } from './grade/EscolherMaterias';
+import { ApagarConta } from './ApagarConta';
+import { LinksLegais } from './ContaBarrada';
 import { PassosIphone } from './PassosIphone';
 import { SemestresAnteriores } from './SemestresAnteriores';
 
@@ -62,6 +64,7 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
   const [erro, setErro] = useState<string | null>(null);
   const [backup, setBackup] = useState<{ texto: string; conteudo: ValidatedBackupResult } | null>(null);
   const [iphone, setIphone] = useState(false);
+  const [apagando, setApagando] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null);
 
   const fazer = async (acao: () => Promise<string>) => {
@@ -333,6 +336,15 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
           todayStr={todayStr}
         />
 
+        <h2>Privacidade</h2>
+        <div className="painel solto">
+          <p>Só você vê suas faltas. O Faltei é de estudantes e não é um app oficial da UNIRIO.</p>
+          <LinksLegais />
+          <button type="button" className="texto perigo" onClick={() => setApagando(true)}>
+            {semConta ? 'Apagar os dados deste aparelho' : 'Apagar conta e dados'}
+          </button>
+        </div>
+
         {store.isAdmin && (
           <>
             <h2>Catálogo (administrador)</h2>
@@ -349,6 +361,7 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
           </>
         )}
       </div>
+      {apagando && <ApagarConta onBaixar={exportar} onFechar={() => setApagando(false)} />}
       {iphone && (
         <Gaveta titulo="Pôr na tela inicial" onFechar={() => setIphone(false)}>
           <PassosIphone />

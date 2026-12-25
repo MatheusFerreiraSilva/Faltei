@@ -301,10 +301,15 @@ function Faltei() {
   if (!store.firebaseUser && !store.previewMode && !store.copiaVisivel) {
     return (
       <Suspense fallback={<Carregando texto="Abrindo o Faltei…" />}>
-        {porta ? (
+        {porta && !store.barrada ? (
           <PortaInstalacao onContinuar={() => setPorta(false)} />
         ) : (
-          <AuthScreen onEnterPreview={store.enterPreviewMode} />
+          <AuthScreen
+            barrada={store.barrada}
+            onAceitar={store.aceitarTermos}
+            onConferir={store.conferirConfirmacao}
+            onEnterPreview={store.enterPreviewMode}
+          />
         )}
       </Suspense>
     );

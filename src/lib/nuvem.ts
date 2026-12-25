@@ -65,7 +65,11 @@ export function carregarNuvem(): Promise<Modulo> {
 const comNuvem = <T>(usar: (m: Modulo) => Promise<T>): Promise<T> =>
   carregado ? usar(carregado) : carregarNuvem().then(usar);
 
-export const loginWithGoogle = () => comNuvem((m) => m.loginWithGoogle());
+export const loginWithGoogle = (soUnirio = true) => comNuvem((m) => m.loginWithGoogle(soUnirio));
+export const reenviarConfirmacao = () => comNuvem((m) => m.reenviarConfirmacao());
+export const recarregarConta = () => comNuvem((m) => m.recarregarConta());
+export const apagarConta = (senha?: string) => comNuvem((m) => m.apagarConta(senha));
+export const usaSenha = () => carregado?.usaSenha() ?? false;
 export const loginWithEmail = (email: string, senha: string) =>
   comNuvem((m) => m.loginWithEmail(email, senha));
 export const registerWithEmail = (email: string, senha: string, nome: string) =>

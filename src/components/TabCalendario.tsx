@@ -5,6 +5,7 @@ import { detalheDoEvento, gastaSaldo, tituloDoEvento } from '../utils/aulas';
 import { dataCurta, dataLonga, dataRelativa, faixaDeDias, maiuscula, numeroDoDia } from '../utils/datas';
 import { Icone } from '../visual/Icone';
 import { anima, cascata } from '../visual/movimento';
+import { LevarAgenda } from './calendario/LevarAgenda';
 
 const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const mudaMes = (mes: string, n: number) => {
@@ -17,6 +18,7 @@ export const TabCalendario: React.FC = () => {
   const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
   const [mes, setMes] = useState(hoje.slice(0, 7));
   const [lista, setLista] = useState(false);
+  const [levando, setLevando] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
   const toque = useRef<[number, number] | null>(null);
 
@@ -187,6 +189,10 @@ export const TabCalendario: React.FC = () => {
           </div>
         </>
       )}
+      <button type="button" className="contorno inteiro" onClick={() => setLevando(true)}>
+        Levar para a agenda do celular
+      </button>
+      {levando && <LevarAgenda onFechar={() => setLevando(false)} />}
     </div>
   );
 };

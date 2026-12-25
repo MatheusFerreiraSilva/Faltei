@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { loginWithEmail, loginWithGoogle, registerWithEmail, resetUserPassword } from '../lib/nuvem';
+import { Bloqueio, ehUnirio } from '../utils/acesso';
 import { Gaveta } from '../visual/Janela';
 import { MascoteVivo } from '../visual/Mascote';
+import { ContaBarrada, LinksLegais } from './ContaBarrada';
 import { PassosIphone } from './PassosIphone';
 
 const LogoGoogle = () => (
@@ -33,6 +35,9 @@ const ERROS: Array<[string, string]> = [
   ['invalid-credential', 'E-mail ou senha não conferem.'],
   ['wrong-password', 'E-mail ou senha não conferem.'],
   ['email-already-in-use', 'Este e-mail já tem conta. Toque em Entrar.'],
+  ['nao-unirio', 'Use o e-mail que termina em @edu.unirio.br.'],
+  ['too-many-requests', 'Muitas tentativas seguidas. Espere alguns minutos.'],
+  ['weak-password', 'Escolha uma senha mais longa.'],
   ['invalid-email', 'Confira o e-mail.'],
   ['network-request-failed', 'Sem internet. Tente de novo quando voltar.'],
 ];
@@ -67,9 +72,11 @@ const ComEmail: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void fazer(() =>
-            nova ? registerWithEmail(email, senha, nome.trim() || email.split('@')[0]) : loginWithEmail(email, senha)
-          );
+          void fazer(async () => {
+            if (!nova) return loginWithEmail(email, senha);
+            if (!ehUnirio(email)) throw new Error('nao-unirio');
+            return registerWithEmail(email, senha, nome.trim() || email.split('@')[0]);
+          });
         }}
       >
         <div className="seg" style={{ marginTop: 14 }}>
@@ -102,12 +109,12 @@ const ComEmail: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {
           <input
             type="password"
             required
-            minLength={6}
+            minLength={nova ? 8 : undefined}
             autoComplete={nova ? 'new-password' : 'current-password'}
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
           />
-          {nova && <small>Pelo menos 6 caracteres</small>}
+          {nova && <small>Pelo menos 8 caracteres. Vamos mandar um link para confirmar o e-mail.</small>}
         </label>
         {erro && (
           <p className="erro" role="alert">
@@ -137,13 +144,32 @@ const ComEmail: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {
             Esqueci a senha
           </button>
         )}
+        {!nova && (
+          <button
+            type="button"
+            className="texto"
+            style={{ padding: 0, display: 'block' }}
+            disabled={ocupado}
+            onClick={() => void fazer(() => loginWithGoogle(false))}
+          >
+            Entrar como administrador
+          </button>
+        )}
       </form>
     </Gaveta>
   );
 };
 
-/** Primeira tela: entrar com o Google ou conhecer o app sem conta. */
-export const AuthScreen: React.FC<{ onEnterPreview: () => void }> = ({ onEnterPreview }) => {
+interface AuthScreenProps {
+  /** Conta conectada que ainda não pode entrar. */
+  barrada: { email: string; motivo: Bloqueio } | null;
+  onAceitar: () => void;
+  onConferir: () => Promise<boolean>;
+  onEnterPreview: () => void;
+}
+
+/** Primeira tela: entrar com a conta da UNIRIO ou conhecer o app sem conta. */
+export const AuthScreen: React.FC<AuthScreenProps> = ({ barrada, onAceitar, onConferir, onEnterPreview }) => {
   const [gaveta, setGaveta] = useState<'email' | 'iphone' | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -168,38 +194,49 @@ export const AuthScreen: React.FC<{ onEnterPreview: () => void }> = ({ onEnterPr
           Faltei<i>.</i>
         </h1>
         <p>Saiba quanto ainda dá para faltar em cada matéria.</p>
-        <MascoteVivo humor="folga" />
+        <MascoteVivo humor={barrada && barrada.motivo !== 'termos' ? 'atencao' : 'folga'} />
         <span className="mar" />
       </div>
       <div className="folha">
-        <div className="pilhaE">
-          <button type="button" className="google" disabled={ocupado} onClick={() => void google()}>
-            <LogoGoogle />
-            Entrar com o Google
-          </button>
-          <p className="apoio">Use o e-mail da UNIRIO, que termina em @edu.unirio.br.</p>
-          {erro && (
-            <p className="erro" role="alert">
-              {erro}
-            </p>
-          )}
-          <button type="button" className="contorno inteiro" onClick={onEnterPreview}>
-            Explorar sem conta
-          </button>
-          <div className="pares centro">
-            <button type="button" className="texto" onClick={() => setGaveta('email')}>
-              Usar e-mail e senha
+        {barrada?.motivo ? (
+          <ContaBarrada
+            key={barrada.motivo}
+            email={barrada.email}
+            motivo={barrada.motivo}
+            onAceitar={onAceitar}
+            onConferir={onConferir}
+          />
+        ) : (
+          <div className="pilhaE">
+            <button type="button" className="google" disabled={ocupado} onClick={() => void google()}>
+              <LogoGoogle />
+              Entrar com a conta UNIRIO
             </button>
-            {!isInstalled && (isInstallable || isIOS) && (
-              <button type="button" className="texto" onClick={() => (isIOS ? setGaveta('iphone') : void install())}>
-                Pôr na tela inicial
-              </button>
+            <p className="apoio">É o e-mail que termina em @edu.unirio.br.</p>
+            {erro && (
+              <p className="erro" role="alert">
+                {erro}
+              </p>
             )}
+            <button type="button" className="contorno inteiro" onClick={onEnterPreview}>
+              Explorar sem conta
+            </button>
+            <div className="pares centro">
+              <button type="button" className="texto" onClick={() => setGaveta('email')}>
+                Usar e-mail e senha
+              </button>
+              {!isInstalled && (isInstallable || isIOS) && (
+                <button type="button" className="texto" onClick={() => (isIOS ? setGaveta('iphone') : void install())}>
+                  Pôr na tela inicial
+                </button>
+              )}
+            </div>
+            <p className="apoio">Projeto de estudantes. Não é um app oficial da UNIRIO.</p>
+            <LinksLegais />
           </div>
-          <p className="apoio">Projeto de estudantes. Não é um app oficial da UNIRIO.</p>
-        </div>
+        )}
       </div>
-      {gaveta === 'email' && <ComEmail onFechar={() => setGaveta(null)} />}
+      {!barrada && gaveta === 'email' && <ComEmail onFechar={() => setGaveta(null)} />}
       {gaveta === 'iphone' && (
         <Gaveta titulo="Pôr na tela inicial" onFechar={() => setGaveta(null)}>
           <PassosIphone />

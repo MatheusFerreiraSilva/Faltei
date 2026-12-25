@@ -441,3 +441,17 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 .escolher:has(.barraPlano){overflow:visible}
 @media(min-width:768px){.versoes .miniSemana{height:60px;width:auto;justify-self:center}}
 .buscaM{margin:0 0 12px}
+
+/* Entrada barrada, textos legais e agenda */
+.pilhaE h2{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.pilhaE b{overflow-wrap:anywhere}
+.resumoLegal{display:grid;gap:12px;text-align:left;font-weight:700;line-height:1.3;margin:6px 0}
+.resumoLegal li{display:grid;grid-template-columns:24px 1fr;gap:12px}.resumoLegal svg{color:var(--agua);stroke-width:3}
+.dark .resumoLegal svg{color:var(--menu-texto)}
+details.apoio summary{min-height:44px;line-height:44px;text-decoration:underline;text-underline-offset:4px}details.apoio code{user-select:all;overflow-wrap:anywhere}
+.legal h2{margin:26px 0 8px;font-size:20px}.legal p,.legal ul{margin-bottom:12px;max-width:68ch}
+.legal li{padding-left:20px;position:relative;margin-bottom:6px}.legal li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50% 0 50% 50%;rotate:-45deg;background:var(--magenta)}
+.legal a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.legal table{width:100%;border-collapse:collapse;margin-bottom:16px;background:var(--folha);border-radius:20px;overflow:hidden}.legal th,.legal td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--linha)}
+.apagar{display:grid;gap:14px;justify-items:center;margin-top:8px;font-weight:600}.apagar .mascote{width:104px}.apagar .campo{width:100%;margin:0}.apagar .marcar{border:0;padding:4px 0}
+.cheio.apaga{background:#C70F69}

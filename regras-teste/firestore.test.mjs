@@ -21,7 +21,8 @@ import {
 } from 'firebase/firestore';
 
 const regras = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
-const emailAdmin = regras.match(/token\.email == '([^']+)'/)[1];
+// Endereço fictício: o administrador é quem tem registro em /admins, não quem tem certo e-mail.
+const emailAdmin = 'dono@exemplo.com';
 let env;
 const como = (uid, email = `${uid}@edu.unirio.br`) =>
   env.authenticatedContext(uid, { email, email_verified: true }).firestore();
@@ -68,6 +69,9 @@ before(async () => {
     projectId: 'demo-faltei',
     firestore: { rules: regras },
   });
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'admins/dono'), { nome: 'Dono' });
+  });
   const ana = como('ana');
   await assertSucceeds(setDoc(doc(ana, 'users/ana'), perfil('ana')));
   await assertSucceeds(setDoc(doc(ana, 'users/ana/materias/m1'), materia('ana')));
@@ -103,11 +107,46 @@ test('ninguém se promove a administrador', async () => {
   await assertFails(setDoc(doc(como('bia'), 'users/bia'), perfil('bia', { role: 'admin' })));
   await assertFails(updateDoc(doc(como('ana'), 'users/ana'), { role: 'admin', updatedAt: serverTimestamp() }));
   const semConfirmar = env
-    .authenticatedContext('falso', { email: emailAdmin, email_verified: false })
+    .authenticatedContext('dono', { email: emailAdmin, email_verified: false })
     .firestore();
   await assertFails(deleteDoc(doc(semConfirmar, 'config/semestre_atual')));
   await assertFails(deleteDoc(doc(como('ana'), 'config/semestre_atual')));
   await assertSucceeds(deleteDoc(doc(admin(), 'config/semestre_atual')));
+});
+
+test('ninguém se registra como administrador nem vê quem é', async () => {
+  await assertFails(setDoc(doc(como('ana'), 'admins/ana'), { nome: 'Ana' }));
+  await assertFails(setDoc(doc(admin(), 'admins/ana'), { nome: 'Ana' }));
+  await assertFails(getDoc(doc(como('ana'), 'admins/dono')));
+  await assertSucceeds(getDoc(doc(como('ana'), 'admins/ana')));
+});
+
+test('só entra conta da UNIRIO com e-mail confirmado', async () => {
+  const conta = (uid, email, email_verified) =>
+    env.authenticatedContext(uid, { email, email_verified }).firestore();
+  const casos = [
+    ['eva', 'eva@gmail.com', true],
+    ['eva', 'eva@unirio.br', true],
+    ['eva', 'eva@edu.unirio.br.golpe.com', true],
+    ['eva', 'eva@golpe-edu.unirio.br', true],
+    ['eva', 'eva@edu.unirio.br', false],
+  ];
+  for (const [uid, email, confirmado] of casos) {
+    const db = conta(uid, email, confirmado);
+    await assertFails(setDoc(doc(db, 'users/eva'), perfil('eva', { email })));
+    await assertFails(getDoc(doc(db, 'config/semestre_atual')));
+    await assertFails(getDocs(collection(db, 'catalogo_disciplinas')));
+  }
+  const eva = conta('eva', 'Eva@edu.unirio.br', true);
+  await assertSucceeds(setDoc(doc(eva, 'users/eva'), perfil('eva', { email: 'Eva@edu.unirio.br' })));
+  await assertSucceeds(getDoc(doc(eva, 'config/semestre_atual')));
+});
+
+test('o aceite dos termos fica registrado', async () => {
+  const ref = doc(como('ana'), 'users/ana');
+  const mudar = (campos) => updateDoc(ref, { ...campos, updatedAt: serverTimestamp() });
+  await assertSucceeds(mudar({ termosVersao: '2026-12-25', termosEm: serverTimestamp() }));
+  await assertFails(mudar({ termosVersao: 7 }));
 });
 
 test('regra por número de faltas é aceita só com valores válidos', async () => {

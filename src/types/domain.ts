@@ -88,6 +88,9 @@ export interface UserProfile {
   periodoAtual?: PeriodoId;
   percentualPadrao?: number;
   tema?: ThemeMode;
+  /** Versão dos termos que a pessoa aceitou. */
+  termosVersao?: string;
+  termosEm?: unknown;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

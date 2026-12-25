@@ -6,10 +6,24 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
+  sendEmailVerification,
+  deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   updateProfile,
   signOut,
 } from 'firebase/auth';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
+  clearIndexedDbPersistence,
+  collection,
+  doc,
+  getDocs,
+  query,
+  terminate,
+  where,
+  writeBatch,
   getFirestore,
   initializeFirestore,
   persistentLocalCache,
@@ -17,8 +31,17 @@ import {
   Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { DOMINIO } from '../utils/acesso';
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+
+// Barra uso automático do banco. Liga quando o dono criar a chave no console.
+if (import.meta.env.VITE_RECAPTCHA_KEY) {
+  initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider(import.meta.env.VITE_RECAPTCHA_KEY),
+    isTokenAutoRefreshEnabled: true,
+  });
+}
 
 let firestoreInstance: Firestore;
 try {
@@ -37,7 +60,6 @@ try {
 
 export const db = firestoreInstance;
 export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
 
 // Repassadas por `nuvem.ts`; importar daqui traria o Firebase para o pacote inicial.
 export {
@@ -56,8 +78,15 @@ export {
   writeBatch,
 } from 'firebase/firestore';
 
-export async function loginWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+/** `hd` só filtra a lista do Google; quem recusa outro domínio são o app e as regras do banco. */
+function google(soUnirio: boolean) {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account', ...(soUnirio ? { hd: DOMINIO } : {}) });
+  return p;
+}
+
+export async function loginWithGoogle(soUnirio = true) {
+  return signInWithPopup(auth, google(soUnirio));
 }
 
 export async function loginWithEmail(email: string, password: string) {
@@ -69,6 +98,7 @@ export async function registerWithEmail(email: string, password: string, display
   if (displayName.trim()) {
     await updateProfile(cred.user, { displayName: displayName.trim() });
   }
+  await sendEmailVerification(cred.user);
   return cred;
 }
 
@@ -136,3 +166,49 @@ export async function subscribeForegroundMessages(
   }
 }
 
+
+export async function reenviarConfirmacao() {
+  if (auth.currentUser) await sendEmailVerification(auth.currentUser);
+}
+
+/** Busca de novo a conta: a confirmação do e-mail acontece fora do app. */
+export async function recarregarConta() {
+  await auth.currentUser?.reload();
+  await auth.currentUser?.getIdToken(true);
+  return auth.currentUser;
+}
+
+export const usaSenha = () => Boolean(auth.currentUser?.providerData.some((p) => p.providerId === 'password'));
+
+/** Apaga tudo o que é da pessoa e, por último, a conta. Pede a identidade antes para não parar no meio. */
+export async function apagarConta(senha?: string) {
+  const u = auth.currentUser;
+  if (!u) return;
+  if (senha !== undefined) {
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', senha));
+  } else {
+    await reauthenticateWithPopup(u, google(false));
+  }
+  const refs = [];
+  for (const nome of ['faltas', 'eventos', 'materias']) {
+    const r = await getDocs(query(collection(db, 'users', u.uid, nome), where('userId', '==', u.uid)));
+    refs.push(...r.docs.map((d) => d.ref));
+  }
+  refs.push(
+    doc(db, 'users', u.uid, 'config', 'notificacoes'),
+    doc(db, 'users', u.uid, 'config', 'planejamento'),
+    doc(db, 'users', u.uid)
+  );
+  for (let i = 0; i < refs.length; i += 400) {
+    const lote = writeBatch(db);
+    for (const ref of refs.slice(i, i + 400)) lote.delete(ref);
+    await lote.commit();
+  }
+  await deleteUser(u);
+  try {
+    await terminate(db);
+    await clearIndexedDbPersistence(db);
+  } catch {
+    // Outra aba aberta segura a cópia; ela some quando o navegador limpar.
+  }
+}

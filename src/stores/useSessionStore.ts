@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { ADMIN_EMAIL, handleFirestoreError, OperationType } from '../lib/erros';
+import { handleFirestoreError, OperationType } from '../lib/erros';
 import {
   carregarNuvem,
   auth,
@@ -8,6 +8,7 @@ import {
   doc,
   getDoc,
   onSnapshot,
+  recarregarConta,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -21,14 +22,39 @@ import {
   isValidThemeMode,
   persistThemeMode,
 } from '../utils/theme';
-import { apagarCopia } from './copiaLocal';
+import { aceitouAqui, Bloqueio, bloqueioDaConta, ehUnirio, guardarAceite, VERSAO_TERMOS } from '../utils/acesso';
+import { apagarCopia, lerCopia } from './copiaLocal';
 import { LocalStateSnapshot, patchLocalState } from './localState';
 import { seedSharedCatalogIfNeeded } from './seedCatalog';
+
+/** O administrador é um registro em `/admins/{uid}`, criado pelo dono no console do Firebase. */
+async function ehAdmin(u: User): Promise<boolean> {
+  try {
+    return (await getDoc(doc(db, 'admins', u.uid))).exists();
+  } catch {
+    // Sem internet, ou regras antigas ainda publicadas: quem já usava neste aparelho continua.
+    return !ehUnirio(u.email) && lerCopia()?.uid === u.uid;
+  }
+}
+async function aceitouTermos(u: User): Promise<boolean> {
+  if (aceitouAqui(u.uid)) return true;
+  try {
+    const perfil = await getDoc(doc(db, 'users', u.uid));
+    if (perfil.data()?.termosVersao !== VERSAO_TERMOS) return false;
+    guardarAceite(u.uid);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Conta, perfil, modo local e tema. */
 export function useSessionStore() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  /** Conta conectada que ainda não pode entrar, e por quê. */
+  const [barrada, setBarrada] = useState<{ email: string; motivo: Bloqueio } | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [previewMode, setPreviewMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -51,6 +77,43 @@ export function useSessionStore() {
     return () => mq.removeEventListener('change', onChange);
   }, [themeMode]);
 
+  const vez = useRef(0);
+  const avaliar = useCallback(async (u: User | null) => {
+    const minha = ++vez.current;
+    if (!u) {
+      setFirebaseUser(null);
+      setBarrada(null);
+      setIsAdmin(false);
+      setAuthReady(true);
+      apagarCopia();
+      return;
+    }
+    const aluno = ehUnirio(u.email);
+    const espera = ehAdmin(u);
+    // Aluno não espera a consulta de administrador, que só responde com internet.
+    const admin = aluno ? false : await espera;
+    const aceitou = aluno || admin ? await aceitouTermos(u) : false;
+    if (minha !== vez.current) return;
+    const motivo = bloqueioDaConta({ email: u.email, confirmado: u.emailVerified, admin, aceitou });
+    setIsAdmin(admin && u.emailVerified);
+    setBarrada(motivo ? { email: u.email ?? '', motivo } : null);
+    setFirebaseUser(motivo ? null : u);
+    setPreviewMode(false);
+    setAuthReady(true);
+    if (aluno && (await espera) && minha === vez.current) setIsAdmin(u.emailVerified);
+  }, []);
+  const aceitarTermos = useCallback(() => {
+    const u = auth.currentUser;
+    if (!u) return;
+    guardarAceite(u.uid);
+    void avaliar(u);
+  }, [avaliar]);
+  const conferirConfirmacao = useCallback(async () => {
+    const u = await recarregarConta();
+    await avaliar(u);
+    return Boolean(u?.emailVerified);
+  }, [avaliar]);
+
   // Auth listener
   useEffect(() => {
     let cancelado = false;
@@ -60,12 +123,7 @@ export function useSessionStore() {
       carregarNuvem().then(
         () => {
           if (cancelado) return;
-          parar = auth.onAuthStateChanged((u) => {
-            setFirebaseUser(u);
-            setAuthReady(true);
-            if (u) setPreviewMode(false);
-            else apagarCopia();
-          });
+          parar = auth.onAuthStateChanged((u) => void avaliar(u));
         },
         () => {
           if (!cancelado) relogio = setTimeout(abrir, 3000);
@@ -78,17 +136,14 @@ export function useSessionStore() {
       clearTimeout(relogio);
       parar();
     };
-  }, []);
+  }, [avaliar]);
 
   // Perfil em tempo real entre abas e aparelhos
   useEffect(() => {
     if (!authReady || !firebaseUser) return;
     let cancelled = false;
     const userRef = doc(db, 'users', firebaseUser.uid);
-    const isExclusiveAdmin = Boolean(
-      firebaseUser.emailVerified && firebaseUser.email === ADMIN_EMAIL
-    );
-    const effectiveRole: 'admin' | 'student' = isExclusiveAdmin ? 'admin' : 'student';
+    const effectiveRole: 'admin' | 'student' = isAdmin ? 'admin' : 'student';
 
     const ensureProfile = async () => {
       try {
@@ -117,7 +172,15 @@ export function useSessionStore() {
             });
           }
         }
-        await seedSharedCatalogIfNeeded(firebaseUser, isExclusiveAdmin);
+        if (snap.data()?.termosVersao !== VERSAO_TERMOS) {
+          // Regras antigas ainda publicadas recusam o campo: o aceite fica no aparelho e tenta na próxima vez.
+          await updateDoc(userRef, {
+            termosVersao: VERSAO_TERMOS,
+            termosEm: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+        await seedSharedCatalogIfNeeded(firebaseUser, isAdmin);
       } catch (error) {
         handleFirestoreError(error, OperationType.WRITE, `users/${firebaseUser.uid}`);
       }
@@ -154,7 +217,7 @@ export function useSessionStore() {
       cancelled = true;
       unsubProfile();
     };
-  }, [authReady, firebaseUser]);
+  }, [authReady, firebaseUser, isAdmin]);
 
   const hydrateProfile = useCallback((snapshot: LocalStateSnapshot | null) => {
     if (!snapshot) {
@@ -256,13 +319,12 @@ export function useSessionStore() {
     [firebaseUser]
   );
 
-  const isAdmin = Boolean(
-    firebaseUser?.emailVerified && firebaseUser?.email === ADMIN_EMAIL
-  );
-
   return {
     authReady,
     firebaseUser,
+    barrada,
+    aceitarTermos,
+    conferirConfirmacao,
     uid: firebaseUser?.uid || 'local_preview',
     userProfile,
     setUserProfile,

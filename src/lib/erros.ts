@@ -1,5 +1,3 @@
-export const ADMIN_EMAIL = 'mat.ben.henrique@gmail.com';
-
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',

@@ -309,6 +309,89 @@ test('quando sai o horário oficial, mostra o que mudou e a grade entra com um t
   await expect(page.getByRole('heading', { name: 'Grade de 2027.2' })).toBeVisible();
 });
 
+/** Abre o app com uma conta já conectada, sem falar com o Google de verdade. */
+async function abrirComConta(page, conta) {
+  const { apiKey } = JSON.parse(await readFile(new URL('../firebase-applet-config.json', import.meta.url), 'utf8'));
+  await page.context().route(/googleapis\.com|google\.com|gstatic\.com/, (r) => r.abort());
+  await page.addInitScript(
+    ([chave, c]) => {
+      localStorage.setItem('faltei_apresentacao', 'vista');
+      localStorage.setItem('faltei_animacoes', 'nao');
+      if (sessionStorage.getItem('conta')) return;
+      sessionStorage.setItem('conta', '1');
+      localStorage.setItem(
+        `firebase:authUser:${chave}:[DEFAULT]`,
+        JSON.stringify({
+          isAnonymous: false,
+          providerData: [],
+          stsTokenManager: { refreshToken: 'x', accessToken: 'x', expirationTime: Date.now() + 9e9 },
+          createdAt: '1',
+          lastLoginAt: '1',
+          apiKey: chave,
+          appName: '[DEFAULT]',
+          ...c,
+        })
+      );
+    },
+    [apiKey, conta]
+  );
+  await page.goto('/');
+}
+
+test('conta de outro domínio não entra e recebe explicação', async ({ page }) => {
+  await abrirComConta(page, { uid: 'eva', email: 'eva@gmail.com', emailVerified: true });
+  await expect(page.getByRole('heading', { name: 'Use sua conta da UNIRIO' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Trocar conta' })).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page.getByRole('button', { name: 'Entrar com a conta UNIRIO' })).toBeVisible();
+});
+
+test('e-mail por confirmar segura a entrada', async ({ page }) => {
+  await abrirComConta(page, { uid: 'eva', email: 'eva@edu.unirio.br', emailVerified: false });
+  await expect(page.getByRole('heading', { name: 'Confirme seu e-mail' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+});
+
+test('conta da UNIRIO lê o resumo dos termos, aceita e entra; na volta não pergunta de novo', async ({ page }) => {
+  await abrirComConta(page, { uid: 'eva', email: 'eva@edu.unirio.br', emailVerified: true });
+  await expect(page.getByRole('heading', { name: 'Antes de começar' })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Privacidade' }).click();
+  await expect(page.getByRole('heading', { name: 'Quem tem acesso' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Li e aceito' }).click();
+  await expect(page.getByRole('navigation').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('navigation').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'Antes de começar' })).toHaveCount(0);
+});
+
+test('apagar os dados pede certeza e limpa o aparelho', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA);
+  await page.getByRole('button', { name: 'Ajustes' }).first().click();
+  await page.getByRole('button', { name: 'Apagar os dados deste aparelho' }).click();
+  const apagar = page.getByRole('button', { name: 'Apagar tudo' });
+  await expect(apagar).toBeDisabled();
+  await page.getByRole('button', { name: 'Entendi que é para sempre' }).click();
+  await apagar.click();
+  await expect(page.getByRole('button', { name: /Entrar com a conta UNIRIO|Continuar no navegador/ })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('faltei_preview_state_v1'))).toBeNull();
+});
+
+test('leva provas e aulas para a agenda do aparelho', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'calendario');
+  await page.getByRole('button', { name: 'Levar para a agenda do celular' }).click();
+  await page.getByRole('button', { name: /^Aulas da semana/ }).click();
+  const baixa = page.waitForEvent('download');
+  await page.getByRole('dialog').getByRole('button', { name: 'Levar para a agenda' }).click();
+  const arquivo = await baixa;
+  expect(arquivo.suggestedFilename()).toBe('faltei-2026.2.ics');
+  const texto = await readFile(await arquivo.path(), 'utf8');
+  expect(texto).toContain('BEGIN:VCALENDAR');
+  expect(texto).toContain('RRULE:FREQ=WEEKLY');
+  expect(texto).toContain('BEGIN:VALARM');
+});
+
 test('aparelho com animações desligadas pergunta uma vez, e a escolha vale', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page, DIA_DE_AULA, 'hoje', { animacoes: null });
