@@ -14,7 +14,9 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 |---|---|
 | Público, propósito, tom de voz | `PRODUCT.md` |
 | Cores, tipografia, componentes | `DESIGN.md` |
-| Animação e cenas (proposta) | `docs/MOTION.md` |
+| Redesenho: telas, cenas e etapas (proposta) | `docs/PROTOCOLO-DESIGN.md` |
+| Animação (proposta) | `docs/MOTION.md` |
+| O que aproveitar de cada referência visual | `docs/referencias/README.md` |
 | Regras de falta, status, glossário | `docs/DOMINIO.md` |
 | Datas letivas 2026.2, 2027.1, 2027.2 | `docs/CALENDARIO.md` |
 | Disciplinas e carga horária | `docs/CATALOGO.md` |

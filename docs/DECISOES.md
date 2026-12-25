@@ -13,6 +13,7 @@
 | 25/12/2026 | Fase 1 (A2 Blindagem) aprovada; demais fases seguem propostas |
 | 25/12/2026 | Testar localmente com prints antes de cada commit |
 | 25/12/2026 | Depois da Fase 1, parar e planejar design e funcionalidades antes de construir |
+| 25/12/2026 | Referências de design recebidas; quer Liquid Glass, animação suave a 60 fps e apresentação no primeiro uso |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?

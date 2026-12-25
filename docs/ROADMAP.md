@@ -37,11 +37,12 @@ A2, B2, C1, D1 e E1 vêm do roadmap do dono. S1 vem do pedido de login instituci
 - Excluir conta e dados; aviso de privacidade.
 
 ## F1 — Interface flagship
+Protocolo completo, com etapas: `PROTOCOLO-DESIGN.md`.
 - Tokens 60/30/10 com contraste AA; tipografia mínima de 12px; alvos de 44px.
 - Hoje: saldo e próxima aula no topo, uma ação principal por aula, resto em gaveta, desfazer.
 - Celular com dock; tablet em duas colunas; desktop com barra lateral e painel de detalhe.
 - Movimento conforme `MOTION.md`.
-- Entrega em fatias: fundação e Hoje, depois Matérias e gaveta, Calendário, Simulador e Grade, entrada.
+- Entrega em 6 etapas, começando por um protótipo fora do app.
 - **Pronto quando:** conferido nas larguras de `DESENVOLVIMENTO.md`, claro/escuro e movimento reduzido.
 
 ## B2 — Turma, puxadas e abonos
