@@ -34,7 +34,7 @@ Decidir por escrito antes: quem é o dono do código e do nome, como a receita �
 ## Formatos criativos em estudo (25/12/2026)
 O dono quer mensalidade, com algo bonito e moderno, e pensa em negociar junto com a atlética. Nenhum formato foi aprovado.
 - **Questão da semana:** uma pergunta de Medicina no fim do resumo da semana, assinada pelo patrocinador. É o formato preferido, porque serve ao aluno mesmo sem clicar.
-- **Mascote vestido:** acessório na cor da marca, só no resumo e em Parceiros. Quem não quiser desliga.
+- **Mascote vestido: descartado,** porque `MASCOTE.md` proíbe roupa e acessório.
 - **Clube da turma:** cartões de benefício em Parceiros, com cupom de um toque.
 - **Retrospectiva do semestre:** assinatura discreta no Wrapped, se ele for aprovado.
 

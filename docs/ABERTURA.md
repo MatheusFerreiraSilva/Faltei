@@ -1,77 +1,99 @@
-# 14. Abertura do app: filme, voz e som (PROPOSTO)
+# 14. Abertura do app: "O mergulho" (VERSÃO 2, PROPOSTA em 25/12/2026)
 
-A demo de 10 segundos (`MOTION.md`) foi aprovada como estilo pelo dono em 25/12/2026. Esta é a versão completa: cerca de 56 s, menos corrida, com narração. **É a última a ser construída,** porque mostra telas que ainda vão mudar.
+Filme narrado de 74 segundos que apresenta o Faltei, em três versões: celular, tablet e desktop. Substitui a apresentação de 10 segundos quando for aprovado e construído. A versão 1 tinha 56 s e está no histórico do git; esta inclui o que o app ganhou nas Fases B e C e a próxima grade.
 
 ## Ideia
-**O saldo de faltas é a água onde o mascote nada.** O aluno entende a regra olhando. A narradora conduz; o mascote reage, mas não fala, porque não tem boca.
+**O saldo de faltas é a água onde o mascote nada.** O filme é um mergulho só, sem corte: ele entra na água, passa por cada função e volta à superfície dentro do app. A narradora conduz; o mascote reage e não fala.
 
-## Três formatos (aprovado pelo dono em 25/12/2026)
-O mesmo roteiro e a mesma narração, com três enquadramentos: **celular** (em pé), **tablet** (perto de 4:3) e **desktop** (deitado, tela cheia). Não é a versão de celular esticada: em cada um, o mascote, o número e os textos têm posição própria. A demo de 10 segundos não ganha versões; continua como está até esta cena existir.
-
-## Quando aparece
-Primeiro uso, e depois em Ajustes → "Rever apresentação". "Pular" sempre visível, levando direto à escolha do período. Começa com dois botões: **"Assistir com som"** e "Sem som"; o toque é exigido pelo navegador para liberar o áudio.
+**Ideia central:** "quanto ainda posso faltar?", respondido antes do segundo 20. O resto mostra onde o app ajuda.
 
 ## Roteiro
-Exemplo fictício: 64h, limite de 25% (16h), aulas de 2h.
+Exemplo fictício: 64h, limite de 25% (16h), aulas de 2h. A regra real de cada matéria aparece no app.
 
 | # | Tempo | Narração | Imagem | Som |
 |---|---|---|---|---|
-| 1 | 0–6 s | "Faltar faz parte. Reprovar por falta, não." | Mar calmo ao amanhecer. A ponta magenta cruza a tela. Na segunda frase, a água estremece e ele salta em direção à câmera | Água passando da direita para a esquerda; salto; meio segundo de silêncio |
-| 2 | 6–13 s | "Este é o faltei. Ele transforma o limite de cada matéria em saldo." | Os olhos ocupam a tela, abrem e olham o aluno. A câmera se afasta, e a água onde ele flutua vira o topo do app | Duas bolhas nos olhos; entra a música |
-| 3 | 13–20 s | "Uma matéria de sessenta e quatro horas deixa você faltar dezesseis." | O 64h se divide em quatro partes; uma cai na água e enche até 16h | Tiques subindo de tom; nota cheia no 16h |
-| 4 | 20–28 s | "Faltou? Um toque, e o saldo desce. Errou? Outro toque, e ele volta." | Um dedo toca em "Faltei": 14h. Toca em "Desfazer": 16h. O mascote desce e sobe com a água | Clique; gole descendo; o mesmo gole ao contrário |
-| 5 | 28–36 s | "Quando estiver chegando perto, você fica sabendo antes." | As semanas passam e a água baixa: 6h, amarelo; 2h, rosa. Tudo para. Ele arregala os olhos | Pulsos graves; música some; silêncio; uma nota |
-| 6 | 36–43 s | "Quer emendar a sexta? Simule e veja quanto sobra." | O calendário emerge, a sexta se acende, os saldos mudam e aparece "Pode" | Música volta; clique; nota clara |
-| 7 | 43–50 s | "O professor conta de outro jeito? Mude a regra, e a conta se refaz." | A frase "25% de 64h" vira "20% de 64h"; o saldo rola para 12,8h; as matérias se encaixam na semana | Troca de engrenagem macia; uma nota por matéria |
-| 8 | 50–56 s | "Escolha o seu período. O resto já está pronto." | Os períodos sobem como bolhas; a marca se forma e o ponto magenta quica | Assinatura de duas notas |
+| 1 | 0–7 s | "Faltar faz parte. Reprovar por falta, não." | Mar calmo ao amanhecer; a ponta magenta corta a água. Na segunda frase, ele salta para a câmera | Água de um lado ao outro; salto; meio segundo de silêncio |
+| 2 | 7–14 s | "Este é o faltei. Ele transforma o limite de cada matéria em saldo." | Os olhos tomam a tela, abrem e olham o aluno. A câmera recua: a água dele é o topo do app | Duas bolhas; entra a música |
+| 3 | 14–21 s | "Sessenta e quatro horas de aula? Você pode faltar dezesseis. A conta já vem pronta." | O 64h se parte em quatro; uma parte cai e enche a água até 16h | Tiques subindo; nota cheia no 16h |
+| 4 | 21–29 s | "Faltou? Um toque, e o saldo desce. Errou, ou esqueceu a semana passada? Dá para acertar." | Dedo em "Faltei": 14h. "Desfazer": 16h. A faixa de dias volta uma semana | Clique; gole descendo; gole ao contrário |
+| 5 | 29–35 s | "Quando uma matéria aperta, ele avisa antes." | A água baixa: amarelo, rosa. Tudo para. Olhos arregalados: "Só mais 1 aula" | Pulsos graves; silêncio; uma nota |
+| 6 | 35–41 s | "Quer emendar o feriado? Simule e veja se pode." | O calendário emerge; ele salta de um dia ao outro; surge "Pode" | Música volta; nota clara |
+| 7 | 41–47 s | "O professor conta de outro jeito? Mude a regra, e tudo se refaz." | "25% de 64h" vira "posso faltar 3 vezes"; o saldo rola para 3 aulas | Encaixe macio |
+| 8 | 47–52 s | "Suas provas vão para a agenda do celular, com lembrete." | As provas saem do calendário como bolhas e pousam em uma tela bloqueada genérica | Uma bolha por prova; toque de lembrete discreto |
+| 9 | 52–61 s | "E a próxima grade? Teste antes da inscrição. Horário que bate e pré-requisito que falta aparecem na hora." | Matérias caem na semana; duas batem e tremem; uma mostra o cadeado; trocando uma, tudo encaixa | Queda, batida, encaixe; acorde quando cabe |
+| 10 | 61–67 s | "Funciona até sem internet. E nenhum colega vê as suas faltas." | O sinal some e o app segue; a água fecha em volta dele como um abrigo | Música abafa, como debaixo d'água, e reabre |
+| 11 | 67–74 s | "Faltei. Escolha o seu período e mergulhe." | Ele sobe, a marca se forma, o ponto magenta quica. Os períodos sobem como bolhas | Assinatura de duas notas |
 
-Depois, o aluno toca no período. As matérias dele caem na semana real, e o último quadro **já é o app**.
+Depois, o aluno entra, escolhe o período, e as matérias dele caem na semana real. Quem já tem matérias só volta ao app.
 
-A narração tem 84 palavras. Sobra respiro entre as frases: imagem e som nunca disputam com a voz.
+**Cuidados do texto:** não incentiva faltar, não promete aprovação, não fala em nome da UNIRIO, e a narradora não se apresenta como médica. "Nenhum colega vê" é o que o app garante; "ninguém vê" seria exagero, porque o banco tem um responsável técnico.
+
+## Três versões, com direção própria
+| | Celular (em pé) | Tablet (4:3 e em pé) | Desktop (deitado) |
+|---|---|---|---|
+| Movimento principal | vertical: descer e subir | diagonal | horizontal: atravessar a tela |
+| Mascote | embaixo, perto do dedo | um terço da tela | grande, à esquerda, com sombra na água |
+| Interface | uma peça por vez | uma peça grande e uma de apoio | duas ou três peças juntas, como o app real no computador |
+| Cena 9 | três dias da semana | semana inteira | semana inteira e lista de matérias |
+| Legenda | acima da área do polegar | embaixo, centralizada | embaixo, em uma linha |
+
+Mesma voz, mesmos marcos, mesma história. Girar ou redimensionar reorganiza sem recomeçar.
 
 ## Voz
-- **Direção:** mulher adulta, médica experiente explicando algo simples a um aluno. Calma, segura, próxima, com um sorriso discreto. Sem tom de propaganda.
-- **Ferramenta:** Google AI Studio, modelo **Gemini 3.8 Flash TTS**, que tem [camada gratuita](https://ai.google.dev/gemini-api/docs/pricing) e [fala português](https://ai.google.dev/gemini-api/docs/speech-generation). O Google Flow não é necessário.
-- **Vozes para testar:** Gacrux (madura), Sulafat (calorosa), Kore (firme). O dono escolhe ouvindo as três na mesma frase.
-- Na camada gratuita, o Google pode usar o texto e o áudio para melhorar seus produtos. O roteiro não tem dado pessoal. Antes de publicar, conferir os [termos](https://ai.google.dev/gemini-api/terms) na data.
-- A narradora nunca se apresenta como médica nem fala em nome da UNIRIO.
+- **Direção (preferência do dono):** mulher adulta, com jeito de médica experiente explicando algo simples. Calma, segura, próxima, sorriso discreto, carioca leve. Sem tom de propaganda.
+- **Onde:** Google AI Studio, pelo Brave do dono, com a conta dele. Modelo Gemini 3.8 Flash TTS, [gratuito no nível sem custo](https://aistudio.google.com/docs/pricing) na consulta de 25/12/2026.
+- **Teste:** Gacrux (madura), Sulafat (calorosa) e Vindemiatrix (gentil), na mesma frase das cenas 1 e 2. O dono escolhe ouvindo.
+- **Risco: o sotaque.** O modelo entende português, mas a [documentação](https://aistudio.google.com/docs/speech-generation) não oferece "português do Brasil" como opção e pede para não descrever sotaque no estilo. Se sair estranho, procurar voz brasileira na biblioteca ampliada.
+- **Estilo curto,** porque instrução longa faz a voz variar: "calm, warm, unhurried, subtle smile".
+- Uma frase por arquivo, três tentativas de cada, volume igualado.
+- O Google pode usar texto e áudio do nível gratuito para melhorar produtos. O roteiro não tem dado pessoal. Os [termos](https://aistudio.google.com/docs/terms) não tratam direto de áudio publicado em app e vetam a menores apps que usem a API. O Faltei leva só o áudio pronto e não chama a API; confirmar na revisão jurídica.
 
-**Instrução para colar no AI Studio:**
-```text
-Leia em português do Brasil, sotaque carioca leve. Voz de mulher adulta, médica
-experiente e acolhedora, explicando algo simples a um estudante. Ritmo calmo,
-dicção clara, sorriso discreto. Sem tom de propaganda. Pausa curta entre frases.
-"faltei" é o nome do app: diga como a palavra comum.
-```
-Gerar **uma frase por arquivo**, com três tentativas de cada. Assim cada fala entra no marco certo e uma frase pode ser trocada sem refazer as outras.
+## Som
+- **Música:** cama eletrônica submarina, perto de 90 batidas por minuto, feita em JavaScript. Baixa sozinha quando a voz entra.
+- **Efeitos:** uma família de sons de água e vidro macio, em camadas (ataque, corpo e eco), com posição esquerda e direita. Cada som marca algo que mudou na tela.
+- **Se a água sintetizada soar artificial,** usar gravações de domínio público (CC0), com origem registrada. O dono aprova antes de baixar.
+- Conferir em alto-falante de celular, fone e computador.
 
-## Música
-Cama eletrônica macia, submarina, cerca de 90 batidas por minuto, sem melodia que dispute com a voz. Fica bem abaixo da narração e baixa mais quando ela fala.
-1. **Recomendado:** gerada em JavaScript, como na demo. Sem custo, sem arquivo e com sincronia exata.
-2. Alternativa: Lyria, do Google, US$ 0,10 por música e sem camada gratuita. Só se a primeira parecer pobre no protótipo.
-
-## Efeitos
-Clique, bolha, gole, passagem, encaixe, alerta e assinatura. Mesma família de som, poucos e com função: cada um marca algo que mudou na tela. Se tirar o som e nada se perder, o efeito sai.
+## Controles
+- Tela inicial com dois botões: "Assistir com som" e "Sem som". O navegador exige o toque para liberar áudio.
+- Sempre à vista: legenda, "Pular", pausar e linha de progresso com as 11 partes. No computador, espaço pausa e Esc pula.
+- Aparece no primeiro uso e em Ajustes → "Rever apresentação".
+- Quem desligou as animações vê 11 quadros parados, com o mesmo texto e voz opcional.
+- Sem internet, ou se a voz demorar mais de 3 s, toca com legenda e efeitos.
 
 ## Técnica
-- Uma lista única de marcos comanda imagem, voz e efeitos. O relógio do áudio conduz; sem som, usa o da tela.
-- Canvas 2D, como na demo. Sem vídeo, biblioteca 3D ou Remotion.
-- **Peso:** voz de 56 s em MP3 mono, cerca de 450 KB. A cena, até 60 KB, e o mascote, 70 KB. A voz baixa enquanto a tela inicial aparece; se demorar mais de 3 s, começa sem ela, com legenda.
-- **Legenda sempre visível,** com ou sem som.
-- Pausa ao sair do app. "Pular" corta todos os sons.
-- Com "reduzir movimento": oito quadros parados, mesmo texto, voz opcional.
-- No computador e no tablet, a cena ocupa a tela toda, com composição própria; não é o celular no centro.
+- Canvas 2D e JavaScript puro, sem vídeo nem biblioteca, como na demo aprovada.
+- Cada quadro é função do tempo: dá para pausar, fotografar e testar qualquer instante.
+- Uma lista de marcos comanda voz, legenda, efeito e imagem. O relógio do áudio conduz.
+- **Peso:** até 80 KB de cena, 70 KB de mascote (já existe) e cerca de 600 KB de voz. Nada entra na primeira tela nem na instalação do app.
+- Pausa ao sair do app.
+
+## Cenas dentro do app
+As curtas, já aprovadas, estão em `protocolos/13-cenas.md` e entram nesta fase com a mesma água e os mesmos sons.
 
 ## Etapas
-| Etapa | Entrega | Aprovação |
+| Etapa | Entrega | O dono aprova |
 |---|---|---|
-| 1 | Oito quadros parados com legenda | roteiro e imagem |
-| 2 | Três vozes na mesma frase | voz |
-| 3 | Filme completo, fora do app | ritmo e som |
-| 4 | Dentro do app, com o período real | prints e aparelho real |
+| D1 | 11 quadros parados nas três versões e três vozes para ouvir | imagem, texto e voz |
+| D2 | Filme completo de celular, fora do app | ritmo e som |
+| D3 | Versões de tablet e desktop | composição |
+| D4 | Cenas curtas dentro do app | prints e vídeo curto |
+| D5 | Tudo no app, testes, documentação e `main` | aparelho real |
+
+## Ferramentas e skills
+| Para | Usar |
+|---|---|
+| Direção de movimento e ambição | impeccable: `animate`, `overdrive` |
+| Primeira experiência e texto | impeccable: `onboard`, `clarify` |
+| Três formatos | impeccable: `adapt` |
+| Revisão do movimento, por um olhar novo | impeccable: revisor de movimento, uma vez no fim da D3 |
+| Velocidade e acessibilidade | `react-performance`, `accessibility` |
+| Conferência | `webapp-testing`, `verification-before-completion` |
 
 ## Pronto quando
-- Uma pessoa que nunca viu o app explica, depois do filme, o que é o saldo e como registrar uma falta.
+- Quem nunca viu o app explica, depois do filme, o que é o saldo e como registrar uma falta.
 - Voz, efeito e imagem com até 40 ms de diferença.
-- 60 quadros por segundo em Android intermediário real.
-- Conferida em iPhone e Android, com som, sem som e no modo silencioso.
+- 60 quadros por segundo no computador do dono com processador limitado, e sem travar em um Android intermediário real.
+- Nada cortado em 320, 390, 820, 1280 e 1920 px, em pé e deitado.
+- Testes: pular, pausar, rever, sem som, sem internet e animações desligadas.
+- Conferido pelo dono em iPhone e Android, inclusive no modo silencioso.

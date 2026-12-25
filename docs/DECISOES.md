@@ -48,6 +48,7 @@
 | 25/12/2026 | Protocolo 15 aprovado inteiro, com sinais e animações a mais; em seguida, a Fase C. Outras funcionalidades continuam dependendo de pergunta |
 | 25/12/2026 | Fase C construída: domínio e e-mail confirmado também nas regras; administrador por registro no banco; "Explorar sem conta" ficou, como no protocolo 9, até o dono responder a pergunta 7 |
 | 25/12/2026 | Contato dos textos legais: Matheus Henrique, @itsmatheusin. Patrocínio e parceria com a atlética são ideias em estudo (`PATROCINIO.md`), sem aprovação para construir |
+| 25/12/2026 | Pediu a Fase D: abertura narrada com mais de 50 segundos, explicando as funções e convidando a usar, em desktop, tablet e celular, em JavaScript, com efeitos de qualidade e voz do Google AI Studio pelo Brave. Primeiro o plano, para aprovar (`ABERTURA.md`, versão 2) |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
