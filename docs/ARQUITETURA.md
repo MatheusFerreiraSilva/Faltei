@@ -35,6 +35,7 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `lucide-react`, Firebase (Auth, Fir
 | `components/Ajustes.tsx`, `AdminCatalogPanel.tsx` | Tema, animações, conta, dados, cópia; publicação do admin |
 | `components/PortaInstalacao.tsx`, `hooks/usePWAInstall.ts` | Convite para instalar antes da entrada, em celular e tablet |
 | `components/Apresentacao.tsx`, `public/apresentacao/` | Cena de 10 segundos; arquivo próprio, baixado só quando toca |
+| `public/abertura/`, `scripts/abertura-*.mjs` | Filme narrado da Fase D, ainda fora do app (`ABERTURA.md`) |
 | `components/FalteiWrappedModal.tsx` | Retrospectiva básica |
 | `utils/situacao.ts` | Texto, cor e humor de cada saldo; uma régua só |
 | `utils/aulas.ts`, `datas.ts` | Aulas e registros de um dia; faixa de dias; resumo da semana |

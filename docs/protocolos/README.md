@@ -43,7 +43,7 @@ Medição de 25/12/2026, modo de exemplo com 10 matérias, Chrome sem interface.
 | 11 | [Turma](11-turma.md) | Fora do lançamento | decidido |
 | 12 | [Aparelhos e instalação](12-aparelhos.md) | Funciona bem em iPhone, Android, tablet e computador | 3 |
 | 13 | [Movimento e cenas](13-cenas.md) | O mascote reage nos momentos certos | 3 a 8 |
-| 14 | [Abertura](../ABERTURA.md) | Filme narrado de 74 s, em três versões (versão 2, aguardando aprovação) | todos |
+| 14 | [Abertura](../ABERTURA.md) | Filme narrado de 86 s, em três versões (plano aprovado; em construção) | todos |
 | 15 | [Testar a próxima grade](15-planejar-grade.md) (**feito**) | Escolhe matérias de vários períodos e vê o que bate ou pede pré-requisito | 8 |
 
 ## Ordem

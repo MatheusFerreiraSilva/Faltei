@@ -20,7 +20,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Redesenho: hierarquia, cores e etapas (histórico) | `docs/PROTOCOLO-DESIGN.md` |
 | Protótipo da Fase B (aprovado e construído) | `docs/PROTOTIPO.md` |
 | Animação | `docs/MOTION.md` |
-| Abertura: roteiro, voz e som (proposta) | `docs/ABERTURA.md` |
+| Abertura: roteiro, voz, som e etapas (em construção) | `docs/ABERTURA.md` |
 | Mascote: visual, humores, como gerar poses | `docs/MASCOTE.md` |
 | O que aproveitar de cada referência visual | `docs/referencias/README.md` |
 | Regras de falta, status, glossário | `docs/DOMINIO.md` |

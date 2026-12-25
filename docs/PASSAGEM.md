@@ -7,7 +7,7 @@ PWA que trata falta como orçamento: **"quanto ainda posso faltar nesta matéria
 
 - **Repositório (público):** https://github.com/MatheusFerreiraSilva/Faltei
 - **Branch padrão:** `main`
-- **Branch de trabalho:** `docs/abertura-e-tubarao`, no computador do dono
+- **Branch de trabalho:** `fase/d-abertura`, no computador do dono
 - **Pull request 1:** aceito em 25/12/2026.
 - **Tecnologia:** React 19, TypeScript, Vite, Tailwind 4, Firebase (login, Firestore, notificações). Sem servidor próprio.
 
@@ -48,7 +48,7 @@ O que existe está em `DESIGN.md`; movimento em `docs/MOTION.md`; mascote em `do
 - **Cinco abas, uma pergunta cada.** Um botão principal por tela e desfazer em tudo que muda o saldo.
 - **Cor 60/30/10:** neutros, marinho `#0E1A59`, magenta `#EC1580` (em texto, `#C70F69`).
 - **Vidro** só no que flutua. **Cenas** com gatilho, nunca atrasando o registro.
-- **Abertura:** 56 s, com narração feminina do Google AI Studio; última etapa.
+- **Abertura:** 86 s, narrada (voz Sulafat, Google AI Studio), em três versões. Plano aprovado; etapa D1 na branch `fase/d-abertura`.
 
 ## 6. Fases (aprovadas; uma por vez)
 | Fase | Entrega |
