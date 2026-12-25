@@ -1,8 +1,10 @@
-# 10. Lembretes (REDUZIDO em 25/12/2026)
+# 10. Lembretes (REDUZIDO E CONSTRUÍDO em 25/12/2026)
 
 **Decisão do dono:** nada de plano pago. Fica só a etapa 1, exportar para a agenda do aparelho; a etapa 2 está descartada. O app deixa de prometer aviso às 20h30, e os controles desse aviso saem na Fase B. O texto abaixo registra a ideia original.
 
 **Mudaria para o aluno:** o aviso chega mesmo com o app fechado, e só quando importa.
+
+**Como ficou:** Calendário → "Levar para a agenda do celular". Provas avisam na véspera; aulas, 30 minutos antes, sem feriados nem aulas canceladas. Código em `src/utils/exportarAgenda.ts`. Falta abrir o arquivo em um iPhone e um Android reais.
 
 ## Quais
 | Aviso | Quando |

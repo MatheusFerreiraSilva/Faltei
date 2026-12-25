@@ -411,14 +411,15 @@ test('no celular, o convite para instalar vem antes da entrada, uma vez só', as
   const page = await contexto.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Continuar no navegador' }).click();
-  await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar com a conta UNIRIO' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Entrar com o Google' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar com a conta UNIRIO' })).toBeVisible();
   await contexto.close();
 });
 
 test('atalhos do computador: F registra e Z desfaz', async ({ page }) => {
   await abrir(page, DIA_DE_AULA);
+  await expect(saldo(page)).toHaveAccessibleName('8 horas');
   await page.keyboard.press('f');
   await expect(saldo(page)).toHaveAccessibleName('6 horas');
   await page.keyboard.press('z');

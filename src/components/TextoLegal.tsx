@@ -34,6 +34,7 @@ function blocos(md: string): React.ReactNode[] {
   return md
     .replace(/\r\n/g, '\n')
     .replace(/\*?\*?\[canal a definir\]\*?\*?/g, CONTATO ?? 'endereço ainda a publicar')
+    .replace(/`/g, '')
     .trim()
     .split(/\n{2,}|\n(?=#)|(?<=^#.*)\n/m)
     .map((b, i) => {

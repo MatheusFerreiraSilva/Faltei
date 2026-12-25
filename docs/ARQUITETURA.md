@@ -39,6 +39,8 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `lucide-react`, Firebase (Auth, Fir
 | `utils/situacao.ts` | Texto, cor e humor de cada saldo; uma régua só |
 | `utils/aulas.ts`, `datas.ts` | Aulas e registros de um dia; faixa de dias; resumo da semana |
 | `utils/simulacao.ts`, `semanaGrade.ts` | Veredito do simulador; desenho da semana |
+| `utils/acesso.ts`, `components/ContaBarrada.tsx`, `TextoLegal.tsx` | Quem entra, aceite dos termos e leitura dos textos de `docs/juridico` |
+| `utils/exportarAgenda.ts`, `components/calendario/LevarAgenda.tsx` | Provas e aulas para a agenda do aparelho (.ics) |
 | `utils/planejar.ts`, `data/fluxograma.ts` | Choque de horário, pré-requisitos e versões da próxima grade |
 | `utils/attendance.ts` | Motor de faltas, simulador, saudação |
 | `utils/calendar.ts`, `agenda.ts`, `weeklyGrid.ts` | Calendário, .ics, agenda, geometria |

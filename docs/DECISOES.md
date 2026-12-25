@@ -46,6 +46,7 @@
 | 25/12/2026 | Quer escolher matéria por matéria, de vários períodos, e uma tela para testar a próxima grade com sinal de choque e de pré-requisito. Planejar e mostrar antes de construir |
 | 25/12/2026 | Reforçou: entrada só com o e-mail da UNIRIO, para usar em vários aparelhos |
 | 25/12/2026 | Protocolo 15 aprovado inteiro, com sinais e animações a mais; em seguida, a Fase C. Outras funcionalidades continuam dependendo de pergunta |
+| 25/12/2026 | Fase C construída: domínio e e-mail confirmado também nas regras; administrador por registro no banco; "Explorar sem conta" ficou, como no protocolo 9, até o dono responder a pergunta 7 |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?

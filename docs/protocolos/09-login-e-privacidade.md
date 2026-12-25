@@ -1,4 +1,4 @@
-# 9. Login e privacidade (APROVADO em 25/12/2026; substitui o S1)
+# 9. Login e privacidade (CONSTRUÍDO em 25/12/2026; falta testar com conta real e publicar as regras)
 
 **Muda para o aluno:** entra com a conta da UNIRIO em um toque e sabe quem vê o quê: só ele.
 

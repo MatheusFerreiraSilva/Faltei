@@ -455,3 +455,4 @@ details.apoio summary{min-height:44px;line-height:44px;text-decoration:underline
 .legal table{width:100%;border-collapse:collapse;margin-bottom:16px;background:var(--folha);border-radius:20px;overflow:hidden}.legal th,.legal td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--linha)}
 .apagar{display:grid;gap:14px;justify-items:center;margin-top:8px;font-weight:600}.apagar .mascote{width:104px}.apagar .campo{width:100%;margin:0}.apagar .marcar{border:0;padding:4px 0}
 .cheio.apaga{background:#C70F69}
+.pag.legal{text-align:left;max-width:720px}.pag.legal h1{font-size:clamp(32px,9vw,44px);letter-spacing:-.04em}
