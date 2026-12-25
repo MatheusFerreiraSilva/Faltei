@@ -2370,8 +2370,8 @@ export function useFalteiStore() {
 
     const notifOptions: NotificationOptions & { vibrate?: number[] } = {
       body: payload.body,
-      icon: '/icon-192.svg',
-      badge: '/icon-rounded.svg',
+      icon: '/pwa-192x192.png',
+      badge: '/badge-96x96.png',
       vibrate: [120, 60, 120],
       tag: 'faltei-cumplice-digest',
       data: {
@@ -2396,7 +2396,7 @@ export function useFalteiStore() {
       }
       new Notification(payload.title, {
         body: payload.body,
-        icon: '/icon-192.svg',
+        icon: '/pwa-192x192.png',
       });
       return { shown: true };
     } catch {

@@ -15,13 +15,13 @@ export default defineConfig(() => {
         manifestFilename: 'manifest.json',
         filename: 'sw.js',
         includeAssets: [
-          'icon-192.svg',
           'icon-512.svg',
           'icon-rounded.svg',
           'icon-unirio-signed.svg',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
+          'badge-96x96.png',
         ],
         manifest: {
           id: '/',
@@ -37,18 +37,6 @@ export default defineConfig(() => {
           scope: '/',
           icons: [
             {
-              src: '/icon-192.svg',
-              sizes: '192x192',
-              type: 'image/svg+xml',
-              purpose: 'any',
-            },
-            {
-              src: '/icon-512.svg',
-              sizes: '512x512',
-              type: 'image/svg+xml',
-              purpose: 'any maskable',
-            },
-            {
               src: '/pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
@@ -59,6 +47,12 @@ export default defineConfig(() => {
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
             },
           ],
         },

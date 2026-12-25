@@ -33,8 +33,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/icon-192.svg',
-      badge: '/icon-rounded.svg',
+      icon: '/pwa-192x192.png',
+      badge: '/badge-96x96.png',
       vibrate: [120, 60, 120],
       tag: 'faltei-cumplice-digest',
       renotify: true,
@@ -54,8 +54,8 @@ self.addEventListener('message', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/icon-192.svg',
-      badge: '/icon-rounded.svg',
+      icon: '/pwa-192x192.png',
+      badge: '/badge-96x96.png',
       vibrate: [120, 60, 120],
       tag: 'faltei-cumplice-digest',
       renotify: true,

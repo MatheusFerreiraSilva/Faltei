@@ -5,7 +5,7 @@ Estados: **Aprovado** · **Proposto** · **Em andamento** · **Feito**. Só "Apr
 | # | Protocolo | Estado | Entrega |
 |---|---|---|---|
 | 0 | Skills e documentação em MD | Feito | `.claude/skills`, estes arquivos |
-| 1 | A2 Blindagem | Proposto | base estável, cálculo correto, CI |
+| 1 | A2 Blindagem | Em andamento | base estável, cálculo correto, CI |
 | 2 | D1 Ciclo semestral + calendário 2027 | Proposto | virada sem perda |
 | 3 | S1 Login institucional e privacidade | Proposto | acesso `@edu.unirio.br` |
 | 4 | F1 Interface flagship | Proposto | redesenho, movimento, responsivo |
