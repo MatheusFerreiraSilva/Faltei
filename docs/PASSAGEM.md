@@ -7,7 +7,7 @@ PWA que trata falta como orçamento: **"quanto ainda posso faltar nesta matéria
 
 - **Repositório (público):** https://github.com/MatheusFerreiraSilva/Faltei
 - **Branch padrão:** `main`
-- **Branch de trabalho:** `fase/d-abertura`, no computador do dono
+- **Branch de trabalho:** uma por fase, criada a partir da `main` (a última foi `fase/d-abertura`)
 - **Pull request 1:** aceito em 25/12/2026.
 - **Tecnologia:** React 19, TypeScript, Vite, Tailwind 4, Firebase (login, Firestore, notificações). Sem servidor próprio.
 
