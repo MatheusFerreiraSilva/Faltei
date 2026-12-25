@@ -16,6 +16,7 @@ npm run dev
 | Uso no navegador | `npm install --no-save @playwright/test@1`, `npm run build`, `npx playwright test` |
 | Regras do banco | ver abaixo; exige Java 25 |
 | Imagens do README | `node docs/imagens/gerar.mjs`, depois do build |
+| Ícones | `npm install --no-save sharp`, `node docs/imagens/icones.mjs` |
 
 Sem o Chrome instalado, a variável `NAVEGADOR` aponta outro executável (no computador do dono, o Brave). `@playwright/test`, `firebase-tools` e `@firebase/rules-unit-testing` ficam fora do `package.json` para não pesar na instalação do app no Google AI Studio.
 

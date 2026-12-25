@@ -11,13 +11,11 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         manifestFilename: 'manifest.json',
         filename: 'sw.js',
         includeAssets: [
-          'icon-512.svg',
-          'icon-rounded.svg',
-          'icon-unirio-signed.svg',
+          'favicon.png',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',
@@ -28,11 +26,10 @@ export default defineConfig(() => {
           name: 'Faltei',
           short_name: 'Faltei',
           description:
-            'Gestor estratégico e bem-humorado de presença e orçamento de faltas para universitários (Medicina UNIRIO 2026.2).',
+            'Quanto ainda dá para faltar em cada matéria. Para estudantes de Medicina da UNIRIO.',
           theme_color: '#0E1A59',
           background_color: '#0E1A59',
           display: 'standalone',
-          orientation: 'portrait',
           start_url: '/',
           scope: '/',
           icons: [
@@ -59,10 +56,9 @@ export default defineConfig(() => {
         workbox: {
           importScripts: ['/sw-notifications.js'],
           cleanupOutdatedCaches: true,
-          skipWaiting: true,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
           navigateFallback: '/index.html',
         },
         devOptions: {

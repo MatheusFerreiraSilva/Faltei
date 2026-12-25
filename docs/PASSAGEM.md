@@ -9,9 +9,9 @@ PWA que trata falta como orçamento: **"quanto ainda posso faltar nesta matéria
 - **Branch padrão:** `main`
 - **Branch de trabalho:** `docs/abertura-e-tubarao`, no computador do dono
 - **Pull request 1:** aceito em 25/12/2026.
-- **Tecnologia:** React 19, TypeScript, Vite, Tailwind 4, `motion`, Firebase (login, Firestore, notificações). Sem servidor próprio.
+- **Tecnologia:** React 19, TypeScript, Vite, Tailwind 4, Firebase (login, Firestore, notificações). Sem servidor próprio.
 
-A `main` tem tudo até a Fase A. Cada fase nova parte dela.
+A `main` tem tudo até a Fase B. Cada fase nova parte dela.
 
 ## 2. Como o dono quer trabalhar
 1. **Nada é construído sem aprovação explícita.** Primeiro o plano; aprova-se uma etapa por vez.
@@ -37,12 +37,12 @@ A `main` tem tudo até a Fase A. Cada fase nova parte dela.
 **Também feito:** análise do app, leitura do Calendário 2027 e do Mapa de Aulas 2026.2, análise de 6 imagens e 5 vídeos de referência, protocolo de design.
 
 ## 4. Onde paramos
-O **plano flagship** foi **aprovado em 25/12/2026** (`docs/protocolos/README.md`) e a **Fase A está feita**. A **Fase B começou**: o protótipo está em `prototipo/` (pasta local) e aguarda aprovação do dono. Nada dele entrou no app. Detalhes em `docs/PROTOTIPO.md`.
+O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A e B estão feitas**. O app já tem o desenho novo, o mascote e as animações. A próxima é a **Fase C**: login `@edu.unirio.br`, textos legais e exportar agenda. O que ficou de fora da B está em `docs/ROADMAP.md`.
 
 O dono aprovou o mascote e o estilo da demo de 10 segundos.
 
 ## 5. Design, em resumo
-Completo em `docs/PROTOCOLO-DESIGN.md`; movimento em `docs/MOTION.md`; mascote em `docs/MASCOTE.md`.
+O que existe está em `DESIGN.md`; movimento em `docs/MOTION.md`; mascote em `docs/MASCOTE.md`.
 
 - **Ideia:** um app que só responde quanto ainda dá para faltar. O saldo é a água onde o mascote nada.
 - **Cinco abas, uma pergunta cada.** Um botão principal por tela e desfazer em tudo que muda o saldo.
@@ -60,11 +60,10 @@ Completo em `docs/PROTOCOLO-DESIGN.md`; movimento em `docs/MOTION.md`; mascote e
 
 ## 7. Perguntas abertas
 1. 2027.1 começa em 01/03 (proposto) ou 08/03? O documento oficial traz as duas.
-2. "Sem aula" diminui a carga horária total? Hoje diminui e encolhe a cota.
-3. Onde o app está publicado, quem publica as regras do Firebase, e já há alunos usando?
-4. São Jorge (23/04) é dia sem aula na Medicina?
-5. Quem não tem e-mail institucional pode usar o modo local?
-6. Quando sai o mapa de aulas de 2027.1?
+2. Onde o app está publicado e quem publica as regras do Firebase?
+3. São Jorge (23/04) é dia sem aula na Medicina?
+4. Quem não tem e-mail institucional pode usar o modo local?
+5. Quando sai o mapa de aulas de 2027.1?
 
 **Tarefa do dono:** restringir a chave web do Firebase no Google Cloud aos domínios do app.
 
@@ -98,7 +97,7 @@ faltei/                    pasta na área de trabalho
 Dentro da pasta `faltei`:
 
 ```bash
-git clone --branch claude/fervent-mccarthy-tzab6c https://github.com/MatheusFerreiraSilva/Faltei.git app
+git clone https://github.com/MatheusFerreiraSilva/Faltei.git app
 ```
 ```bash
 cd app && npm install && npm run check
@@ -109,7 +108,7 @@ npm run dev
 
 Abrir `http://localhost:3000/?autostart=1` para entrar com dados de exemplo.
 
-Trabalho novo sai em outra branch, criada a partir desta (ou da `main`, depois do merge do PR 1), para não haver duas conversas gravando na mesma.
+Trabalho novo sai em outra branch, criada a partir da `main`, para não haver duas conversas gravando na mesma.
 
 ## 10. Mensagem para iniciar a nova conversa
 > Este é o projeto faltei. Leia `PASSAGEM.md` nesta pasta e depois `app/CLAUDE.md`, o índice da documentação. Se `app/` não existir, monte a pasta como na seção 9. Rode o app, me mostre um print da tela Hoje e diga em poucas linhas onde paramos. Não construa nada sem a minha aprovação.

@@ -1,459 +1,296 @@
-import React, { useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, CalendarRange, CheckCircle2, Compass } from 'lucide-react';
-import { DiaSemana, SemestreConfig, UserFalta, UserMateria } from '../types/domain';
-import {
-  addDaysIso,
-  formatDatePtBr,
-  formatNumberClean,
-  getDiaSemanaFromIso,
-  getPeriodoStyle,
-  simulateAbsenceRange,
-} from '../utils/attendance';
-import { formatarSaldo } from '../utils/regra';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useApp } from '../contexto';
+import { addDaysIso, getDiaSemanaFromIso } from '../utils/attendance';
+import { aulasDoDia, tituloDoEvento } from '../utils/aulas';
+import { dataCurta, diaCurto, faixaDeDias, maiuscula, numeroDoDia } from '../utils/datas';
+import { emenda, simularDias, veredito } from '../utils/simulacao';
+import { situacao } from '../utils/situacao';
+import { Bicho } from '../visual/bicho';
+import { Gaveta } from '../visual/Janela';
+import { MascoteVivo } from '../visual/Mascote';
+import { anima, MOLA, tinge } from '../visual/movimento';
+import { corDoHumor } from './hoje/HeroiHoje';
+import { SemMaterias } from './SemMaterias';
 
 interface TabSimuladorProps {
-  todayStr: string;
-  semestreConfig: SemestreConfig;
-  materias: UserMateria[];
-  faltas: UserFalta[];
-  onBulkProgramFaltas: (
-    entries: Array<{ materiaId: string; data: string; diaSemana: DiaSemana; horas: number }>
-  ) => Promise<number>;
-  onOpenGrade: () => void;
+  dias: string[];
+  onDias: (dias: string[]) => void;
 }
 
-export const TabSimulador: React.FC<TabSimuladorProps> = ({
-  todayStr,
-  semestreConfig,
-  materias,
-  faltas,
-  onBulkProgramFaltas,
-  onOpenGrade,
-}) => {
-  const tomorrow = useMemo(() => addDaysIso(todayStr, 1), [todayStr]);
-  const [modoIntervalo, setModoIntervalo] = useState<'unico' | 'intervalo'>('unico');
-  const [startDate, setStartDate] = useState<string>(tomorrow);
-  const [endDate, setEndDate] = useState<string>(addDaysIso(tomorrow, 2));
-  const [saving, setSaving] = useState(false);
-  const [savedSummary, setSavedSummary] = useState<{
-    count: number;
-    startDate: string;
-    endDate: string;
-  } | null>(null);
-
-  const effectiveEnd = modoIntervalo === 'unico' ? startDate : endDate;
-
-  const resultado = useMemo(
-    () =>
-      simulateAbsenceRange(
-        materias,
-        faltas,
-        semestreConfig,
-        startDate,
-        effectiveEnd,
-        todayStr
-      ),
-    [effectiveEnd, faltas, materias, semestreConfig, startDate, todayStr]
+const Barra: React.FC<{ antes: number; depois: number; estado: string }> = ({ antes, depois, estado }) => {
+  const el = useRef<HTMLElement>(null);
+  const ultimo = useRef(antes);
+  useLayoutEffect(() => {
+    anima(el.current, [{ transform: `scaleX(${ultimo.current})` }, { transform: `scaleX(${depois})` }], {
+      duration: 800,
+    });
+    ultimo.current = depois;
+  }, [depois]);
+  return (
+    <div className={`barra tq-${estado}`}>
+      <i className="a" style={{ '--a': antes } as React.CSSProperties} />
+      <i ref={el} className="d" style={{ '--d': depois } as React.CSSProperties} />
+    </div>
   );
+};
 
-  const handlePreset = (preset: 'amanha' | 'sexta' | 'emenda') => {
-    setSavedSummary(null);
-    if (preset === 'amanha') {
-      setModoIntervalo('unico');
-      setStartDate(tomorrow);
-      return;
-    }
-    if (preset === 'sexta') {
-      let cursor = tomorrow;
-      for (let i = 0; i < 7; i++) {
-        if (getDiaSemanaFromIso(cursor) === 5) break;
-        cursor = addDaysIso(cursor, 1);
-      }
-      setModoIntervalo('unico');
-      setStartDate(cursor);
-      return;
-    }
-    setModoIntervalo('intervalo');
-    setStartDate(tomorrow);
-    setEndDate(addDaysIso(tomorrow, 3));
-  };
-
-  const handleConfirmAll = async () => {
-    const entries = resultado.itens.flatMap((item) =>
-      item.datasAfetadas.map((d) => ({
-        materiaId: item.materia.id,
-        data: d.data,
-        diaSemana: d.diaSemana,
-        horas: d.horas,
-      }))
-    );
-    if (entries.length === 0) return;
-
-    setSaving(true);
-    try {
-      const created = await onBulkProgramFaltas(entries);
-      setSavedSummary({
-        count: created,
-        startDate,
-        endDate: effectiveEnd,
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (materias.length === 0) {
-    return (
-      <div className="bento-card p-8 text-center space-y-4">
-        <h1 className="text-xl font-black text-[#0E1A59] dark:text-[#F8FAFC]">
-          Simulador "Posso Faltar?"
-        </h1>
-        <p className="text-sm text-[#475569] dark:text-[#94A3B8] max-w-md mx-auto">
-          Carregue suas disciplinas na aba Grade primeiro para simular o impacto de faltas ou
-          emendas de feriado.
-        </p>
-        <button
-          type="button"
-          onClick={onOpenGrade}
-          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] transition-colors"
-        >
-          Configurar Grade
+const Intervalo: React.FC<{ inicio: string; fim: string; onEscolher: (d: string[]) => void; onFechar: () => void }> = ({
+  inicio,
+  fim,
+  onEscolher,
+  onFechar,
+}) => {
+  const [de, setDe] = useState(inicio);
+  const [ate, setAte] = useState(inicio);
+  const ultimo = ate < de ? de : ate;
+  return (
+    <Gaveta titulo="Escolher datas" onFechar={onFechar}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const dias: string[] = [];
+          for (let d = de; d <= ultimo; d = addDaysIso(d, 1)) dias.push(d);
+          onEscolher(dias);
+        }}
+      >
+        <div className="duas">
+          <label className="campo">
+            Do dia
+            <input type="date" required min={inicio} max={fim} value={de} onChange={(e) => setDe(e.target.value)} />
+          </label>
+          <label className="campo">
+            Até
+            <input type="date" required min={de || inicio} max={fim} value={ultimo} onChange={(e) => setAte(e.target.value)} />
+          </label>
+        </div>
+        <button type="submit" className="cheio inteiro" style={{ marginTop: 18 }} disabled={!de || !ultimo}>
+          Simular
         </button>
-      </div>
-    );
-  }
+      </form>
+    </Gaveta>
+  );
+};
 
-  const verdictBg =
-    resultado.vereditoRisco === 'perigo'
-      ? 'bg-[#EC1580] text-white border-[#EC1580]'
-      : resultado.vereditoRisco === 'atencao'
-      ? 'bg-[#FCE7F3] dark:bg-[#EC1580]/15 text-[#0E1A59] dark:text-[#F8FAFC] border-[#EC1580]/50 dark:border-[#EC1580]'
-      : 'bg-white dark:bg-[#0D1644] text-[#0E1A59] dark:text-[#F8FAFC] border-[#CBD5E1] dark:border-[#24368A]';
+export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
+  const { store, marcarVarias } = useApp();
+  const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
+  const [escolhendo, setEscolhendo] = useState(false);
+  const heroi = useRef<HTMLElement>(null);
+  const bicho = useRef<Bicho>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const motivo = useRef<HTMLParagraphElement>(null);
+
+  const inicio = hoje < semestre.dataInicio ? semestre.dataInicio : addDaysIso(hoje, 1);
+  const acabou = inicio > semestre.dataFim;
+  const faixa = useMemo(
+    () =>
+      faixaDeDias(inicio, 14).map((data) => ({
+        data,
+        temAula: aulasDoDia(materias, semestre, data).length > 0,
+        feriado: semestre.feriados.some((f) => f.data === data),
+      })),
+    [inicio, materias, semestre]
+  );
+  const efeitos = useMemo(
+    () =>
+      simularDias({ dias, materias, faltas, semestre, hoje })
+        .map((e) => ({ ...e, a: situacao(e.antes), d: situacao(e.depois) }))
+        .sort((x, y) => x.d.fracao - y.d.fracao),
+    [dias, faltas, hoje, materias, semestre]
+  );
+  const provas = eventos.filter((e) => dias.includes(e.data) && e.tipo !== 'sem_aula');
+  const v = veredito(dias, efeitos, provas);
+  const total = efeitos.reduce((n, e) => n + e.datas.length, 0);
+
+  useLayoutEffect(() => {
+    tinge(heroi.current, corDoHumor(v.humor));
+    anima(
+      titulo.current,
+      [
+        { opacity: 0, filter: 'blur(12px)', transform: 'translateY(22px) scale(.86)' },
+        { opacity: 1, filter: 'blur(0)', transform: 'none' },
+      ],
+      { duration: 520, easing: MOLA }
+    );
+    anima(motivo.current, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], {
+      duration: 420,
+      delay: 90,
+    });
+    if (v.titulo !== 'Quando?') bicho.current?.reage();
+  }, [v.humor, v.titulo]);
+
+  // Tocar marca um dia; arrastar marca vários.
+  const arrasto = useRef<{ liga: boolean; ultimo: string; dias: Set<string>; moveu: boolean } | null>(null);
+  const alterna = (d: string) => onDias(dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d].sort());
+  const moveu = (x: number, y: number) => {
+    const g = arrasto.current;
+    const d = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-d]')?.dataset.d;
+    if (!g || !d || d === g.ultimo) return;
+    for (const k of [g.ultimo, d]) {
+      if (g.liga) g.dias.add(k);
+      else g.dias.delete(k);
+    }
+    g.ultimo = d;
+    g.moveu = true;
+    onDias([...g.dias].sort());
+  };
+
+  const letivos = faixa.filter((f) => f.temAula).map((f) => f.data);
+  const amanha = faixa[0]?.data;
+  const sexta = letivos.find((d) => getDiaSemanaFromIso(d) === 5);
+  const ponte = emenda(faixa.map((f) => f.data), semestre.feriados);
+  const atalhos: Array<[string, string | null | undefined]> = [
+    [hoje < semestre.dataInicio ? 'Primeiro dia' : 'Amanhã', amanha],
+    ['Sexta', sexta === amanha ? null : sexta],
+    ['Emendar o feriado', ponte],
+  ];
+  const fora = dias.filter((d) => !faixa.some((f) => f.data === d));
 
   return (
-    <div className="space-y-4">
-      {/* Seletor Interativo de Datas */}
-      <section className="bento-card p-5 sm:p-7 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <>
+      <header className="heroi simples" ref={heroi}>
+        <div className="saldo" aria-live="polite">
+          <h1 ref={titulo} className={v.titulo === 'Pode' ? '' : 'palavra'}>
+            {acabou ? 'Acabou' : v.titulo}
+          </h1>
+          <p ref={motivo}>{acabou ? 'As aulas deste semestre terminaram.' : v.motivo}</p>
+        </div>
+        <MascoteVivo className="sim" humor={v.humor} ref={bicho} />
+      </header>
+      <div className="folha">
+        {materias.length === 0 || acabou ? (
+          <div>{materias.length === 0 && <SemMaterias />}</div>
+        ) : (
           <div>
-            <h1 className="text-lg sm:text-xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC] leading-tight">
-              Simulador "Posso Faltar?"
-            </h1>
-            <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-              Cruze folgas ou viagens com sua grade sem correr risco na chamada.
-            </p>
-          </div>
-
-          <div className="inline-flex p-1 rounded-xl bg-[#E6E9F0] dark:bg-[#091036] border border-[#CBD5E1] dark:border-[#24368A]">
-            <button
-              type="button"
-              onClick={() => {
-                setModoIntervalo('unico');
-                setSavedSummary(null);
+            <div
+              className="faixa"
+              role="group"
+              aria-label="Dias para simular"
+              onPointerDown={(e) => {
+                const d = (e.target as HTMLElement).closest<HTMLElement>('[data-d]')?.dataset.d;
+                if (d) arrasto.current = { liga: !dias.includes(d), ultimo: d, dias: new Set(dias), moveu: false };
               }}
-              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-extrabold transition-colors whitespace-nowrap ${
-                modoIntervalo === 'unico'
-                  ? 'bg-white dark:bg-[#2563EB] text-[#0E1A59] dark:text-white shadow-sm'
-                  : 'text-[#475569] dark:text-[#A5B4FC]'
-              }`}
+              onPointerMove={(e) => arrasto.current && moveu(e.clientX, e.clientY)}
+              onPointerCancel={() => (arrasto.current = null)}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && e.buttons === 0 && (arrasto.current = null)}
             >
-              Data única
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setModoIntervalo('intervalo');
-                setSavedSummary(null);
-              }}
-              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-extrabold transition-colors whitespace-nowrap ${
-                modoIntervalo === 'intervalo'
-                  ? 'bg-white dark:bg-[#2563EB] text-[#0E1A59] dark:text-white shadow-sm'
-                  : 'text-[#475569] dark:text-[#A5B4FC]'
-              }`}
-            >
-              Intervalo / Viagem
-            </button>
-          </div>
-        </div>
-
-        {/* Presets rápidos */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handlePreset('amanha')}
-            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-[#E6E9F0]/60 dark:bg-[#142263] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#94A3B8] dark:hover:border-[#3B52B8]"
-          >
-            Amanhã
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePreset('sexta')}
-            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-[#E6E9F0]/60 dark:bg-[#142263] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#94A3B8] dark:hover:border-[#3B52B8]"
-          >
-            Próxima Sexta
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePreset('emenda')}
-            className="min-h-[36px] px-3.5 py-1 rounded-full border-[1.5px] border-[#CBD5E1] dark:border-[#24368A] bg-[#E6E9F0]/60 dark:bg-[#142263] text-xs font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] hover:border-[#94A3B8] dark:hover:border-[#3B52B8]"
-          >
-            Emenda de 4 dias
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label
-              htmlFor="sim-start"
-              className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-            >
-              {modoIntervalo === 'unico' ? 'Data da folga' : 'Início do intervalo'}
-            </label>
-            <input
-              id="sim-start"
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setSavedSummary(null);
-              }}
-              className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-            />
-          </div>
-
-          {modoIntervalo === 'intervalo' && (
-            <div>
-              <label
-                htmlFor="sim-end"
-                className="block text-xs font-bold text-[#475569] dark:text-[#A5B4FC] mb-1"
-              >
-                Fim do intervalo
-              </label>
-              <input
-                id="sim-end"
-                type="date"
-                value={endDate}
-                min={startDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  setSavedSummary(null);
-                }}
-                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-[#CBD5E1] dark:border-[#2B3F99] bg-white dark:bg-[#091036] px-3.5 text-sm font-mono tabular-nums text-[#0E1A59] dark:text-[#F8FAFC]"
-              />
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Post-confirm Persistent Confirmation Banner */}
-      {savedSummary ? (
-        <section
-          role="status"
-          className="bento-card p-6 border-[#15803D]/40 dark:border-emerald-400/50 bg-[#DCFCE7]/40 dark:bg-emerald-500/15 space-y-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <CheckCircle2
-                className="w-6 h-6 text-[#15803D] dark:text-emerald-400 shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <h2 className="text-base sm:text-lg font-black text-[#0E1A59] dark:text-[#F8FAFC]">
-                  {savedSummary.count} falta(s) programada(s) e salva(s) no seu radar!
-                </h2>
-                <p className="text-xs font-semibold text-[#475569] dark:text-emerald-200 font-mono tabular-nums">
-                  Período agendado: {formatDatePtBr(savedSummary.startDate)}
-                  {savedSummary.endDate !== savedSummary.startDate
-                    ? ` até ${formatDatePtBr(savedSummary.endDate)}`
-                    : ''}
-                  . Já aparece no Radar da Semana e nas barras de orçamento.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSavedSummary(null)}
-              className="min-h-[40px] px-4 rounded-xl bg-[#0E1A59] dark:bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#14267D] dark:hover:bg-[#3B82F6] whitespace-nowrap"
-            >
-              Nova simulação
-            </button>
-          </div>
-        </section>
-      ) : (
-        <>
-          {/* Veredito Cômico */}
-          <section className={`bento-card p-6 ${verdictBg} space-y-2`}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  {resultado.vereditoRisco === 'perigo' ? (
-                    <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Compass
-                      className={`w-5 h-5 shrink-0 ${
-                        resultado.vereditoRisco === 'atencao'
-                          ? 'text-[#EC1580] dark:text-[#FF70B8]'
-                          : 'text-[#0E1A59] dark:text-[#60A5FA]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <h2 className="text-lg font-black tracking-tight">{resultado.vereditoTitulo}</h2>
-                </div>
-                <p
-                  className={`text-sm font-semibold ${
-                    resultado.vereditoRisco === 'perigo'
-                      ? 'text-white/95'
-                      : 'text-[#475569] dark:text-[#A5B4FC]'
-                  }`}
+              {faixa.map((f) => (
+                <button
+                  key={f.data}
+                  type="button"
+                  data-d={f.data}
+                  className={f.temAula ? '' : 'nada'}
+                  aria-pressed={dias.includes(f.data)}
+                  aria-label={`${maiuscula(dataCurta(f.data))}${f.feriado ? ', feriado' : f.temAula ? '' : ', sem aula'}`}
+                  onClick={() => {
+                    const arrastou = arrasto.current?.moveu;
+                    arrasto.current = null;
+                    if (!arrastou) alterna(f.data);
+                  }}
                 >
-                  {resultado.vereditoTexto}
-                </p>
-              </div>
-
-              <span className="font-mono tabular-nums text-xs font-extrabold whitespace-nowrap shrink-0">
-                {resultado.totalFaltasAGerar} aula(s)
-              </span>
+                  <small>{diaCurto(f.data)}</small>
+                  {numeroDoDia(f.data)}
+                </button>
+              ))}
             </div>
-
-            {resultado.feriadosNoPeriodo.length > 0 && (
-              <p
-                className={`text-xs pt-1 ${
-                  resultado.vereditoRisco === 'perigo'
-                    ? 'text-white/85'
-                    : 'text-[#475569] dark:text-[#94A3B8]'
-                }`}
-              >
-                Feriados ignorados automaticamente:{' '}
-                {resultado.feriadosNoPeriodo
-                  .map((f) => `${formatDatePtBr(f.data)} (${f.nome})`)
-                  .join(', ')}
+            <div className="chips">
+              {atalhos.map(
+                ([nome, d]) =>
+                  d && (
+                    <button key={nome} type="button" onClick={() => onDias([d])}>
+                      {nome}
+                    </button>
+                  )
+              )}
+              <button type="button" onClick={() => setEscolhendo(true)}>
+                Outras datas
+              </button>
+              {dias.length > 0 && (
+                <button type="button" onClick={() => onDias([])}>
+                  Limpar
+                </button>
+              )}
+            </div>
+            {fora.length > 0 && (
+              <p className="apoio" style={{ marginTop: 12 }}>
+                {dias.length === 1
+                  ? maiuscula(dataCurta(dias[0]))
+                  : `${dias.length} dias, de ${dataCurta(dias[0])} a ${dataCurta(dias[dias.length - 1])}`}
               </p>
             )}
-
-            {resultado.itens.length > 0 && (
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                <span
-                  className={`text-xs font-semibold ${
-                    resultado.vereditoRisco === 'perigo'
-                      ? 'text-white/90'
-                      : 'text-[#475569] dark:text-[#94A3B8]'
-                  }`}
-                >
-                  {resultado.itens.length} matéria(s) afetada(s) no intervalo
-                </span>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={handleConfirmAll}
-                  className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 active:scale-[0.98] transition-all whitespace-nowrap disabled:opacity-60 ${
-                    resultado.vereditoRisco === 'perigo'
-                      ? 'bg-white text-[#0E1A59] hover:bg-slate-100'
-                      : 'bg-[#EC1580] text-white hover:bg-[#d11170]'
-                  }`}
-                >
-                  <span>
-                    {saving ? 'Programando...' : 'Confirmar e Programar Todas essas Faltas'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Relatório de Impacto por Matéria */}
-          {resultado.itens.length > 0 && (
-            <section className="space-y-3">
-              <h3 className="text-sm font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] px-1">
-                Impacto nas matérias afetadas ({resultado.itens.length})
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {resultado.itens.map((item) => {
-                  const pStyle = getPeriodoStyle(item.materia.periodo);
-                  return (
-                    <div
-                      key={item.materia.id}
-                      className={`bento-card border-l-4 ${pStyle.leftBorderClass} p-5 space-y-3`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold mb-1.5 ${pStyle.badgeClass}`}
-                          >
-                            {pStyle.label}
-                          </span>
-                          <h4 className="text-[15px] font-extrabold text-[#0E1A59] dark:text-[#F8FAFC] leading-snug line-clamp-2">
-                            {item.materia.nome}
-                          </h4>
-                        </div>
-                        <span className="font-mono tabular-nums text-xs font-extrabold text-[#EC1580] dark:text-[#FF70B8] whitespace-nowrap">
-                          −
-                          {item.antes.unidade === 'h'
-                            ? `${formatNumberClean(item.horasSimuladas)}h`
-                            : formatarSaldo(item.encontrosSimulados, 'encontros')}
+          </div>
+        )}
+        {materias.length > 0 && !acabou && (
+          <div>
+            {efeitos.length > 0 || provas.length > 0 ? (
+              <>
+                <div className="bloco">
+                  <h2>O que muda</h2>
+                  {efeitos.map((e) => (
+                    <div key={e.antes.materia.id} className="antes">
+                      <div>
+                        <span>{e.antes.materia.nome}</span>
+                        <span className={`num ${e.d.estado}`} style={{ whiteSpace: 'nowrap', flex: 'none' }}>
+                          {e.a.texto} <span aria-hidden="true">→</span>
+                          <span className="so"> passa para </span> {e.d.texto}
                         </span>
                       </div>
-
-                      <div className="rounded-xl bg-[#E6E9F0]/50 dark:bg-[#142263] border border-[#CBD5E1] dark:border-[#24368A] p-3 grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                          <p className="text-[#475569] dark:text-[#94A3B8] font-semibold">Antes</p>
-                          <p className="font-mono tabular-nums font-bold text-[#0E1A59] dark:text-[#F8FAFC] mt-0.5">
-                            {formatarSaldo(item.antes.restanteLivre, item.antes.unidade)} · {item.antes.status}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[#475569] dark:text-[#94A3B8] font-semibold">Depois</p>
-                          <p
-                            className={`font-mono tabular-nums font-bold mt-0.5 ${
-                              item.depois.zonaCriticaTerracota
-                                ? 'text-[#EC1580] dark:text-[#FF70B8]'
-                                : 'text-[#0E1A59] dark:text-[#60A5FA]'
-                            }`}
-                          >
-                            {formatarSaldo(item.depois.restanteLivre, item.depois.unidade)} · {item.depois.status}
-                          </p>
-                        </div>
-                      </div>
-
-                      <p className="text-[11px] font-mono tabular-nums text-[#475569] dark:text-[#A5B4FC]">
-                        Datas:{' '}
-                        {item.datasAfetadas
-                          .map((d) => `${formatDatePtBr(d.data)} (${formatNumberClean(d.horas)}h)`)
-                          .join(', ')}
-                      </p>
+                      <Barra antes={e.a.fracao} depois={e.d.fracao} estado={e.d.estado} />
                     </div>
-                  );
-                })}
-              </div>
-
-              {/* Botão Único de Confirmação */}
-              <div className="bento-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
-                  <CalendarRange
-                    className="w-4 h-4 text-[#0E1A59] dark:text-[#60A5FA]"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Todas as {resultado.totalFaltasAGerar} aula(s) serão marcadas como programadas.
-                  </span>
+                  ))}
+                  {provas.map((e) => (
+                    <div key={e.id} className="linha">
+                      <span>
+                        {tituloDoEvento(e)}
+                        <span className="apoio">{maiuscula(dataCurta(e.data))}</span>
+                      </span>
+                    </div>
+                  ))}
                 </div>
-
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={handleConfirmAll}
-                  className="min-h-[46px] px-5 py-2.5 rounded-2xl bg-[#EC1580] text-white text-xs sm:text-sm font-extrabold hover:bg-[#d11170] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60"
-                >
-                  <span>
-                    {saving ? 'Programando...' : 'Confirmar e Programar Todas essas Faltas'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
+                {total > 0 && (
+                  <>
+                    <p className="apoio" style={{ margin: '14px 0' }}>
+                      Falta marcada já sai do saldo. Se mudar de ideia, é só desfazer.
+                    </p>
+                    <button
+                      type="button"
+                      className="cheio inteiro"
+                      onClick={() => {
+                        const entradas = efeitos.flatMap((e) =>
+                          e.datas.map((d) => ({ materiaId: e.antes.materia.id, ...d }))
+                        );
+                        bicho.current?.reage();
+                        void marcarVarias(entradas).then(() => onDias([]));
+                      }}
+                    >
+                      {total === 1 ? 'Marcar essa falta' : `Marcar essas ${total} faltas`}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <div className="bloco">
+                <p className="apoio">
+                  {dias.length > 0
+                    ? 'Escolha um dia com aula para ver o efeito no saldo.'
+                    : 'O antes e o depois de cada matéria aparecem aqui.'}
+                </p>
               </div>
-            </section>
-          )}
-        </>
+            )}
+          </div>
+        )}
+      </div>
+      {escolhendo && (
+        <Intervalo
+          inicio={inicio}
+          fim={semestre.dataFim}
+          onFechar={() => setEscolhendo(false)}
+          onEscolher={(d) => {
+            setEscolhendo(false);
+            onDias(d);
+          }}
+        />
       )}
-    </div>
+    </>
   );
 };

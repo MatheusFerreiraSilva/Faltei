@@ -1,240 +1,200 @@
-import React, { useMemo, useState } from 'react';
-import {
-  AvisoColetivo,
-  CatalogoDisciplina,
-  DisciplinaComunidade,
-  MateriaStats,
-  NotificationPreferences,
-  PeriodoId,
-  SemAulaConsenso,
-  SemestreConfig,
-  UserEvento,
-  UserFalta,
-  UserMateria,
-} from '../types/domain';
-import { LEMBRETE_NOTURNO_ATIVO, TURMA_ATIVA } from '../config';
-import { getDiaSemanaFromIso, getMateriaBlocos } from '../utils/attendance';
-import { diaSemAula, momentoDoSemestre, proximaAula } from '../utils/semestre';
-import { CumpliceMood } from './CumpliceIcon';
-import { AcaoPublicarAviso, AcaoRegistrarFalta } from './tabActions';
-import { AulaDoDia } from './hoje/AulaCard';
-import { CATALOGO_2026_2 } from '../data/seed2026_2';
+import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useApp } from '../contexto';
+import { useAgora } from '../hooks/useAgora';
 import { useFollowToday } from '../hooks/useTodayStr';
-import { AulasDoDia } from './hoje/AulasDoDia';
-import { AvisosTurma } from './hoje/AvisosTurma';
-import { BannerNotificacoes } from './hoje/BannerNotificacoes';
-import { OnboardingGrade } from './hoje/OnboardingGrade';
-import { ProximasEntregas } from './hoje/ProximasEntregas';
-import { RadarSemana } from './hoje/RadarSemana';
+import { addDaysIso } from '../utils/attendance';
+import { AulaDoDia, aulasDoDia, detalheDoEvento, registrosDe, resumoDaSemana, tituloDoEvento } from '../utils/aulas';
+import { dataRelativa, hora } from '../utils/datas';
+import { diaSemAula, momentoDoSemestre } from '../utils/semestre';
+import { situacao, Situacao } from '../utils/situacao';
+import { Humor } from '../visual/bicho';
+import { Icone } from '../visual/Icone';
+import { anima, cascata } from '../visual/movimento';
+import { ListaAulas } from './aula/ListaAulas';
+import { CenaCritica, podeTocarCena } from './hoje/CenaCritica';
+import { FaixaDias } from './hoje/FaixaDias';
+import { HeroiHoje } from './hoje/HeroiHoje';
 import { ResultadoFinal } from './hoje/ResultadoFinal';
-import { ResumoCotas } from './hoje/ResumoCotas';
-import { ResumoSemestre } from './hoje/ResumoSemestre';
+import { CartaoSemana } from './semana/CartaoSemana';
 
-interface TabHojeProps {
-  todayStr: string;
-  semestreConfig: SemestreConfig;
-  catalogo?: CatalogoDisciplina[];
-  materias: UserMateria[];
-  statsList: MateriaStats[];
-  faltas: UserFalta[];
-  eventos: UserEvento[];
-  comunidadeMap: Record<string, DisciplinaComunidade>;
-  semAulaConsensoMap: Record<string, SemAulaConsenso>;
-  avisosColetivos: AvisoColetivo[];
-  currentUserUid: string;
-  userDisplayName?: string;
-  isAdmin: boolean;
-  heroMood: CumpliceMood;
-  notificationPrefs?: NotificationPreferences;
-  onActivateNotifications?: () => Promise<{ permission: NotificationPermission | 'unsupported' }>;
-  onRecordFalta: AcaoRegistrarFalta;
-  onDeleteFalta: (faltaId: string) => Promise<void>;
-  onImportPeriodo: (periodo: PeriodoId, selectedCatalogIds?: string[]) => Promise<number>;
-  onPublishAviso: AcaoPublicarAviso;
-  onConfirmAviso: (avisoId: string) => Promise<void>;
-  onDeleteAviso: (avisoId: string) => Promise<void>;
-  onOpenCalendario: () => void;
-  onOpenGradeSemanal: () => void;
-  onOpenAgenda?: () => void;
-  onOpenCalendarioDate: (isoDate: string) => void;
-  onOpenSimulador: () => void;
-  onOpenGrade: () => void;
-  onOpenConfig: () => void;
-}
+const ImportarPeriodo = React.lazy(() => import('./grade/ImportarPeriodo').then((m) => ({ default: m.ImportarPeriodo })));
 
-export const TabHoje: React.FC<TabHojeProps> = ({
-  todayStr,
-  semestreConfig,
-  catalogo = CATALOGO_2026_2,
-  materias,
-  statsList,
-  faltas,
-  eventos,
-  comunidadeMap,
-  semAulaConsensoMap,
-  avisosColetivos,
-  currentUserUid,
-  userDisplayName,
-  isAdmin,
-  heroMood,
-  notificationPrefs,
-  onActivateNotifications,
-  onRecordFalta,
-  onDeleteFalta,
-  onImportPeriodo,
-  onPublishAviso,
-  onConfirmAviso,
-  onDeleteAviso,
-  onOpenCalendario,
-  onOpenGradeSemanal,
-  onOpenAgenda,
-  onOpenCalendarioDate,
-  onOpenSimulador,
-  onOpenGrade,
-  onOpenConfig,
-}) => {
-  const [selectedDayStr, setSelectedDayStr] = useState<string>(todayStr);
-  useFollowToday(todayStr, setSelectedDayStr);
+export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> = ({ onFoco }) => {
+  const { store, stats, statsDe, abrirMateria, abrirDia, abrirAjustes, editarGrade } = useApp();
+  const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
+  const agora = useAgora();
+  const [dia, setDia] = useState(hoje);
+  // undefined: o app escolhe a aula em foco; null: a pessoa recolheu todas.
+  const [aberta, setAberta] = useState<string | null | undefined>(undefined);
+  const [cena, setCena] = useState<{ s: Situacao; nome: string } | null>(null);
+  const corpo = useRef<HTMLDivElement>(null);
+  const lista = useRef<HTMLUListElement>(null);
+  useFollowToday(hoje, setDia);
 
-  const selectedDow = getDiaSemanaFromIso(selectedDayStr);
-  const diaLivre = useMemo(
-    () => diaSemAula(selectedDayStr, semestreConfig),
-    [selectedDayStr, semestreConfig]
+  const aulas = useMemo(() => aulasDoDia(materias, semestre, dia), [materias, semestre, dia]);
+  const resumo = useMemo(
+    () => resumoDaSemana({ hoje, semestre, materias, faltas, eventos, stats }),
+    [eventos, faltas, hoje, materias, semestre, stats]
   );
-
-  const aulasDoDia = useMemo(() => {
-    if (diaLivre) return [];
-    const list: AulaDoDia[] = [];
-
-    const statsMap = new Map(statsList.map((s) => [s.materia.id, s]));
-    for (const mat of materias) {
-      const dayBlocos = getMateriaBlocos(mat).filter((item) => item.diaSemana === selectedDow);
-      if (dayBlocos.length > 0) {
-        const totalHoras = dayBlocos.reduce((s, b) => s + b.horas, 0);
-        const regs = faltas.filter((f) => f.materiaId === mat.id && f.data === selectedDayStr);
-        const horarioResumo = dayBlocos
-          .map((b) => `${b.horarioInicio}–${b.horarioFim}`)
-          .join(' · ');
-        list.push({
-          materia: mat,
-          horarioResumo,
-          horarioInicio: dayBlocos[0].horarioInicio,
-          horas: totalHoras,
-          registros: regs,
-          stats: statsMap.get(mat.id),
-        });
-      }
+  const proxima = useMemo(() => {
+    for (let i = 1, d = dia; i < 200 && d <= semestre.dataFim; i += 1) {
+      d = addDaysIso(dia, i);
+      const [a] = aulasDoDia(materias, semestre, d);
+      if (a) return { data: d, aula: a };
     }
-    return list.sort((a, b) => a.horarioInicio.localeCompare(b.horarioInicio));
-  }, [faltas, materias, selectedDayStr, selectedDow, diaLivre, statsList]);
+    return null;
+  }, [dia, materias, semestre]);
 
-  const encerrado = momentoDoSemestre(semestreConfig, todayStr) === 'encerrado';
-  const proxima = useMemo(
-    () => proximaAula(materias, semestreConfig, selectedDayStr),
-    [materias, selectedDayStr, semestreConfig]
-  );
+  const passou = (a: AulaDoDia) => dia < hoje || agora >= a.fim;
+  const padrao = dia < hoje ? aulas[0] : (aulas.find((a) => !passou(a)) ?? aulas[aulas.length - 1]);
+  const foco = aberta === null ? undefined : (aulas.find((a) => a.materia.id === aberta) ?? padrao);
+  const topo = foco ?? padrao;
+  const s = topo && statsDe(topo.materia.id);
+  const c = s && situacao(s);
+  const livre = diaSemAula(dia, semestre);
+  const encerrado = dia === hoje && momentoDoSemestre(semestre, hoje) === 'encerrado';
+  const marcada = topo && registrosDe(faltas, topo.materia.id, dia).some((f) => f.tipo === 'programada');
+  const humor: Humor = !c ? 'sem_aula' : c.humor === 'folga' && marcada ? 'programado' : c.humor;
+  const valor = s ? (s.excedidoPor > 0 ? -s.excedidoPor : s.restanteLivre) : 0;
 
-  const dayMood: CumpliceMood = useMemo(() => {
-    if (diaLivre || (selectedDayStr !== todayStr && aulasDoDia.length === 0)) {
-      return 'sem_aula';
-    }
-    if (aulasDoDia.some((a) => a.registros.some((r) => r.tipo === 'programada'))) {
-      return 'programado';
-    }
-    return heroMood;
-  }, [aulasDoDia, heroMood, selectedDayStr, diaLivre, todayStr]);
+  useEffect(() => {
+    onFoco(topo?.materia.id ?? null);
+  }, [onFoco, topo?.materia.id]);
 
-  if (materias.length === 0) {
-    return (
-      <OnboardingGrade
-        semestreConfig={semestreConfig}
-        catalogo={catalogo}
-        onImportPeriodo={onImportPeriodo}
-        onOpenGrade={onOpenGrade}
-      />
+  // A cena curta entra quando esta falta levou a matéria ao limite.
+  const antes = useRef({ id: topo?.materia.id, estado: c?.estado, valor });
+  useEffect(() => {
+    const a = antes.current;
+    antes.current = { id: topo?.materia.id, estado: c?.estado, valor };
+    if (!topo || !c || a.id !== topo.materia.id || valor >= a.valor) return;
+    const apertou = c.humor === 'critico' && (a.estado === 'folga' || a.estado === 'atencao');
+    if (apertou && podeTocarCena(topo.materia.id)) setCena({ s: c, nome: topo.materia.nome });
+  });
+
+  useLayoutEffect(() => {
+    cascata(corpo.current);
+    anima(corpo.current, [{ transform: 'translateY(120px)' }, { transform: 'none' }], { duration: 700 });
+  }, []);
+
+  const irPara = (novo: string) => {
+    if (novo === dia) return;
+    const lado = novo > dia ? 1 : -1;
+    setDia(novo);
+    setAberta(undefined);
+    requestAnimationFrame(() =>
+      anima(lista.current, [{ opacity: 0, transform: `translateX(${lado * 60}px)` }, { opacity: 1, transform: 'none' }], { duration: 420 })
     );
-  }
+  };
+
+  if (materias.length === 0)
+    return (
+      <>
+        <HeroiHoje
+          materiaId={null}
+          valor={0}
+          numero="Olá!"
+          frase="Escolha seu período. As matérias já vêm com horário e limite."
+          humor="sem_aula"
+          nivel={1}
+          onAjustes={abrirAjustes}
+        />
+        <div className="folha" ref={corpo}>
+          <div className="primeira">
+            <h2>Qual é o seu período?</h2>
+            <Suspense fallback={null}>
+              <ImportarPeriodo />
+            </Suspense>
+            <button type="button" className="texto" onClick={editarGrade}>
+              Montar de outro jeito
+            </button>
+          </div>
+        </div>
+      </>
+    );
+
+  const palavra = livre
+    ? { antes: 'Férias', encerrado: 'Férias', feriado: 'Feriado', domingo: 'Domingo' }[livre.motivo]
+    : 'Sem aula';
+  const semAulaTexto = !livre
+    ? 'Seu saldo não muda.'
+    : livre.motivo === 'feriado'
+      ? `${livre.titulo.replace('Feriado: ', '')}. Seu saldo não muda.`
+      : livre.motivo === 'domingo'
+        ? 'Seu saldo não muda.'
+        : livre.texto;
+  const evento = eventos
+    .filter((e) => e.data >= hoje && e.tipo !== 'sem_aula')
+    .sort((a, b) => a.data.localeCompare(b.data))[0];
 
   return (
-    <div className="space-y-4">
-      <ResumoSemestre
-        todayStr={todayStr}
-        semestreConfig={semestreConfig}
-        statsList={statsList}
-        faltas={faltas}
-        mood={dayMood}
+    <>
+      <HeroiHoje
+        materiaId={topo?.materia.id ?? null}
+        valor={valor}
+        numero={c ? c.numero : palavra}
+        unidade={c?.unidade}
+        frase={c && topo ? `${c.frase}. ${topo.materia.nome}` : semAulaTexto}
+        humor={humor}
+        nivel={c?.fracao ?? 1}
+        onAjustes={abrirAjustes}
       />
-      {LEMBRETE_NOTURNO_ATIVO && (
-        <BannerNotificacoes
-          notificationPrefs={notificationPrefs}
-          onActivateNotifications={onActivateNotifications}
-        />
-      )}
-      {encerrado ? (
-        <ResultadoFinal statsList={statsList} />
-      ) : (
-      <AulasDoDia
-        proxima={proxima}
-        todayStr={todayStr}
-        selectedDayStr={selectedDayStr}
-        diaLivre={diaLivre}
-        aulasDoDia={aulasDoDia}
-        semestreConfig={semestreConfig}
-        comunidadeMap={comunidadeMap}
-        semAulaConsensoMap={semAulaConsensoMap}
-        avisosColetivos={avisosColetivos}
-        currentUserUid={currentUserUid}
-        onSelectDay={setSelectedDayStr}
-        onRecordFalta={onRecordFalta}
-        onDeleteFalta={onDeleteFalta}
-        onPublishAviso={onPublishAviso}
-      />
-      )}
-      <ProximasEntregas
-        todayStr={todayStr}
-        eventos={eventos}
-        onOpenAgenda={onOpenAgenda}
-        onOpenCalendario={onOpenCalendario}
-        onOpenCalendarioDate={onOpenCalendarioDate}
-      />
-      {!encerrado && (
-        <ResumoCotas
-          statsList={statsList}
-          faltas={faltas}
-          onOpenSimulador={onOpenSimulador}
-        />
-      )}
-      {TURMA_ATIVA && (
-      <AvisosTurma
-        todayStr={todayStr}
-        materias={materias}
-        faltas={faltas}
-        avisosColetivos={avisosColetivos}
-        comunidadeMap={comunidadeMap}
-        currentUserUid={currentUserUid}
-        userDisplayName={userDisplayName}
-        isAdmin={isAdmin}
-        onRecordFalta={onRecordFalta}
-        onPublishAviso={onPublishAviso}
-        onConfirmAviso={onConfirmAviso}
-        onDeleteAviso={onDeleteAviso}
-        onOpenCalendarioDate={onOpenCalendarioDate}
-        onOpenConfig={onOpenConfig}
-      />
-      )}
-      {!encerrado && (
-      <RadarSemana
-        todayStr={todayStr}
-        selectedDayStr={selectedDayStr}
-        semestreConfig={semestreConfig}
-        materias={materias}
-        faltas={faltas}
-        onSelectDay={setSelectedDayStr}
-        onOpenGradeSemanal={onOpenGradeSemanal}
-        onOpenAgenda={onOpenAgenda}
-        onOpenCalendario={onOpenCalendario}
-      />
-      )}
-    </div>
+      <div className="folha" ref={corpo}>
+        <div>
+          <FaixaDias dia={dia} onDia={irPara} />
+          {encerrado && aulas.length === 0 ? (
+            <ResultadoFinal />
+          ) : aulas.length > 0 ? (
+            <ListaAulas
+              ref={lista}
+              aulas={aulas}
+              data={dia}
+              aberta={foco?.materia.id ?? null}
+              onAbrir={setAberta}
+            />
+          ) : proxima && dia === hoje ? (
+            <div className="bloco">
+              <h2>Próxima aula</h2>
+              <button
+                type="button"
+                className="linha"
+                onClick={(e) => abrirMateria(proxima.aula.materia.id, e.currentTarget)}
+              >
+                <span>
+                  {proxima.aula.materia.nome}
+                  <span className="apoio">
+                    {[dataRelativa(proxima.data, hoje), hora(proxima.aula.inicio), proxima.aula.local]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </span>
+                </span>
+                <Icone nome="vai" />
+              </button>
+            </div>
+          ) : (
+            <p className="apoio" style={{ padding: '14px 0 20px' }}>
+              Nenhuma aula sua neste dia.
+            </p>
+          )}
+        </div>
+        <div className="pilha">
+          {!encerrado && <CartaoSemana resumo={resumo} foraDoTopo={topo?.materia.id} />}
+          {evento && (
+            <div className="bloco">
+              <h2>Próxima prova ou entrega</h2>
+              <button type="button" className="linha" onClick={() => abrirDia(evento.data)}>
+                <span>
+                  {tituloDoEvento(evento)}
+                  <span className="apoio">
+                    {[dataRelativa(evento.data, hoje), detalheDoEvento(evento)].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <Icone nome="vai" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      {cena && <CenaCritica situacao={cena.s} nome={cena.nome} onFim={() => setCena(null)} />}
+    </>
   );
 };

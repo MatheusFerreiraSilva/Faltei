@@ -6,7 +6,7 @@ Estados: **Aprovado** · **Proposto** · **Em andamento** · **Feito**. Só "Apr
 |---|---|---|---|
 | 0 | Skills e documentação em MD | Feito | `.claude/skills`, estes arquivos |
 | 1 | A2 Blindagem | Feito, aguardando merge | base estável, cálculo correto, CI |
-| 2 | **Plano flagship**, 14 protocolos | Aprovado; Fase A feita; Fase B começou pelo protótipo, que aguarda aprovação ([PROTOTIPO.md](PROTOTIPO.md)) | [protocolos/README.md](protocolos/README.md) |
+| 2 | **Plano flagship**, 14 protocolos | Aprovado; Fases A e B feitas; a próxima é a C | [protocolos/README.md](protocolos/README.md) |
 | 3 | E1 Wrapped | Proposto, para o fim de 2027.1 | aba e estúdio social |
 
 O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1 (9), C1 (10 e 11) e B2 (5 e 11). Os detalhes antigos foram incorporados lá.
@@ -18,7 +18,19 @@ O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1
 
 **Não testado:** conta real da UNIRIO e aparelhos físicos.
 
-**Proposto passar para a Fase B:** cores com nome, peças únicas e divisão dos arquivos grandes. O redesenho refaz essas mesmas telas; fazer antes seria trabalho dobrado.
+## Fase B — Bonito e claro (feita em 25/12/2026)
+**Feito:** desenho novo nas cinco abas, com o mascote no lugar do Cúmplice e nos ícones; registrar faltas de até três semanas atrás no Hoje; cartão e resumo da semana; página da matéria; simulador com veredito; semana desenhada; primeira grade em dois toques; animações completas ou desligadas; apresentação de 10 segundos; cena da matéria crítica; convite para instalar; tela gira; aviso de versão nova; atalhos F e Z.
+
+**Partes dos protocolos que ficaram de fora,** para decidir se valem a pena:
+| Protocolo | O que falta |
+|---|---|
+| 5 | Falta justificada no histórico e ajuste manual de regime especial |
+| 6 | Deslizar para trocar o mês; datas acadêmicas em cinza; arrastar evento no computador |
+| 7 | Arrastar para marcar uma viagem; "Qual o melhor dia?" |
+| 8 | Tocar em um horário vazio para adicionar matéria |
+| 12 | Texto do sistema a 200% não foi conferido |
+
+**Não testado:** iPhone e Android reais, som ouvido por uma pessoa, leitor de tela e conta real da UNIRIO.
 
 ## A2 — Blindagem
 - Corrigir instalação e gravar lockfile; CI com tipos, testes e build.

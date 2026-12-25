@@ -69,7 +69,7 @@ Conferido a cada envio:
 | | |
 |---|---|
 | **Cálculo** | 47 testes de limite, semestre, feriado, simulador e backup |
-| **Uso real** | 16 roteiros no navegador, de 360 a 1440 px, claro e escuro |
+| **Uso real** | 26 roteiros no navegador, de 360 a 1440 px, claro e escuro |
 | **Sem internet** | abre, registra e guarda a falta offline |
 | **Velocidade** | código da primeira tela travado em até 180 KB comprimidos |
 | **Isolamento** | regras do Firestore testadas no emulador oficial |

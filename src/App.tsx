@@ -1,465 +1,320 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import { CloudUpload } from 'lucide-react';
-import { BottomDock, TabKey } from './components/BottomDock';
-import { CumpliceIcon, CumpliceMood } from './components/CumpliceIcon';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Contexto, Navegacao, ProvedorApp } from './contexto';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { DetalheMateria, PaginaMateria } from './components/materia/PaginaMateria';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { TabHoje } from './components/TabHoje';
-import { TopBar } from './components/TopBar';
+import { useTela } from './hooks/useAgora';
 import { useFalteiStore } from './hooks/useFalteiStore';
-import { logoutUser } from './lib/nuvem';
-import {
-  calculateMateriaStats,
-  getDiaSemanaFromIso,
-  getWeekDatesIso,
-} from './utils/attendance';
-import { diaSemAula } from './utils/semestre';
-import { getSystemPrefersDark, resolveEffectiveTheme } from './utils/theme';
+import { usePWAInstall } from './hooks/usePWAInstall';
+import { pedeInstalacao } from './utils/instalacao';
+import { jaViuApresentacao } from './utils/apresentacao';
+import { calculateMateriaStats } from './utils/attendance';
+import { porUrgencia } from './utils/situacao';
+import { avisar, Avisos, desfazerUltimo } from './visual/Aviso';
+import { Gaveta } from './visual/Janela';
+import { Mascote } from './visual/Mascote';
+import { ABAS, Menu, TabKey } from './visual/Menu';
+import { cascata, escolherAnimacoes, parado, precisaPerguntar } from './visual/movimento';
 
-// Só a aba Hoje vem no pacote inicial; as demais telas baixam sob demanda.
-const AuthScreen = React.lazy(() =>
-  import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen }))
-);
-const MateriaDrawer = React.lazy(() =>
-  import('./components/MateriaDrawer').then((m) => ({ default: m.MateriaDrawer }))
-);
-const TabCalendario = React.lazy(() =>
-  import('./components/TabCalendario').then((m) => ({ default: m.TabCalendario }))
-);
-const TabGrade = React.lazy(() =>
-  import('./components/TabGrade').then((m) => ({ default: m.TabGrade }))
-);
-const TabMaterias = React.lazy(() =>
-  import('./components/TabMaterias').then((m) => ({ default: m.TabMaterias }))
-);
-const TabSimulador = React.lazy(() =>
-  import('./components/TabSimulador').then((m) => ({ default: m.TabSimulador }))
-);
-const ConfigModal = React.lazy(() => import('./components/ConfigModal'));
+// Só a aba Hoje vem no pacote inicial; o resto baixa quando é aberto.
+const PortaInstalacao = React.lazy(() => import('./components/PortaInstalacao'));
+const AuthScreen = React.lazy(() => import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })));
+const TabCalendario = React.lazy(() => import('./components/TabCalendario').then((m) => ({ default: m.TabCalendario })));
+const TabGrade = React.lazy(() => import('./components/TabGrade').then((m) => ({ default: m.TabGrade })));
+const TabMaterias = React.lazy(() => import('./components/TabMaterias').then((m) => ({ default: m.TabMaterias })));
+const TabSimulador = React.lazy(() => import('./components/TabSimulador').then((m) => ({ default: m.TabSimulador })));
+const Ajustes = React.lazy(() => import('./components/Ajustes'));
+const Apresentacao = React.lazy(() => import('./components/Apresentacao'));
+const DiaGaveta = React.lazy(() => import('./components/calendario/DiaGaveta').then((m) => ({ default: m.DiaGaveta })));
+const NovaProva = React.lazy(() => import('./components/calendario/NovaProva').then((m) => ({ default: m.NovaProva })));
+const EditarGrade = React.lazy(() => import('./components/grade/EditarGrade'));
 const FalteiWrappedModal = React.lazy(() => import('./components/FalteiWrappedModal'));
 
-function TelaCarregando() {
+const ehAba = (v: string | null | undefined): v is TabKey => ABAS.some(([k]) => k === v);
+
+const Carregando: React.FC<{ texto: string }> = ({ texto }) => (
+  <div className="carrega" role="status">
+    <Mascote humor="folga" />
+    <p>{texto}</p>
+  </div>
+);
+
+/** Entrada de cada aba: os itens chegam em sequência. */
+const Tela: React.FC<{ lado: number; children: React.ReactNode }> = ({ lado, children }) => {
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => cascata(el.current), []);
   return (
-    <div className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] flex items-center justify-center p-6">
-      <div className="text-center space-y-3">
-        <CumpliceIcon mood="seguro" size={56} className="mx-auto" />
-        <p className="text-2xl font-black tracking-tight text-[#0E1A59] dark:text-[#F8FAFC]">
-          Faltei<span className="text-[#EC1580]">.</span>
-        </p>
-        <p className="text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
-          Carregando sua grade...
-        </p>
-      </div>
+    <div className="tela" ref={el} style={{ '--lado': lado } as React.CSSProperties}>
+      {children}
     </div>
   );
-}
+};
 
-function FalteiAppShell() {
-  const store = useFalteiStore();
-  const [activeTab, setActiveTab] = useState<TabKey>('hoje');
-  const [drawerMateriaId, setDrawerMateriaId] = useState<string | null>(null);
-  const [configOpen, setConfigOpen] = useState(false);
-  const [wrappedOpen, setWrappedOpen] = useState(false);
-  const [migratingPreview, setMigratingPreview] = useState(false);
-  const [requestedCalDate, setRequestedCalDate] = useState<{
-    iso: string;
-    nonce: number;
-  } | null>(null);
-  const [requestedCalView, setRequestedCalView] = useState<{
-    mode: 'month' | 'weekly' | 'agenda';
-    nonce: number;
-  } | null>(null);
+type Janelas = 'ajustes' | 'grade' | 'retrospectiva' | 'apresentacao' | 'perguntar' | null;
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeTab]);
+function AppAberto({ store }: { store: Contexto['store'] }) {
+  const [aba, setAba] = useState<TabKey>('hoje');
+  const [lado, setLado] = useState(0);
+  const [pagina, setPagina] = useState<string | null>(null);
+  const [painel, setPainel] = useState<string | null>(null);
+  const [dia, setDia] = useState<string | null>(null);
+  const [prova, setProva] = useState<string | null>(null);
+  const [diasSimulados, setDiasSimulados] = useState<string[]>([]);
+  const [janela, setJanela] = useState<Janelas>(() => {
+    if (precisaPerguntar()) return 'perguntar';
+    return jaViuApresentacao() || parado() ? null : 'apresentacao';
+  });
+  const largo = useTela('(min-width: 1200px)');
+  const { materias, faltas, semestreConfig, todayStr } = store;
 
-  // Deep-linking via notification click (?tab=..., ?materiaId=... or SW postMessage)
-  useEffect(() => {
-    const validTabs: TabKey[] = ['hoje', 'calendario', 'materias', 'simulador', 'grade'];
-    const params = new URLSearchParams(window.location.search);
-    const paramTab = params.get('tab') as TabKey | null;
-    const paramMateriaId = params.get('materiaId');
-    if (paramTab && validTabs.includes(paramTab)) {
-      setActiveTab(paramTab);
-    }
-    if (paramMateriaId) {
-      setDrawerMateriaId(paramMateriaId);
-    }
-
-    if (!('serviceWorker' in navigator)) return;
-    const onSwMessage = (event: MessageEvent) => {
-      const msg = event.data as { type?: string; tab?: string; materiaId?: string } | undefined;
-      if (msg?.type === 'FALTEI_NAVIGATE') {
-        if (msg.tab && validTabs.includes(msg.tab as TabKey)) {
-          setActiveTab(msg.tab as TabKey);
-        }
-        if (msg.materiaId) {
-          setDrawerMateriaId(msg.materiaId);
-        }
-      }
+  const navegacao = useMemo<Navegacao>(() => {
+    const fecharTudo = () => {
+      setPagina(null);
+      setDia(null);
+      setProva(null);
+      setJanela(null);
     };
-    navigator.serviceWorker.addEventListener('message', onSwMessage);
-    return () => navigator.serviceWorker.removeEventListener('message', onSwMessage);
+    const ir = (nova: TabKey) => {
+      setAba((atual) => {
+        const n = (k: TabKey) => ABAS.findIndex(([x]) => x === k);
+        setLado(Math.sign(n(nova) - n(atual)));
+        return nova;
+      });
+      fecharTudo();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    return {
+      ir,
+      abrirMateria: (id, origem) => {
+        if (window.matchMedia('(min-width: 1200px)').matches) {
+          fecharTudo();
+          setPainel(id);
+          requestAnimationFrame(() => {
+            const p = document.querySelector<HTMLElement>('.lado');
+            p?.scrollTo(0, 0);
+            p?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+          });
+          return;
+        }
+        if (!origem || !document.startViewTransition || parado()) return setPagina(id);
+        // O cartão tocado vira a página da matéria.
+        origem.style.viewTransitionName = 'pagina';
+        document.startViewTransition(() => {
+          origem.style.viewTransitionName = '';
+          flushSync(() => setPagina(id));
+        });
+      },
+      abrirDia: setDia,
+      novaProva: (iso) => {
+        setDia(null);
+        setProva(iso ?? '');
+      },
+      simular: (dias) => {
+        setDiasSimulados(dias);
+        ir('simulador');
+      },
+      editarGrade: () => setJanela('grade'),
+      abrirAjustes: () => setJanela('ajustes'),
+    };
   }, []);
 
-  const statsList = useMemo(
-    () =>
-      store.materias.map((m) =>
-        calculateMateriaStats(m, store.faltas, store.semestreConfig, store.todayStr)
-      ),
-    [store.faltas, store.materias, store.semestreConfig, store.todayStr]
+  const fecharPagina = useCallback(() => {
+    const volta = () => document.querySelector<HTMLElement>(`.tela [data-materia="${pagina}"]`);
+    if (!document.startViewTransition || parado() || !volta()) return setPagina(null);
+    const t = document.startViewTransition(() => {
+      flushSync(() => setPagina(null));
+      const b = volta();
+      if (b) b.style.viewTransitionName = 'pagina';
+    });
+    void t.finished.finally(() => {
+      const b = volta();
+      if (b) b.style.viewTransitionName = '';
+    });
+  }, [pagina]);
+
+  // Endereço com ?tab= ou ?materiaId=, e o toque em uma notificação.
+  useEffect(() => {
+    const abrir = (tab?: string | null, materiaId?: string | null) => {
+      if (ehAba(tab)) navegacao.ir(tab);
+      if (materiaId) navegacao.abrirMateria(materiaId);
+    };
+    const p = new URLSearchParams(location.search);
+    if (ehAba(p.get('tab')) && p.get('tab') !== 'hoje') setAba(p.get('tab') as TabKey);
+    if (p.get('materiaId')) navegacao.abrirMateria(p.get('materiaId')!);
+    if (!('serviceWorker' in navigator)) return;
+    const ouvir = (e: MessageEvent) => {
+      const m = e.data as { type?: string; tab?: string; materiaId?: string } | undefined;
+      if (m?.type === 'FALTEI_NAVIGATE') abrir(m.tab, m.materiaId);
+    };
+    navigator.serviceWorker.addEventListener('message', ouvir);
+    return () => navigator.serviceWorker.removeEventListener('message', ouvir);
+  }, [navegacao]);
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || /INPUT|SELECT|TEXTAREA/.test(alvo.tagName)) return;
+      if (e.key === 'z') desfazerUltimo();
+      if (e.key === 'f' && !document.querySelector('dialog[open]'))
+        document.querySelector<HTMLElement>('main .aula.aberta .cheio[data-acao]')?.click();
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, []);
+
+  const stats = useMemo(
+    () => materias.map((m) => calculateMateriaStats(m, faltas, semestreConfig, todayStr)),
+    [faltas, materias, semestreConfig, todayStr]
   );
-
-  const drawerStats = useMemo(
-    () => statsList.find((s) => s.materia.id === drawerMateriaId) || null,
-    [drawerMateriaId, statsList]
-  );
-
-  const hasUnrecordedToday = useMemo(() => {
-    const dow = getDiaSemanaFromIso(store.todayStr);
-    if (diaSemAula(store.todayStr, store.semestreConfig)) {
-      return false;
-    }
-    const todayClasses = store.materias.filter((m) =>
-      m.horarios.some((h) => h.diaSemana === dow)
-    );
-    if (todayClasses.length === 0) return false;
-    return todayClasses.some(
-      (m) => !store.faltas.some((f) => f.materiaId === m.id && f.data === store.todayStr)
-    );
-  }, [store.faltas, store.materias, store.semestreConfig, store.todayStr]);
-
-  const criticalCount = useMemo(
-    () => statsList.filter((s) => s.zonaCriticaTerracota).length,
-    [statsList]
-  );
-
-  const globalMood: CumpliceMood = useMemo(() => {
-    if (statsList.some((s) => s.status === 'ESTOURADO' || s.status === 'CRÍTICO')) {
-      return 'critico';
-    }
-    if (statsList.some((s) => s.status === 'ATENÇÃO')) {
-      return 'atencao';
-    }
-    const weekSet = new Set(getWeekDatesIso(store.todayStr));
-    if (store.faltas.some((f) => f.tipo === 'programada' && weekSet.has(f.data))) {
-      return 'programado';
-    }
-    const dow = getDiaSemanaFromIso(store.todayStr);
-    const hasTodayClass =
-      !diaSemAula(store.todayStr, store.semestreConfig) &&
-      store.materias.some((m) => m.horarios.some((h) => h.diaSemana === dow));
-    if (store.materias.length > 0 && !hasTodayClass) {
-      return 'sem_aula';
-    }
-    return 'seguro';
-  }, [statsList, store.faltas, store.materias, store.semestreConfig, store.todayStr]);
-
-  const handleToggleTheme = () => {
-    const effective = resolveEffectiveTheme(store.themeMode, getSystemPrefersDark());
-    void store.setThemeMode(effective === 'dark' ? 'light' : 'dark');
-  };
-
-  if (!store.authReady && store.previewMode) {
-    return <TelaCarregando />;
-  }
-
-  if (!store.firebaseUser && !store.previewMode && !store.copiaVisivel) {
-    return (
-      <Suspense fallback={<TelaCarregando />}>
-        <AuthScreen
-          themeMode={store.themeMode}
-          onToggleTheme={handleToggleTheme}
-          onEnterPreview={store.enterPreviewMode}
-        />
-      </Suspense>
-    );
-  }
-
-  const resolvedDisplayName =
+  const existe = (id: string | null) => (id && materias.some((m) => m.id === id) ? id : null);
+  const noPainel = existe(painel) ?? porUrgencia(stats)[0]?.materia.id ?? null;
+  const focar = useCallback((id: string | null) => {
+    if (id) setPainel(id);
+  }, []);
+  const nome =
     store.userProfile?.displayName ||
     store.firebaseUser?.displayName ||
     store.firebaseUser?.email?.split('@')[0] ||
     'Estudante';
 
-  const isPreview = !store.firebaseUser && store.previewMode;
-
-  const handleTopAuthAction = async () => {
-    if (isPreview) {
-      store.exitPreviewMode();
-      return;
-    }
-    await logoutUser();
-  };
-
-  const handleOpenCalendarioDate = (isoDate: string) => {
-    setRequestedCalDate({ iso: isoDate, nonce: Date.now() });
-    setActiveTab('calendario');
-  };
-
-  const handleOpenGradeSemanal = () => {
-    setRequestedCalView({ mode: 'weekly', nonce: Date.now() });
-    setActiveTab('calendario');
-  };
-
-  const handleOpenAgenda = () => {
-    setRequestedCalView({ mode: 'agenda', nonce: Date.now() });
-    setActiveTab('calendario');
-  };
-
-  const handleQuickMigratePreview = async () => {
-    setMigratingPreview(true);
-    try {
-      await store.importPreviewDataToCloud();
-    } finally {
-      setMigratingPreview(false);
-    }
-  };
-
   return (
-    <div
-      // Só leitura até a conta abrir: um toque antes disso não teria onde ser salvo.
-      inert={!store.authReady}
-      className="min-h-screen bg-[#E6E9F0] dark:bg-[#060B26] text-[#0E1A59] dark:text-[#F8FAFC] transition-colors"
-    >
-      <OfflineIndicator />
-
-      <TopBar
-        displayName={resolvedDisplayName}
-        isPreviewMode={isPreview}
-        mood={globalMood}
-        themeMode={store.themeMode}
-        onToggleTheme={handleToggleTheme}
-        onOpenConfig={() => setConfigOpen(true)}
-        onAuthAction={handleTopAuthAction}
-      />
-
-      {!store.authReady && (
-        <p role="status" className="pt-3 text-center text-xs font-bold text-[#475569] dark:text-[#A5B4FC]">
-          Abrindo sua conta…
-        </p>
-      )}
-
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-4">
-        {!isPreview && store.hasLocalPreviewToMigrate && (
-          <section className="bento-card p-4 bg-[#FCE7F3]/50 dark:bg-[#EC1580]/15 border-[#EC1580]/40 dark:border-[#EC1580]/60 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <CloudUpload className="w-4 h-4 text-[#EC1580] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs font-bold text-[#0E1A59] dark:text-[#F8FAFC]">
-                Você tem disciplinas, faltas ou eventos salvos no preview local deste dispositivo.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={migratingPreview}
-                onClick={handleQuickMigratePreview}
-                className="min-h-[36px] px-3 rounded-xl bg-[#EC1580] text-white text-xs font-extrabold hover:bg-[#d11170] disabled:opacity-60 whitespace-nowrap"
-              >
-                {migratingPreview ? 'Sincronizando...' : 'Importar para minha conta'}
-              </button>
-              <button
-                type="button"
-                onClick={store.dismissLocalMigrationBanner}
-                className="min-h-[36px] px-3 rounded-xl bg-white dark:bg-[#142263] border border-[#CBD5E1] dark:border-[#24368A] text-xs font-bold text-[#475569] dark:text-[#A5B4FC] hover:text-[#0E1A59] dark:hover:text-[#F8FAFC]"
-              >
-                Ignorar
-              </button>
-            </div>
-          </section>
+    <ProvedorApp store={store} stats={stats} navegacao={navegacao}>
+      {/* Só leitura até a conta abrir: um toque antes disso não teria onde ser salvo. */}
+      <div inert={!store.authReady}>
+        <OfflineIndicator />
+        <Menu aba={aba} onIr={navegacao.ir} />
+        <main>
+          {!store.authReady && (
+            <p role="status" className="faixaTopo">
+              Abrindo sua conta…
+            </p>
+          )}
+          {store.firebaseUser && store.hasLocalPreviewToMigrate && <LevarParaConta store={store} />}
+          {store.loadingData ? (
+            <Carregando texto="Abrindo suas matérias…" />
+          ) : (
+            <Suspense fallback={<Carregando texto="Carregando..." />}>
+              <Tela key={aba} lado={lado}>
+                {aba === 'hoje' && <TabHoje onFoco={focar} />}
+                {aba === 'calendario' && <TabCalendario />}
+                {aba === 'materias' && <TabMaterias onRetrospectiva={() => setJanela('retrospectiva')} />}
+                {aba === 'simulador' && <TabSimulador dias={diasSimulados} onDias={setDiasSimulados} />}
+                {aba === 'grade' && <TabGrade />}
+              </Tela>
+            </Suspense>
+          )}
+        </main>
+        {largo && noPainel && (
+          <aside className="lado" aria-label="Matéria em foco">
+            <DetalheMateria key={noPainel} id={noPainel} onFechar={() => setPainel(null)} />
+          </aside>
         )}
+      </div>
 
-        {store.loadingData ? (
-          <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
-            Sincronizando disciplinas e registros...
-          </div>
-        ) : (
-          <Suspense
-            fallback={
-              <div className="bento-card p-8 text-center text-xs font-semibold text-[#475569] dark:text-[#A5B4FC]">
-                Carregando...
-              </div>
-            }
-          >
-            {activeTab === 'hoje' && (
-              <TabHoje
-                todayStr={store.todayStr}
-                semestreConfig={store.semestreConfig}
-                catalogo={store.catalogo}
-                materias={store.materias}
-                statsList={statsList}
-                faltas={store.faltas}
-                eventos={store.eventos}
-                comunidadeMap={store.comunidadeMap}
-                semAulaConsensoMap={store.semAulaConsensoMap}
-                avisosColetivos={store.avisosColetivos}
-                currentUserUid={store.firebaseUser?.uid || 'local_preview'}
-                userDisplayName={resolvedDisplayName}
-                isAdmin={store.isAdmin}
-                heroMood={globalMood}
-                notificationPrefs={store.notificationPrefs}
-                onActivateNotifications={() => store.updateNotificationPrefs({ ativo: true })}
-                onRecordFalta={store.recordFalta}
-                onDeleteFalta={store.deleteFalta}
-                onImportPeriodo={store.importPeriodo}
-                onPublishAviso={store.publishAvisoColetivo}
-                onConfirmAviso={store.confirmAvisoColetivo}
-                onDeleteAviso={store.deleteAvisoColetivo}
-                onOpenCalendario={() => {
-                  setRequestedCalView({ mode: 'month', nonce: Date.now() });
-                  setActiveTab('calendario');
-                }}
-                onOpenGradeSemanal={handleOpenGradeSemanal}
-                onOpenAgenda={handleOpenAgenda}
-                onOpenCalendarioDate={handleOpenCalendarioDate}
-                onOpenSimulador={() => setActiveTab('simulador')}
-                onOpenGrade={() => setActiveTab('grade')}
-                onOpenConfig={() => setConfigOpen(true)}
-              />
-            )}
-
-            {activeTab === 'calendario' && (
-              <TabCalendario
-                todayStr={store.todayStr}
-                semestreConfig={store.semestreConfig}
-                materias={store.materias}
-                faltas={store.faltas}
-                eventos={store.eventos}
-                comunidadeMap={store.comunidadeMap}
-                semAulaConsensoMap={store.semAulaConsensoMap}
-                avisosColetivos={store.avisosColetivos}
-                requestedDate={requestedCalDate}
-                requestedView={requestedCalView}
-                currentUserUid={store.firebaseUser?.uid || 'local_preview'}
-                isAdmin={store.isAdmin}
-                onAddEvento={store.addEvento}
-                onDeleteEvento={store.deleteEvento}
-                onPublishAviso={store.publishAvisoColetivo}
-                onConfirmAviso={store.confirmAvisoColetivo}
-                onDeleteAviso={store.deleteAvisoColetivo}
-                onRecordFalta={store.recordFalta}
-                onDeleteFalta={store.deleteFalta}
-                onOpenGrade={() => setActiveTab('grade')}
-              />
-            )}
-
-            {activeTab === 'materias' && (
-              <TabMaterias
-                statsList={statsList}
-                comunidadeMap={store.comunidadeMap}
-                onSelectMateria={(id) => setDrawerMateriaId(id)}
-                onOpenGrade={() => setActiveTab('grade')}
-                onOpenWrapped={() => setWrappedOpen(true)}
-              />
-            )}
-
-            {activeTab === 'simulador' && (
-              <TabSimulador
-                todayStr={store.todayStr}
-                semestreConfig={store.semestreConfig}
-                materias={store.materias}
-                faltas={store.faltas}
-                onBulkProgramFaltas={store.bulkProgramFaltas}
-                onOpenGrade={() => setActiveTab('grade')}
-              />
-            )}
-
-            {activeTab === 'grade' && (
-              <TabGrade
-                todayStr={store.todayStr}
-                isAdmin={store.isAdmin}
-                isPreviewMode={isPreview}
-                userProfile={store.userProfile}
-                semestreConfig={store.semestreConfig}
-                catalogo={store.catalogo}
-                materias={store.materias}
-                comunidadeMap={store.comunidadeMap}
-                onImportPeriodo={store.importPeriodo}
-                onAddMateria={store.addMateria}
-                onDeleteMateria={store.deleteMateria}
-                onSelectMateria={(id) => setDrawerMateriaId(id)}
-                onOpenConfig={() => setConfigOpen(true)}
-                onOpenGradeSemanal={handleOpenGradeSemanal}
-                onUpdateSemestreConfig={store.updateSemestreConfig}
-                onPublishCatalogUpdate={store.publishCatalogUpdate}
-              />
-            )}
-          </Suspense>
-        )}
-      </main>
-
-      <BottomDock
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
-        hasUnrecordedToday={hasUnrecordedToday}
-        criticalCount={criticalCount}
-      />
-
+      {!largo && existe(pagina) && <PaginaMateria id={pagina!} onFechar={fecharPagina} />}
       <Suspense fallback={null}>
-        {drawerStats && (
-          <MateriaDrawer
-            stats={drawerStats}
-            faltas={store.faltas}
-            comunidadeMap={store.comunidadeMap}
-            semestreConfig={store.semestreConfig}
-            todayStr={store.todayStr}
-            onClose={() => setDrawerMateriaId(null)}
-            onUpdateFaltaTipo={store.updateFaltaTipo}
-            onDeleteFalta={store.deleteFalta}
-            onRecordFalta={store.recordFalta}
-            onUpdateMateria={store.updateMateria}
-            onDeleteMateria={store.deleteMateria}
-          />
+        {dia && <DiaGaveta data={dia} onFechar={() => setDia(null)} />}
+        {prova !== null && <NovaProva data={prova || todayStr} onFechar={() => setProva(null)} />}
+        {janela === 'grade' && <EditarGrade onFechar={() => setJanela(null)} />}
+        {janela === 'ajustes' && (
+          <Ajustes onFechar={() => setJanela(null)} onRever={() => setJanela('apresentacao')} />
         )}
-
-        {configOpen && (
-          <ConfigModal
-            open={configOpen}
-            onClose={() => setConfigOpen(false)}
-            userProfile={store.userProfile}
-            isPreviewMode={isPreview}
-            isAdmin={store.isAdmin}
-            semestreConfig={store.semestreConfig}
-            materias={store.materias}
-            materiasAnteriores={store.materiasAnteriores}
-            tudo={store.tudo}
-            todayStr={store.todayStr}
-            themeMode={store.themeMode}
-            onChangeTheme={store.setThemeMode}
-            notificationPrefs={store.notificationPrefs}
-            hasLocalPreviewToMigrate={store.hasLocalPreviewToMigrate}
-            onSavePreferences={store.updateUserPreferences}
-            onUpdateNotificationPrefs={store.updateNotificationPrefs}
-            onTestNotification={store.testCumpliceNotification}
-            onImportBackupJson={store.importBackupJson}
-            onApplyPercentualAll={store.applyDefaultPercentualAll}
-            onImportPreviewToCloud={store.importPreviewDataToCloud}
-            onDismissMigrationBanner={store.dismissLocalMigrationBanner}
-            onAuthAction={handleTopAuthAction}
-            onOpenGrade={() => setActiveTab('grade')}
-          />
-        )}
-
-        {wrappedOpen && (
+        {janela === 'apresentacao' && <Apresentacao onFim={() => setJanela(null)} />}
+        {janela === 'retrospectiva' && (
           <FalteiWrappedModal
-            open={wrappedOpen}
-            onClose={() => setWrappedOpen(false)}
-            displayName={resolvedDisplayName}
-            semestreConfig={store.semestreConfig}
-            statsList={statsList}
-            faltas={store.faltas}
+            open
+            onClose={() => setJanela(null)}
+            displayName={nome}
+            semestreConfig={semestreConfig}
+            statsList={stats}
+            faltas={faltas}
           />
         )}
       </Suspense>
-    </div>
+      {janela === 'perguntar' && (
+        <PerguntaAnimacoes onEscolher={(sim) => setJanela(sim && !jaViuApresentacao() ? 'apresentacao' : null)} />
+      )}
+      <Avisos />
+    </ProvedorApp>
   );
+}
+
+const PerguntaAnimacoes: React.FC<{ onEscolher: (sim: boolean) => void }> = ({ onEscolher }) => {
+  const escolher = (sim: boolean) => {
+    escolherAnimacoes(sim ? 'sim' : 'nao');
+    onEscolher(sim);
+  };
+  return (
+    <Gaveta titulo="Quer ver as animações?" onFechar={() => escolher(false)}>
+      <p style={{ margin: '8px 0 18px' }}>
+        Seu aparelho está com as animações desligadas, então o Faltei abriu parado. Dá para mudar depois em Ajustes.
+      </p>
+      <div className="pares">
+        <button type="button" className="cheio" onClick={() => escolher(true)}>
+          Ativar animações
+        </button>
+        <button type="button" className="contorno" onClick={() => escolher(false)}>
+          Deixar parado
+        </button>
+      </div>
+    </Gaveta>
+  );
+};
+
+const LevarParaConta: React.FC<{ store: Contexto['store'] }> = ({ store }) => {
+  const [levando, setLevando] = useState(false);
+  return (
+    <section className="faixaTopo">
+      <p>Você tem matérias e faltas de antes de entrar. Quer levar para a sua conta?</p>
+      <div className="setas">
+        <button type="button" className="texto" onClick={store.dismissLocalMigrationBanner}>
+          Agora não
+        </button>
+        <button
+          type="button"
+          className="texto"
+          disabled={levando}
+          onClick={() => {
+            setLevando(true);
+            store
+              .importPreviewDataToCloud()
+              .then(() => avisar('Tudo na sua conta'))
+              .catch(() => avisar('Não deu para levar. Tente de novo.'))
+              .finally(() => setLevando(false));
+          }}
+        >
+          Levar
+        </button>
+      </div>
+    </section>
+  );
+};
+
+function Faltei() {
+  const store = useFalteiStore();
+  const { isInstalled } = usePWAInstall();
+  const [porta, setPorta] = useState(() => !isInstalled && pedeInstalacao());
+  if (!store.authReady && store.previewMode) return <Carregando texto="Abrindo suas matérias…" />;
+  if (!store.firebaseUser && !store.previewMode && !store.copiaVisivel) {
+    return (
+      <Suspense fallback={<Carregando texto="Abrindo o Faltei…" />}>
+        {porta ? (
+          <PortaInstalacao onContinuar={() => setPorta(false)} />
+        ) : (
+          <AuthScreen onEnterPreview={store.enterPreviewMode} />
+        )}
+      </Suspense>
+    );
+  }
+  return <AppAberto store={store} />;
 }
 
 export default function App() {
   return (
     <ErrorBoundary>
-      <FalteiAppShell />
+      <Faltei />
     </ErrorBoundary>
   );
 }

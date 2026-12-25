@@ -14,7 +14,7 @@ Todo o contexto do projeto mora aqui, separado por assunto. Antes de trabalhar e
 | **Aparelhos** | `protocolos/12-aparelhos.md` | iPhone, Android, tablet, computador, instalação |
 | **Cenas dentro do app** | `protocolos/13-cenas.md` | Gatilhos, duração e frequência |
 | **Referências** | `referencias/README.md` | O que aproveitar de cada imagem e vídeo |
-| **Protótipo da Fase B** | `PROTOTIPO.md` | O que mostra, medidas e pontos a aprovar |
+| **Protótipo da Fase B** | `PROTOTIPO.md` | Por que o desenho é assim; aprovado e construído |
 | **Animações** | `MOTION.md` | Tempos, curvas, limites e receitas em JavaScript |
 | **Abertura e som** | `ABERTURA.md` | Roteiro, narração, voz, música e efeitos |
 | **Front-end e arquitetura** | `ARQUITETURA.md` | Módulos, stores, telas, débitos |

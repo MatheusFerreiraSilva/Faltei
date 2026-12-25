@@ -15,15 +15,14 @@ const navegador = await chromium.launch(
 
 const abrirRegra = async (page) => {
   await page.getByRole('button', { name: /Práticas Integradoras IV/ }).click();
-  await page.getByRole('button', { name: /regra/i }).first().click();
-  await page.getByText('Número de faltas').click();
-  await page.getByText('Como contar as faltas?').evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await page.getByRole('button', { name: 'Mudar a regra' }).click();
+  await page.getByText('Por número de faltas').click();
 };
 const TELAS = [
   ['hoje', 'hoje'],
   ['materias', 'materias'],
   ['regra', 'materias', abrirRegra],
-  ['simulador', 'simulador', (p) => p.getByRole('button', { name: /Emenda/ }).click()],
+  ['simulador', 'simulador', (p) => p.getByRole('button', { name: 'Emendar o feriado' }).click()],
 ];
 
 async function fotografar([nome, aba, acao], colorScheme) {
@@ -37,12 +36,16 @@ async function fotografar([nome, aba, acao], colorScheme) {
     timezoneId: 'America/Sao_Paulo',
   });
   const page = await contexto.newPage();
+  await page.addInitScript(() => {
+    localStorage.setItem('faltei_apresentacao', 'vista');
+    localStorage.setItem('faltei_animacoes', 'sim');
+  });
   await page.clock.install({ time: new Date('2026-11-18T10:00:00-03:00') });
   await page.goto(`http://localhost:4174/?autostart=1&tab=${aba}`);
   await page.getByRole('navigation').first().waitFor();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1500);
   await acao?.(page);
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1500);
   const tela = (await page.screenshot()).toString('base64');
   await page.goto('about:blank');
   // Cantos arredondados com fundo transparente, para servir aos dois temas do GitHub.
@@ -55,7 +58,8 @@ async function fotografar([nome, aba, acao], colorScheme) {
   });
   await contexto.close();
 }
-for (const tema of ['light', 'dark']) await Promise.all(TELAS.map((t) => fotografar(t, tema)));
+for (const tema of ['light', 'dark']) for (let i = 0; i < TELAS.length; i += 2)
+    await Promise.all(TELAS.slice(i, i + 2).map((t) => fotografar(t, tema)));
 
 const capa = await navegador.newPage({ viewport: { width: 1600, height: 860 }, deviceScaleFactor: 1.25 });
 await capa.setContent(`<style>

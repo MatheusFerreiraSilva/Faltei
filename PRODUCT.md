@@ -24,7 +24,7 @@ O app é apoio à decisão. O registro oficial de frequência é o da universida
 
 ## Brand Commitments
 - Nome: "Faltei", com F maiúsculo. No logotipo, com ponto magenta.
-- Mascote: o Cúmplice (`CumpliceIcon.tsx`), com 5 humores: seguro, programado, atenção, crítico, sem aula.
+- Mascote: o bot azul com barbatana (`docs/MASCOTE.md`), com 5 humores: seguro, programado, atenção, crítico, sem aula.
 - Paleta da UNIRIO já presente no app (azul-marinho e magenta).
 - Voz: cúmplice e bem-humorada. A piada nunca esconde o número nem suaviza um risco real.
 

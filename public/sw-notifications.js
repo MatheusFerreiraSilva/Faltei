@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-// Service Worker extension for Faltei ("Plantão Noturno do Cúmplice")
+// Service Worker extension for Faltei: mostra as notificações e abre a aba certa
 
 self.addEventListener('push', (event) => {
   let title = 'Faltei';

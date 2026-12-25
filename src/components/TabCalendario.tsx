@@ -1,249 +1,191 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AvisoColetivo,
-  DisciplinaComunidade,
-  SemAulaConsenso,
-  SemestreConfig,
-  UserEvento,
-  UserEventoTipo,
-  UserFalta,
-  UserMateria,
-} from '../types/domain';
-import {
-  CalendarFilterMode,
-  buildCalendarMonthCells,
-  countMonthSummary,
-  parseYearMonthFromIso,
-  shiftYearMonth,
-} from '../utils/calendar';
-import { AcaoAdicionarEvento, AcaoPublicarAviso, AcaoRegistrarFalta } from './tabActions';
-import { CabecalhoCalendario, ViewMode } from './calendario/CabecalhoCalendario';
-import { useFollowToday } from '../hooks/useTodayStr';
-import { CondensedAgendaView } from './CondensedAgendaView';
-import { WeeklyScheduleView } from './WeeklyScheduleView';
-import { useEventoForm } from './calendario/useEventoForm';
-import { DiaSelecionado } from './calendario/DiaSelecionado';
-import { GradeMensal } from './calendario/GradeMensal';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useApp } from '../contexto';
+import { addDaysIso, getDiaSemanaFromIso } from '../utils/attendance';
+import { detalheDoEvento, gastaSaldo, tituloDoEvento } from '../utils/aulas';
+import { dataCurta, dataLonga, dataRelativa, faixaDeDias, maiuscula, numeroDoDia } from '../utils/datas';
+import { Icone } from '../visual/Icone';
+import { anima, cascata } from '../visual/movimento';
 
-interface TabCalendarioProps {
-  todayStr: string;
-  semestreConfig: SemestreConfig;
-  materias: UserMateria[];
-  faltas: UserFalta[];
-  eventos: UserEvento[];
-  comunidadeMap: Record<string, DisciplinaComunidade>;
-  semAulaConsensoMap: Record<string, SemAulaConsenso>;
-  avisosColetivos: AvisoColetivo[];
-  requestedDate?: { iso: string; nonce: number } | null;
-  requestedView?: { mode: ViewMode; nonce: number } | null;
-  currentUserUid: string;
-  isAdmin: boolean;
-  onAddEvento: AcaoAdicionarEvento;
-  onDeleteEvento: (eventoId: string) => Promise<void>;
-  onPublishAviso: AcaoPublicarAviso;
-  onConfirmAviso: (avisoId: string) => Promise<void>;
-  onDeleteAviso: (avisoId: string) => Promise<void>;
-  onRecordFalta: AcaoRegistrarFalta;
-  onDeleteFalta: (faltaId: string) => Promise<void>;
-  onOpenGrade: () => void;
-}
+const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const mudaMes = (mes: string, n: number) => {
+  const [a, m] = mes.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7);
+};
 
-export const TabCalendario: React.FC<TabCalendarioProps> = ({
-  todayStr,
-  semestreConfig,
-  materias,
-  faltas,
-  eventos,
-  comunidadeMap,
-  semAulaConsensoMap,
-  avisosColetivos,
-  requestedDate,
-  requestedView,
-  currentUserUid,
-  isAdmin,
-  onAddEvento,
-  onDeleteEvento,
-  onPublishAviso,
-  onConfirmAviso,
-  onDeleteAviso,
-  onRecordFalta,
-  onDeleteFalta,
-  onOpenGrade,
-}) => {
-  const initialYm = useMemo(() => parseYearMonthFromIso(todayStr), [todayStr]);
-  const [viewMode, setViewMode] = useState<ViewMode>('month');
-  const [viewYear, setViewYear] = useState<number>(initialYm.year);
-  const [viewMonth, setViewMonth] = useState<number>(initialYm.monthIndex0);
-  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-  const [activeFilter, setActiveFilter] = useState<CalendarFilterMode>('all');
-  useFollowToday(todayStr, setSelectedDate);
+export const TabCalendario: React.FC = () => {
+  const { store, abrirDia, novaProva } = useApp();
+  const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
+  const [mes, setMes] = useState(hoje.slice(0, 7));
+  const [lista, setLista] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+  const toque = useRef<[number, number] | null>(null);
 
-  const form = useEventoForm({ data: selectedDate, materias, onAddEvento, onPublishAviso });
-
-  const detailRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!requestedDate?.iso) return;
-    setSelectedDate(requestedDate.iso);
-    const ym = parseYearMonthFromIso(requestedDate.iso);
-    setViewYear(ym.year);
-    setViewMonth(ym.monthIndex0);
-  }, [requestedDate]);
-
-  useEffect(() => {
-    if (!requestedView?.mode) return;
-    setViewMode(requestedView.mode);
-  }, [requestedView]);
-
-  const cells = useMemo(
-    () =>
-      buildCalendarMonthCells({
-        year: viewYear,
-        monthIndex0: viewMonth,
-        todayStr,
-        semestreConfig,
-        materias,
-        faltas,
-        eventos,
-        avisosColetivos,
-        semAulaConsensoMap,
-        activeFilter,
-      }),
-    [
-      activeFilter,
-      avisosColetivos,
-      eventos,
-      faltas,
-      materias,
-      semAulaConsensoMap,
-      semestreConfig,
-      todayStr,
-      viewMonth,
-      viewYear,
-    ]
-  );
-
-  const monthSummary = useMemo(() => countMonthSummary(cells), [cells]);
-
-  const selectedCell = useMemo(
-    () => cells.find((c) => c.isoDate === selectedDate) || cells.find((c) => c.isToday) || cells[0],
-    [cells, selectedDate]
-  );
-
-  const handleShiftMonth = (delta: number) => {
-    const next = shiftYearMonth(viewYear, viewMonth, delta);
-    setViewYear(next.year);
-    setViewMonth(next.monthIndex0);
-  };
-
-  const handleJumpToday = () => {
-    const ym = parseYearMonthFromIso(todayStr);
-    setViewYear(ym.year);
-    setViewMonth(ym.monthIndex0);
-    setSelectedDate(todayStr);
-  };
-
-  const handleSelectDay = (isoDate: string) => {
-    setSelectedDate(isoDate);
-    const ym = parseYearMonthFromIso(isoDate);
-    if (ym.year !== viewYear || ym.monthIndex0 !== viewMonth) {
-      setViewYear(ym.year);
-      setViewMonth(ym.monthIndex0);
+  const primeira = useRef(true);
+  useLayoutEffect(() => {
+    if (primeira.current) {
+      primeira.current = false;
+      return;
     }
+    cascata(raiz.current);
+  }, [lista]);
+
+  const virar = (n: number) => {
+    setMes((m) => mudaMes(m, n));
+    requestAnimationFrame(() =>
+      raiz.current?.querySelectorAll('h1,.mes,[data-itens]').forEach((e) =>
+        anima(e, [{ opacity: 0, transform: `translateX(${n * 70}px)` }, { opacity: 1, transform: 'none' }], {
+          duration: 440,
+        })
+      )
+    );
   };
 
-  const handleOpenCreateForm = (presetTipo?: UserEventoTipo) => {
-    form.openForm(presetTipo);
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-      setTimeout(() => {
-        detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
-  };
+  const feriados = useMemo(() => new Map(semestre.feriados.map((f) => [f.data, f.nome])), [semestre]);
+  const dias = useMemo(() => {
+    const primeiro = `${mes}-01`;
+    const antes = getDiaSemanaFromIso(primeiro);
+    const total = numeroDoDia(addDaysIso(`${mudaMes(mes, 1)}-01`, -1));
+    return faixaDeDias(addDaysIso(primeiro, -antes), Math.ceil((antes + total) / 7) * 7);
+  }, [mes]);
+  const nomeDaMateria = (id: string) => materias.find((m) => m.id === id)?.nome ?? '';
+  const itens = [
+    ...eventos.map((e) => ({ id: e.id, data: e.data, texto: tituloDoEvento(e), mais: detalheDoEvento(e) })),
+    ...faltas.map((f) => ({
+      id: f.id,
+      data: f.data,
+      texto: `${{ falta: 'Falta em', programada: 'Falta marcada em', sem_aula: 'Sem aula de' }[f.tipo]} ${nomeDaMateria(f.materiaId)}`,
+      mais: '',
+    })),
+    ...semestre.feriados.map((f) => ({ id: f.data, data: f.data, texto: f.nome, mais: 'Feriado' })),
+  ]
+    .filter((i) => i.data.startsWith(mes))
+    .sort((a, b) => a.data.localeCompare(b.data));
+  const aSeguir = eventos
+    .filter((e) => e.data >= hoje && e.tipo !== 'sem_aula')
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .slice(0, 3);
+  const nome = maiuscula(dataLonga(`${mes}-01`).split(' de ')[1]);
+  const ano = mes.slice(0, 4);
 
   return (
-    <div className="space-y-4">
-      <CabecalhoCalendario
-        viewMode={viewMode}
-        viewYear={viewYear}
-        viewMonth={viewMonth}
-        activeFilter={activeFilter}
-        monthSummary={monthSummary}
-        onChangeViewMode={setViewMode}
-        onChangeFilter={setActiveFilter}
-        onShiftMonth={handleShiftMonth}
-        onJumpToday={handleJumpToday}
-        onNewEvento={() => handleOpenCreateForm()}
-      />
-
-      {viewMode === 'agenda' ? (
-        <CondensedAgendaView
-          todayStr={todayStr}
-          semestreConfig={semestreConfig}
-          materias={materias}
-          faltas={faltas}
-          eventos={eventos}
-          avisosColetivos={avisosColetivos}
-          currentUserUid={currentUserUid}
-          isAdmin={isAdmin}
-          onAddEvento={onAddEvento}
-          onDeleteEvento={onDeleteEvento}
-          onPublishAviso={onPublishAviso}
-          onConfirmAviso={onConfirmAviso}
-          onDeleteAviso={onDeleteAviso}
-          onOpenDateInMonth={(iso) => {
-            handleSelectDay(iso);
-            setViewMode('month');
-          }}
-        />
-      ) : viewMode === 'weekly' ? (
-        <WeeklyScheduleView
-          todayStr={todayStr}
-          semestreConfig={semestreConfig}
-          materias={materias}
-          faltas={faltas}
-          eventos={eventos}
-          comunidadeMap={comunidadeMap}
-          semAulaConsensoMap={semAulaConsensoMap}
-          avisosColetivos={avisosColetivos}
-          requestedDate={requestedDate}
-          onRecordFalta={onRecordFalta}
-          onDeleteFalta={onDeleteFalta}
-          onAddEvento={onAddEvento}
-          onOpenGrade={onOpenGrade}
-        />
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1.72fr_1fr] gap-4 items-start">
-          <GradeMensal
-            cells={cells}
-            selectedDate={selectedDate}
-            onSelectDay={handleSelectDay}
-          />
-          <DiaSelecionado
-            sectionRef={detailRef}
-            todayStr={todayStr}
-            selectedDate={selectedDate}
-            selectedCell={selectedCell}
-            form={form}
-            semestreConfig={semestreConfig}
-            materias={materias}
-            faltas={faltas}
-            eventos={eventos}
-            comunidadeMap={comunidadeMap}
-            semAulaConsensoMap={semAulaConsensoMap}
-            avisosColetivos={avisosColetivos}
-            currentUserUid={currentUserUid}
-            isAdmin={isAdmin}
-            onNewEvento={handleOpenCreateForm}
-            onAddEvento={onAddEvento}
-            onDeleteEvento={onDeleteEvento}
-            onConfirmAviso={onConfirmAviso}
-            onDeleteAviso={onDeleteAviso}
-            onRecordFalta={onRecordFalta}
-            onDeleteFalta={onDeleteFalta}
-            onOpenGrade={onOpenGrade}
-          />
+    <div
+      className="pag"
+      ref={raiz}
+      onTouchStart={(e) => (toque.current = [e.touches[0].clientX, e.touches[0].clientY])}
+      onTouchEnd={(e) => {
+        if (!toque.current || document.querySelector('dialog[open]')) return;
+        const dx = e.changedTouches[0].clientX - toque.current[0];
+        const dy = e.changedTouches[0].clientY - toque.current[1];
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) virar(dx < 0 ? 1 : -1);
+      }}
+    >
+      <header>
+        <h1 aria-live="polite">{ano === hoje.slice(0, 4) ? nome : `${nome} de ${ano}`}</h1>
+        <div className="setas">
+          {mes !== hoje.slice(0, 7) && (
+            <button type="button" className="texto" onClick={() => {
+                virar(hoje.slice(0, 7) > mes ? 1 : -1);
+                setMes(hoje.slice(0, 7));
+              }}>
+              Hoje
+            </button>
+          )}
+          <button type="button" className="redondo" aria-label="Mês anterior" onClick={() => virar(-1)}>
+            <Icone nome="volta" />
+          </button>
+          <button type="button" className="redondo" aria-label="Próximo mês" onClick={() => virar(1)}>
+            <Icone nome="vai" />
+          </button>
         </div>
+      </header>
+
+      {lista ? (
+        <div className="painel" data-itens>
+          {itens.map((i) => (
+            <button key={i.id} type="button" className="linha" onClick={() => abrirDia(i.data)}>
+              <span>
+                {i.texto}
+                <span className="apoio">{[maiuscula(dataCurta(i.data)), i.mais].filter(Boolean).join(' · ')}</span>
+              </span>
+              <Icone nome="vai" />
+            </button>
+          ))}
+          {itens.length === 0 && <p style={{ padding: '20px 0' }}>Nada marcado neste mês.</p>}
+        </div>
+      ) : (
+        <div className="mes">
+          {LETRAS.map((l, i) => (
+            <span key={i} aria-hidden="true">
+              {l}
+            </span>
+          ))}
+          {dias.map((d) => {
+            const provas = eventos.some((e) => e.data === d && e.tipo !== 'sem_aula');
+            const regs = faltas.filter((f) => f.data === d);
+            const gastos = regs.filter(gastaSaldo);
+            const so = gastos.length > 0 && gastos.every((f) => f.tipo === 'programada');
+            const rotulo = [
+              dataLonga(d).split(', ')[1],
+              feriados.has(d) && 'feriado',
+              provas && 'prova ou entrega',
+              gastos.length > 0 && (so ? 'falta marcada' : 'falta'),
+            ].filter(Boolean);
+            return (
+              <button
+                key={d}
+                type="button"
+                className={`dia ${d.startsWith(mes) ? '' : 'fora'} ${feriados.has(d) ? 'feriado' : ''} ${d === hoje ? 'hojeD' : ''}`}
+                aria-label={rotulo.join(', ')}
+                aria-current={d === hoje ? 'date' : undefined}
+                onClick={() => abrirDia(d)}
+              >
+                {numeroDoDia(d)}
+                <u>
+                  {provas && <i />}
+                  {gastos.length > 0 && <i className={`g ${so ? 'p' : ''}`} />}
+                </u>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="diaVisto" style={{ marginTop: 16 }}>
+        <div className="seg" style={{ background: 'var(--folha)' }}>
+          <button type="button" aria-pressed={!lista} onClick={() => setLista(false)}>
+            Mês
+          </button>
+          <button type="button" aria-pressed={lista} onClick={() => setLista(true)}>
+            Lista
+          </button>
+        </div>
+        <button type="button" className="contorno" onClick={() => novaProva(hoje)}>
+          Adicionar
+        </button>
+      </div>
+
+      {!lista && (
+        <>
+          <h2 style={{ margin: '22px 0 8px' }}>A seguir</h2>
+          <div className="painel">
+            {aSeguir.map((e) => (
+              <button key={e.id} type="button" className="linha" onClick={() => abrirDia(e.data)}>
+                <span>
+                  {tituloDoEvento(e)}
+                  <span className="apoio">
+                    {[dataRelativa(e.data, hoje), detalheDoEvento(e)].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <Icone nome="vai" />
+              </button>
+            ))}
+            {aSeguir.length === 0 && (
+              <p className="apoio" style={{ padding: '14px 0' }}>
+                Nenhuma prova ou entrega marcada.
+              </p>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

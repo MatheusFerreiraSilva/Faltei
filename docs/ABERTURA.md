@@ -5,6 +5,9 @@ A demo de 10 segundos (`MOTION.md`) foi aprovada como estilo pelo dono em 25/12/
 ## Ideia
 **O saldo de faltas é a água onde o mascote nada.** O aluno entende a regra olhando. A narradora conduz; o mascote reage, mas não fala, porque não tem boca.
 
+## Três formatos (aprovado pelo dono em 25/12/2026)
+O mesmo roteiro e a mesma narração, com três enquadramentos: **celular** (em pé), **tablet** (perto de 4:3) e **desktop** (deitado, tela cheia). Não é a versão de celular esticada: em cada um, o mascote, o número e os textos têm posição própria. A demo de 10 segundos não ganha versões; continua como está até esta cena existir.
+
 ## Quando aparece
 Primeiro uso, e depois em Ajustes → "Rever apresentação". "Pular" sempre visível, levando direto à escolha do período. Começa com dois botões: **"Assistir com som"** e "Sem som"; o toque é exigido pelo navegador para liberar o áudio.
 

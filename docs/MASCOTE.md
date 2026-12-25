@@ -1,6 +1,6 @@
 # Mascote
 
-**Estado:** visual escolhido pelo dono em 25/12/2026. Aprovado para substituir o Cúmplice e o ícone; entra no app na Fase B. Já aparece no README (`docs/imagens/`).
+**Estado:** visual escolhido pelo dono em 25/12/2026. Aprovado para substituir o Cúmplice e o ícone; está no app desde a Fase B (`src/visual/Mascote.tsx`, `bicho.ts`) e nos ícones. Já aparece no README (`docs/imagens/`).
 
 ## Quem é
 Um bot simples com barbatana de tubarão: corpo azul acetinado, barbatana larga com a ponta magenta e dois olhos brancos. Sem boca, dentes, guelras ou nadadeiras. A emoção vem só dos olhos e do corpo.
@@ -25,7 +25,7 @@ Na pasta local `Faltei App/assets/mascote`, fora do repositório até a aprovaç
 Imagem de frente recortada: 1255 × 1508. Centro dos olhos: (342, 942) e (912, 942). Olho em repouso: 154 × 270.
 
 ## Humores
-Os mesmos cinco do Cúmplice atual (`CumpliceIcon.tsx`). O humor sempre aparece também em texto.
+Definidos em `src/visual/bicho.ts`. O humor sempre aparece também em texto.
 
 | Humor | Olhos | Fundo | Corpo |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Os mesmos cinco do Cúmplice atual (`CumpliceIcon.tsx`). O humor sempre aparece 
 | Sem aula | Arcos para cima, contentes | `#BFE3D0` | Respira devagar |
 
 ## Papel no app (proposta)
-**Ele passa a ser o Cúmplice**, no lugar do rosto atual, em vez de o app ter dois personagens. Já tem os mesmos humores e a mesma função. Se aprovado, o ícone do app também muda.
+**Ele tomou o lugar do Cúmplice**, o rosto antigo, no app e no ícone. O app tem um personagem só.
 
 ## Como não usar
 - Não dar boca, sobrancelha, braço, roupa ou acessório.

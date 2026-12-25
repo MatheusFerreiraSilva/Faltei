@@ -1,9 +1,9 @@
 # Arquitetura
 
-React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase (Auth, Firestore com cache offline, Messaging), `vite-plugin-pwa`. Sem back-end próprio.
+React 19 + TypeScript + Vite 8 + Tailwind 4, `lucide-react`, Firebase (Auth, Firestore com cache offline, Messaging), `vite-plugin-pwa`. Sem back-end próprio.
 
 ## Fluxo
-`App.tsx` → `useFalteiStore()` (sessão, dados, gravações) → abas por props. Cálculos são funções puras em `src/utils`. Navegação por estado, com `?tab=` e `?materiaId=` na abertura; não há roteador, então o botão voltar do Android não troca de aba.
+`App.tsx` → `useFalteiStore()` (sessão, dados, gravações) → `contexto.tsx` → telas com `useApp()`. O contexto também tem as ações com aviso e desfazer (`registrar`, `apagar`, `mudarTipo`, `marcarVarias`); toda tela passa por elas. Cálculos são funções puras em `src/utils`. Navegação por estado, com `?tab=` e `?materiaId=` na abertura; não há roteador, então o botão voltar do Android não troca de aba.
 
 ## Mapa
 | Caminho | Papel |
@@ -12,7 +12,7 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 | `lib/nuvem.ts` | Única porta para o Firebase, carregado depois da primeira tela. Não importar `firebase/*` nem `lib/firebase.ts` em outro lugar |
 | `stores/copiaLocal.ts` | Última situação da conta, para abrir na hora |
 | `lib/gravacao.ts` | Gravação sem esperar o servidor; avisos em `OfflineIndicator.tsx` |
-| `utils/regra.ts`, `components/RegraEditor.tsx` | Regra de falta em frase, usada na Grade e na gaveta |
+| `utils/regra.ts`, `components/RegraEditor.tsx` | Regra de falta em frase, usada na Grade e na página da matéria |
 | `utils/semestre.ts`, `components/SemestresAnteriores.tsx` | Momento do semestre e histórico |
 | `hooks/useFalteiStore.ts` | Só compõe as stores em uma interface única para as telas |
 | `stores/useSessionStore.ts` | Conta, perfil, tema, modo local |
@@ -24,13 +24,20 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 | `stores/useCrossStoreActions.ts` | Excluir matéria, backup, migração do modo local |
 | `stores/localState.ts`, `previewSeed.ts` | Estado salvo no aparelho; dados de exemplo |
 | `utils/faltaRecord.ts`, `singleFlight.ts` | Registro sem duplicar; trava de ação repetida |
-| `components/TabHoje.tsx` + `components/hoje/` | Aulas do dia, registro, avisos |
-| `components/TabCalendario.tsx` + `components/calendario/` | Mês, semana, agenda, eventos |
-| `components/TabGrade.tsx` (44 KB) | Importar período, matéria manual |
-| `components/WeeklyScheduleView.tsx` (44 KB) | Grade proporcional |
-| `components/TabSimulador.tsx`, `TabMaterias.tsx`, `MateriaDrawer.tsx` | Simulação, saldos, detalhe |
-| `components/ConfigModal.tsx`, `AdminCatalogPanel.tsx` | Preferências, publicação do admin |
-| `components/FalteiWrappedModal.tsx` | Wrapped básico |
+| `visual/` | Cores, movimento e peças do desenho; ver `DESIGN.md` |
+| `components/TabHoje.tsx` + `hoje/` | Topo com água, faixa de dias (três semanas para trás), cena crítica, resultado final |
+| `components/aula/` | Lista de aulas e botões de falta de **qualquer** dia; usado no Hoje, no calendário e na página da matéria |
+| `components/semana/` | Cartão e resumo da semana, calculados na hora |
+| `components/materia/PaginaMateria.tsx` | Página da matéria no celular e painel lateral no computador |
+| `components/TabCalendario.tsx` + `calendario/` | Mês, lista, dia, nova prova |
+| `components/TabSimulador.tsx`, `TabMaterias.tsx`, `TabGrade.tsx` + `grade/` | Posso faltar?, saldos, semana desenhada e edição |
+| `components/Ajustes.tsx`, `AdminCatalogPanel.tsx` | Tema, animações, conta, dados, cópia; publicação do admin |
+| `components/PortaInstalacao.tsx`, `hooks/usePWAInstall.ts` | Convite para instalar antes da entrada, em celular e tablet |
+| `components/Apresentacao.tsx`, `public/apresentacao/` | Cena de 10 segundos; arquivo próprio, baixado só quando toca |
+| `components/FalteiWrappedModal.tsx` | Retrospectiva básica |
+| `utils/situacao.ts` | Texto, cor e humor de cada saldo; uma régua só |
+| `utils/aulas.ts`, `datas.ts` | Aulas e registros de um dia; faixa de dias; resumo da semana |
+| `utils/simulacao.ts`, `semanaGrade.ts` | Veredito do simulador; desenho da semana |
 | `utils/attendance.ts` | Motor de faltas, simulador, saudação |
 | `utils/calendar.ts`, `agenda.ts`, `weeklyGrid.ts` | Calendário, .ics, agenda, geometria |
 | `utils/disciplinaKey.ts` | Identidade da turma e consenso |
@@ -48,13 +55,16 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `motion`, `lucide-react`, Firebase 
 - Só a aba Hoje vem no pacote inicial; as outras telas usam `React.lazy` em `App.tsx`.
 
 ## Fontes
-Nunito e JetBrains Mono ficam dentro do app (`@fontsource-variable`, licença OFL), só o conjunto latino. Antes vinham do Google e, se a busca travasse, a tela ficava em branco.
+A Nunito fica dentro do app (`@fontsource-variable`, licença OFL), só o conjunto latino. Antes vinha do Google e, se a busca travasse, a tela ficava em branco.
 
 ## Ícones
-`public/icon-512.svg` é o original; `pwa-*.png` e `apple-touch-icon.png` são gerados dele. `icon-rounded.svg` é o favicon, `badge-96x96.png` o selo da notificação no Android.
+Feitos do mascote por `node docs/imagens/icones.mjs`: `pwa-*.png`, `apple-touch-icon.png`, `favicon.png` e `badge-96x96.png`, o selo da notificação no Android.
+
+## Versão nova
+O app avisa "Tem versão nova" e espera o toque em "Atualizar". Sem o toque, ela entra na próxima abertura. Nunca recarrega sozinho no meio de um registro.
 
 ## Débitos
 - Cada gravação tem dois caminhos (local e nuvem) dentro da mesma store.
-- Primeira tela: 163 KB comprimidos, antes 365. O Firebase (205 KB) vem em seguida.
-- `TabGrade.tsx` e `WeeklyScheduleView.tsx` (44 KB cada) ainda não foram divididos.
+- Primeira tela: cerca de 130 KB comprimidos (365 no início, 163 na Fase A). O Firebase (205 KB) vem em seguida.
+- As telas de turma e do lembrete saíram na Fase B; as stores continuam, desligadas em `config.ts`.
 - `handleFirestoreError` lança erro dentro de ouvintes.

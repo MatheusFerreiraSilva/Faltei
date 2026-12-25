@@ -2,81 +2,63 @@
 name: Faltei
 description: Orçamento de faltas da Medicina UNIRIO
 colors:
-  marinho: "#0E1A59"
+  tinta: "#0E1A59"
   magenta: "#EC1580"
-  magenta-escuro: "#FF4DA6"
-  azul-acao-escuro: "#2563EB"
+  alerta: "#C70F69"
+  agua: "#3448B5"
   fundo-claro: "#E6E9F0"
-  superficie-clara: "#FFFFFF"
-  borda-clara: "#CBD5E1"
-  texto-secundario-claro: "#475569"
+  folha-clara: "#FFFFFF"
+  apoio-claro: "#475569"
+  folga: "#BFE3D0"
+  programado: "#B9C4FF"
+  atencao: "#FFD27A"
+  critico: "#FF8FC4"
   fundo-escuro: "#060B26"
-  superficie-escura: "#0D1644"
-  superficie-escura-alta: "#142263"
-  borda-escura: "#24368A"
-  texto-escuro: "#F8FAFC"
-  texto-secundario-escuro: "#A5B4FC"
+  folha-escura: "#0D1644"
+  acao-escura: "#2F62F0"
+  apoio-escuro: "#B4C0FC"
 typography:
   body:
     fontFamily: "Nunito, ui-sans-serif, system-ui, sans-serif"
-  label:
-    fontFamily: "JetBrains Mono, ui-monospace, monospace"
 rounded:
-  card: "24px"
+  folha: "32px"
 ---
 # Design System: Faltei
 
-> Descreve o que **existe** no código em 25/12/2026. O redesenho proposto está em `docs/ROADMAP.md` (F1) e só substitui este arquivo depois de aprovado e construído.
+> Descreve o que **existe** no código desde a Fase B (25/12/2026).
 
-## Overview
-Cartões arredondados sobre fundo cinza-azulado, marinho dominante e magenta de destaque. Mascote geométrico. Clima amigável e um pouco irreverente.
+## Ideia
+O saldo é água e o mascote boia nela. Faltou, a água desce. A cor do topo diz a situação antes do texto.
 
-## Colors
-As cores estão escritas direto nos componentes: 58 hexadecimais distintos em `src/components`, sem tokens.
+## Onde está
+| Arquivo | O que tem |
+|---|---|
+| `src/visual/visual.css` | Todas as cores com nome (`:root` e `.dark`), formas e telas maiores |
+| `src/visual/movimento.ts` | Ligar e desligar animações, mola, gotas, entrada em sequência |
+| `src/visual/` | Peças: `Mascote`, `Numero`, `Janela` e `Gaveta`, `Aviso`, `Menu`, `Icone` |
 
-**Contraste medido** (mínimo AA para texto normal: 4,5:1)
+## Cores
+- **60%** neutros e a cor do humor; **30%** marinho e água; **10%** magenta.
+- **Humor**, só atrás do mascote e nas cenas, sempre com texto marinho: folga (verde), programado (lilás), atenção (amarelo), crítico (rosa).
+- Magenta puro não serve para texto pequeno; usar `--alerta`.
+- Cor nova só como variável em `visual.css`. Nunca hexadecimal solto em componente.
 
-| Par | Razão | Texto normal |
+## Tipografia
+Só Nunito, de 500 a 900. Números com algarismos de largura fixa (`.num`). Nada abaixo de 12 px.
+
+## Forma
+Folhas com 32 px de canto, botões em pílula ou 18 a 24 px. Sem sombra em cartão; sombra e vidro só no que flutua (menu, aviso).
+
+## Telas
+| Largura | Navegação | Conteúdo |
 |---|---|---|
-| marinho / branco | 16,02 | passa |
-| marinho / fundo claro | 13,18 | passa |
-| texto secundário / branco | 7,58 | passa |
-| texto secundário escuro / superfície escura | 8,67 | passa |
-| magenta escuro `#FF4DA6` / superfície escura | 5,65 | passa |
-| texto claro / azul de ação `#2563EB` | 4,94 | passa |
-| **magenta / branco (e branco / magenta)** | **4,21** | **falha** |
-| **magenta / superfície escura** | **4,10** | **falha** |
-| **magenta / marinho** | **3,80** | **falha** |
-| **magenta / fundo claro** | **3,47** | **falha** |
+| até 767 px | Barra inferior de vidro | Uma coluna |
+| 768 a 1199 px | Barra lateral estreita | Duas colunas |
+| 1200 px ou mais | Barra lateral com nomes | Duas colunas e a matéria em foco à direita |
 
-O magenta puro só serve para texto grande (24px, ou 18,66px em negrito), ícones e preenchimentos. Candidato para texto pequeno no claro: `#C70F69` (5,67 no branco).
-
-**Meta 60/30/10 (proposta):** 60% neutros, 30% marinho, 10% magenta. Magenta marca a ação principal ou o risco, nunca decoração.
-
-## Typography
-Nunito (600–900) em interface; JetBrains Mono em horários e números. Vêm do Google Fonts. Há cerca de 200 usos de texto entre 9 e 11px, pequenos demais para uso em movimento.
-
-## Layout
-Coluna única até `max-w-5xl`, dock inferior fixo com 5 abas em todos os tamanhos. Tablet e desktop só alargam o layout do celular. No desktop o dock cobre ações dos cartões.
-
-## Elevation & Depth
-`.bento-card`: borda de 1,5px e sombra `0 4px 16px -2px rgba(14,26,89,.08)`; no escuro, `0 8px 24px -4px rgba(2,4,18,.65)`.
-
-## Shapes
-Cartões de 24px, botões de 12 a 16px, chips e dock em pílula. Cartão de aula com faixa lateral colorida.
-
-## Components
-- **Dock** (`BottomDock`): pílula ativa animada; é o único uso da biblioteca `motion`.
-- **Cartão de aula** (`TabHoje`): até 6 ações visíveis.
-- **Cartão de matéria** (`TabMaterias`): status, saldo, barra de consumo.
-- **Cúmplice** (`CumpliceIcon`): SVG estático por humor.
-
-Na aba Hoje, em 390px, 27 de 42 controles têm menos de 44px.
-
-## Do's and Don'ts
-### Do:
-- **Do** mostrar horas e equivalente em aulas juntos.
-- **Do** acompanhar cor de risco com texto ou ícone.
-### Don't:
-- **Don't** usar `#EC1580` em texto pequeno.
-- **Don't** criar novos hexadecimais soltos.
+## Regras
+- Um botão cheio por bloco; o resto é contorno ou texto sublinhado.
+- Todo controle tem pelo menos 44 px.
+- Tudo que muda o saldo tem "Desfazer" no aviso e continua desfazível depois.
+- Cor de risco sempre acompanhada de texto.
+- Textos curtos e diretos; o app não explica o próprio desenho.

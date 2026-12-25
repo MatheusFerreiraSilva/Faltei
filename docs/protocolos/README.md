@@ -1,6 +1,6 @@
 # Plano flagship (APROVADO pelo dono em 25/12/2026)
 
-Pedido em 25/12/2026. **Fase A feita em 25/12/2026;** detalhes em `ROADMAP.md`. Cada fase é mostrada em prints antes do commit.
+Pedido em 25/12/2026. **Fases A e B feitas em 25/12/2026;** detalhes em `ROADMAP.md`. Cada fase é mostrada em prints antes do commit.
 
 ## A régua
 **Um app que faz uma coisa só, melhor que qualquer outro: dizer quanto ainda dá para faltar.** O acabamento de app caro vem de número sempre certo, resposta imediata, uma decisão por tela e movimento que explica. Recurso que não ajuda a responder a essa pergunta fica de fora.
@@ -61,7 +61,7 @@ Antes da fase B, um protótipo do uso diário fora do app (0B, em `PROTOCOLO-DES
 - Uma pergunta por aba e uma ação principal por tela.
 - Toda ação que muda o saldo pode ser desfeita.
 - Cálculo só muda com teste antes.
-- Pronto só depois de conferido em 360, 390, 820 e 1440 px, claro e escuro, sem internet e com movimento reduzido.
+- Pronto só depois de conferido em 360, 390, 820 e 1440 px, claro e escuro, sem internet e com movimento reduzido. 
 - Um iPhone e um Android reais conferem cada fase.
 
 ## Fora do plano

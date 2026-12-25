@@ -1,11 +1,13 @@
-# Protótipo da Fase B (AGUARDA APROVAÇÃO)
+# Protótipo da Fase B (APROVADO em 25/12/2026)
+
+> Já construído no app. Este arquivo explica o porquê das escolhas; o que vale hoje está em `DESIGN.md`.
 
 Etapa 0B de `PROTOCOLO-DESIGN.md`. Fica em `prototipo/`, na pasta local, fora do repositório. Abrir `prototipo/index.html`; `?semcena` pula a apresentação. HTML, CSS e JavaScript puros, com dados fictícios. **As contas dele são simplificadas: no app vale o cálculo já testado.**
 
 ## O que mostra
 As cinco abas, a página da matéria com a regra editável, Ajustes, o resumo da semana e duas cenas. Em Ajustes há três dias para testar: comum, quase no limite e feriado.
 
-## Decisões de desenho a confirmar
+## Decisões de desenho 
 | Ponto | No protótipo | Por quê |
 |---|---|---|
 | Topo da Hoje | Cor do humor, e não marinho como no protocolo 4 | O mascote é azul e some no marinho |
