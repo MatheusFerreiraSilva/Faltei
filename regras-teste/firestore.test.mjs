@@ -163,7 +163,7 @@ test('aluno avisa um erro sem se identificar, e só o administrador lê', async 
   await assertFails(setDoc(doc(ana, 'relatos/r2'), relato('r2', { userId: 'ana' })));
   await assertFails(setDoc(doc(ana, 'relatos/r3'), relato('r3', { status: 'resolvido' })));
   await assertFails(setDoc(doc(ana, 'relatos/r4'), relato('r4', { texto: 'x'.repeat(401) })));
-  await assertFails(setDoc(doc(como('zé', 'ze@gmail.com'), 'relatos/r5'), relato('r5')));
+  await assertFails(setDoc(doc(como('ze', 'ze@exemplo.com'), 'relatos/r5'), relato('r5')));
   await assertFails(getDoc(doc(ana, 'relatos/r1')));
   await assertFails(getDocs(collection(ana, 'relatos')));
   await assertSucceeds(getDocs(collection(admin(), 'relatos')));
