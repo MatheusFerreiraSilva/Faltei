@@ -18,6 +18,7 @@ import { LinksLegais } from './ContaBarrada';
 import { PassosIphone } from './PassosIphone';
 import { SemestresAnteriores } from './SemestresAnteriores';
 
+const AcheiErro = React.lazy(() => import('./AcheiErro'));
 const Administracao = React.lazy(() => import('./admin/Administracao'));
 
 const TEMAS: Array<[ThemeMode, string]> = [
@@ -73,6 +74,7 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
   const [backup, setBackup] = useState<{ texto: string; conteudo: ValidatedBackupResult } | null>(null);
   const [iphone, setIphone] = useState(false);
   const [administrando, setAdministrando] = useState(false);
+  const [avisando, setAvisando] = useState(false);
   const [apagando, setApagando] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null);
 
@@ -393,11 +395,19 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
         <div className="painel solto">
           <p>Só você vê suas faltas. O Faltei é de estudantes e não é um app oficial da UNIRIO.</p>
           <LinksLegais />
+          <button type="button" className="texto" onClick={() => setAvisando(true)}>
+            Achei um erro no app
+          </button>
           <button type="button" className="texto perigo" onClick={() => setApagando(true)}>
             {semConta ? 'Apagar os dados deste aparelho' : 'Apagar conta e dados'}
           </button>
         </div>
       </div>
+      {avisando && (
+        <Suspense fallback={null}>
+          <AcheiErro onFechar={() => setAvisando(false)} />
+        </Suspense>
+      )}
       {administrando && (
         <Suspense fallback={null}>
           <Administracao onFechar={() => setAdministrando(false)} />

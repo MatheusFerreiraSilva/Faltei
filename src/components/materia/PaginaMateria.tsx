@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../contexto';
 import { useAgora } from '../../hooks/useAgora';
 import { UserFalta, UserMateria } from '../../types/domain';
@@ -15,6 +15,8 @@ import { cascata, tinge } from '../../visual/movimento';
 import { RegistroAula } from '../aula/RegistroAula';
 import { corDoHumor } from '../hoje/HeroiHoje';
 import { RegraEditor } from '../RegraEditor';
+
+const AcheiErro = React.lazy(() => import('../AcheiErro'));
 
 const regraDe = (m: UserMateria): RegraFalta => ({
   regraModo: m.regraModo,
@@ -81,7 +83,7 @@ export const DetalheMateria: React.FC<{ id: string; onFechar: () => void }> = ({
   const agora = useAgora();
   const { todayStr: hoje, semestreConfig: semestre, faltas } = store;
   const [regra, setRegra] = useState<RegraFalta | null>(null);
-  const [gaveta, setGaveta] = useState<'data' | 'excluir' | null>(null);
+  const [gaveta, setGaveta] = useState<'data' | 'excluir' | 'erro' | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const topo = useRef<HTMLElement>(null);
   const raiz = useRef<HTMLDivElement>(null);
@@ -260,14 +262,27 @@ export const DetalheMateria: React.FC<{ id: string; onFechar: () => void }> = ({
 
         <button
           type="button"
+          className="texto"
+          style={{ padding: 0, marginTop: 28, display: 'block' }}
+          onClick={() => setGaveta('erro')}
+        >
+          Achei um erro nesta matéria
+        </button>
+        <button
+          type="button"
           className="texto perigo"
-          style={{ padding: 0, marginTop: 28 }}
+          style={{ padding: 0 }}
           onClick={() => setGaveta('excluir')}
         >
           Excluir matéria
         </button>
       </div>
 
+      {gaveta === 'erro' && (
+        <Suspense fallback={null}>
+          <AcheiErro materia={materia} onFechar={() => setGaveta(null)} />
+        </Suspense>
+      )}
       {gaveta === 'data' && <OutraData materia={materia} onFechar={() => setGaveta(null)} />}
       {gaveta === 'excluir' && (
         <Gaveta titulo="Excluir matéria?" onFechar={() => setGaveta(null)}>

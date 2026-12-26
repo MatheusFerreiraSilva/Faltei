@@ -484,6 +484,95 @@ test('a URL de administrador não abre nada no app publicado', async ({ page }) 
   await expect(page.getByRole('button', { name: /^Administração/ })).toHaveCount(0);
 });
 
+test('passar do limite pede confirmação antes de marcar', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'simulador');
+  await page.getByRole('button', { name: 'Outras datas' }).click();
+  await page.getByLabel('Do dia').fill('2026-11-23');
+  await page.getByLabel('Até').fill('2026-12-04');
+  await page.getByRole('button', { name: 'Simular', exact: true }).click();
+  const marcar = page.getByRole('button', { name: 'Marcar essas 20 faltas' });
+  await marcar.click();
+  const aviso = page.getByRole('dialog', { name: 'Isso passa do limite' });
+  await expect(aviso.getByText('Farmacologia I: 3h acima do limite')).toBeVisible();
+  await aviso.getByRole('button', { name: 'Rever os dias' }).click();
+  await expect(marcar).toBeVisible();
+  await marcar.click();
+  await aviso.getByRole('button', { name: 'Marcar mesmo assim' }).click();
+  await expect(page.getByText('20 faltas marcadas')).toBeVisible();
+});
+
+/** Troca Farmacologia I de terça para quinta no catálogo guardado no aparelho. */
+async function mudarCatalogo(page) {
+  await abrir(page, DIA_DE_AULA);
+  await expect(page.getByText('O horário mudou')).toHaveCount(0);
+  await page.evaluate(() => {
+    const K = 'faltei_preview_state_v1';
+    const s = JSON.parse(localStorage.getItem(K));
+    const doCatalogo = s.materias.map(({ id: _, ...m }) => ({
+      ...m,
+      id: m.catalogoId,
+      horarios: m.horarios.map((h) => ({ ...h, diaSemana: m.nome === 'Farmacologia I' ? 4 : h.diaSemana })),
+    }));
+    // O app descarta catálogo de 2026.2 sem esta matéria, por ser de versão antiga.
+    s.catalogo = [...doCatalogo, { ...doCatalogo[0], id: 'unirio_2026_2_p3_praticas_saude_3_unificada', nome: 'Outra' }];
+    localStorage.setItem(K, JSON.stringify(s));
+  });
+  await page.reload();
+}
+test('horário que mudou: a pessoa vê o antes e o depois e atualiza sem perder faltas', async ({ page }) => {
+  await mudarCatalogo(page);
+  const mudou = page.getByRole('region', { name: 'Horário que mudou' });
+  await expect(mudou.getByText(/^Ter 8h às 12h/)).toBeVisible();
+  await expect(mudou.getByText(/^Qui 8h às 12h/)).toBeVisible();
+  await mudou.getByRole('button', { name: 'Atualizar' }).click();
+  await expect(mudou).toHaveCount(0);
+  await page.reload();
+  await expect(mudou).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('button', { name: 'Matérias' }).click();
+  await expect(page.getByRole('button', { name: /Farmacologia I\b.*5/ }).first()).toBeVisible();
+});
+test('horário que mudou: manter o meu não pergunta de novo', async ({ page }) => {
+  await mudarCatalogo(page);
+  await page.getByRole('button', { name: 'Manter o meu' }).click();
+  await expect(page.getByRole('region', { name: 'Horário que mudou' })).toHaveCount(0);
+  await page.reload();
+  await expect(saldo(page)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Horário que mudou' })).toHaveCount(0);
+});
+
+test('achei um erro: sem conta, explica como avisar', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA);
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Achei um erro no app' }).click();
+  await expect(page.getByText(/entre com a conta UNIRIO/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar aviso' })).toHaveCount(0);
+});
+
+test('teclado: o primeiro Tab leva direto à aula', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Ir para a aula de agora' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(faltei(page)).toBeFocused();
+});
+
+test('letra do aparelho em dobro: cresce e nada sai pelo lado', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  await expect(page.locator('.aula strong').first()).toHaveCSS('font-size', '40px');
+  for (const aba of ['Hoje', 'Calendário', 'Matérias', 'Simulador', 'Grade']) {
+    await page.getByRole('navigation').getByRole('button', { name: aba }).click();
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), aba).toBeLessThanOrEqual(0);
+  }
+});
+
+test('entrada promete privacidade', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('faltei_apresentacao', 'vista'));
+  await page.goto('/');
+  await expect(page.getByText('Suas faltas são só suas.')).toBeVisible();
+});
+
 test('o filme toca, pausa e tem versão parada para quem desligou as animações', async ({ page }) => {
   await abrir(page, DIA_DE_AULA, 'hoje', { animacoes: 'nao', apresentacao: false });
   await expect(page.locator('iframe')).toHaveAttribute('src', '/abertura/index.html?parado');

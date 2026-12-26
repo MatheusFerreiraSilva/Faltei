@@ -53,6 +53,8 @@
 | 25/12/2026 | Viu o rascunho da abertura e pediu só mais efeitos sonoros; mandou concluir a Fase D inteira, sem nova aprovação por etapa |
 | 25/12/2026 | Pediu a área de administrador, só para a conta dele, com as funções que um administrador deve ter (`ADMINISTRACAO.md`); uma auditoria do que não salvava; e uma simulação com 10 alunos, seguida de plano (`SIMULACAO.md`), a aprovar |
 | 25/12/2026 | Na auditoria: quem usa sem conta volta direto para as matérias; fim de semestre tem texto próprio em Matérias e saída no Simulador; próxima grade diz "Salvo" |
+| 25/12/2026 | **Atestado recusado:** o app não registra nem justifica falta por atestado. O resto do plano da simulação foi aprovado; itens 2 a 6 feitos |
+| 25/12/2026 | **Pasta de erros:** todo erro avisado tem data; qualquer IA só marca como resolvido, ou apaga, depois de plenamente resolvido (`../erros/README.md`). O banco e o `npm test` cobram isso |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?
@@ -64,4 +66,3 @@
 7. "Explorar sem conta" continua (protocolo 9, por causa do calouro sem e-mail) ou sai?
 8. Os pré-requisitos lidos do fluxograma estão certos? (`protocolos/15-planejar-grade.md`)
 9. Patrocínio: seguir com o formato de `PATROCINIO.md`?
-10. Atestado abona a falta na Medicina da UNIRIO ou só dá direito a segunda chamada? (`SIMULACAO.md`)

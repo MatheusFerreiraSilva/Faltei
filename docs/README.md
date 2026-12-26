@@ -22,6 +22,7 @@ Todo o contexto do projeto mora aqui, separado por assunto. Antes de trabalhar e
 | **Leis, termos e privacidade** | `juridico/README.md` | O que se aplica, termos de uso, aviso de privacidade, lista antes de lançar |
 | **Patrocínio (proposta)** | `PATROCINIO.md` | Formato recomendado, limites e o que resolver antes |
 | **Administração** | `ADMINISTRACAO.md` | O que o dono faz pelo app e o que ele não vê |
+| **Pasta de erros** | `../erros/README.md` | Regras para qualquer IA: como resolver, marcar e apagar |
 | **Simulação com 10 alunos** | `SIMULACAO.md` | Conversa simulada, fatos vistos no app e plano proposto |
 | **Datas letivas** | `CALENDARIO.md` | 2026.2, 2027.1 e 2027.2 |
 | **Disciplinas** | `CATALOGO.md` | Matérias e carga horária |

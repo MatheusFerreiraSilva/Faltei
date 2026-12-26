@@ -41,7 +41,9 @@ O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1
 ## Administração e auditoria (feitas em 25/12/2026)
 Tela do dono ([ADMINISTRACAO.md](ADMINISTRACAO.md)) e correção do que não salvava ou parecia não salvar. **Depende do dono:** registro em `/admins` e regras publicadas.
 
-**Proposto:** nove mudanças vindas da simulação com 10 alunos, em [SIMULACAO.md](SIMULACAO.md).
+**Feito, vindo da simulação:** aviso de horário que mudou, confirmação ao passar do limite, "Achei um erro" com pasta `erros/`, letra do aparelho e atalho de teclado, privacidade na entrada.
+
+**Proposto:** compartilhar a grade em imagem, desfazer ao excluir matéria e prazos da UNIRIO no calendário ([SIMULACAO.md](SIMULACAO.md), itens 7 a 9).
 
 ## A2 — Blindagem
 - Corrigir instalação e gravar lockfile; CI com tipos, testes e build.

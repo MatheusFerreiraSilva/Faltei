@@ -7,6 +7,7 @@ Esquema completo: `firebase-blueprint.json`. Regras: `firestore.rules`.
 |---|---|---|
 | `/admins/{uid}` | a própria conta | ninguém: só pelo console |
 | `/config/semestre_atual` | quem pode entrar | admin |
+| `/relatos/{id}` | admin | aluno só cria, sem identificação; admin muda o estado; apagar, só depois de resolvido |
 | `/config/aviso` | quem pode entrar | admin: recado para todos |
 | `/catalogo_disciplinas/{id}` | quem pode entrar | admin |
 | `/users/{uid}` e `materias`, `faltas`, `eventos`, `config` | **só o dono da conta** | só o dono da conta |

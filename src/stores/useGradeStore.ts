@@ -42,6 +42,8 @@ export function useGradeStore(
 ) {
   const [semestreConfig, setSemestreConfig] = useState<SemestreConfig>(SEMESTRE_2026_2);
   const [catalogo, setCatalogo] = useState<CatalogoDisciplina[]>(CATALOGO_2026_2);
+  // Até a nuvem responder, o catálogo na tela é o que veio no app: não serve para dizer que um horário mudou.
+  const [daNuvem, setDaNuvem] = useState(false);
   const [materias, setMaterias] = useState<UserMateria[]>([]);
   const [loadingData, setLoadingData] = useState(true);
 
@@ -73,6 +75,7 @@ export function useGradeStore(
           const docs = snap.docs.map((d) => d.data() as CatalogoDisciplina);
           if (!isStale2026Catalog(docs)) {
             setCatalogo(docs);
+            setDaNuvem(true);
           }
         }
       },
@@ -509,6 +512,7 @@ export function useGradeStore(
   return {
     semestreConfig,
     catalogo,
+    catalogoLido: !firebaseUser || daNuvem,
     materias,
     setMaterias,
     loadingData,

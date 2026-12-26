@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { loginWithEmail, loginWithGoogle, registerWithEmail, resetUserPassword } from '../lib/nuvem';
 import { Bloqueio, ehUnirio } from '../utils/acesso';
+import { Icone } from '../visual/Icone';
 import { Gaveta } from '../visual/Janela';
 import { MascoteVivo } from '../visual/Mascote';
 import { ContaBarrada, LinksLegais } from './ContaBarrada';
@@ -213,6 +214,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ barrada, onAceitar, onCo
               Entrar com a conta UNIRIO
             </button>
             <p className="apoio">É o e-mail que termina em @edu.unirio.br.</p>
+            <p className="promessa">
+              <Icone nome="ok" />
+              <span>
+                <b>Suas faltas são só suas.</b> O app não mostra a colegas, professores, coordenação nem a quem o criou.
+              </span>
+            </p>
             {erro && (
               <p className="erro" role="alert">
                 {erro}

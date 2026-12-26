@@ -5,10 +5,11 @@ Aberta em Ajustes → Administração. Só aparece para a conta do dono; o ender
 | Função | O que faz |
 |---|---|
 | Situação | Diz se o semestre acabou, se o catálogo é do semestre certo, horários que batem no mesmo período e matérias sem sala |
+| Erros avisados | Pasta com data, tipo e matéria. Resolver exige escrever a correção e confirmar que conferiu; só o resolvido pode ser apagado, e o banco também cobra. Baixa os abertos para `../erros/` |
 | Recado para todos | Uma mensagem de até 240 letras no alto do Hoje, com data para sumir. Só para quem entra com conta |
 | Datas do semestre | Primeira e última aula, dias sem aula |
 | Abrir o próximo semestre | Datas sugeridas por `CALENDARIO.md`; matérias do arquivo oficial (JSON ou CSV) ou as atuais, como previsão. Pede confirmação |
-| Catálogo | Procurar, corrigir, criar, tirar matéria e baixar cópia |
+| Catálogo | Procurar, corrigir, criar, tirar matéria e baixar cópia. Mudou dia, hora ou sala: quem já tem a matéria vê o antes e o depois no Hoje e escolhe. O limite e as faltas não mudam |
 
 **O que não faz, de propósito:** ver, contar ou apagar alunos, matérias, faltas ou agenda. O banco recusa.
 

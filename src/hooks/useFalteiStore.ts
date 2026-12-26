@@ -7,6 +7,7 @@ import { useAttendanceStore } from '../stores/useAttendanceStore';
 import { useComunidadeStore } from '../stores/useComunidadeStore';
 import { useCrossStoreActions } from '../stores/useCrossStoreActions';
 import { useGradeStore } from '../stores/useGradeStore';
+import { useRelatos } from '../stores/useRelatos';
 import { usePlanoStore } from '../stores/usePlanoStore';
 import { useNotificationStore } from '../stores/useNotificationStore';
 import { useSessionStore } from '../stores/useSessionStore';
@@ -26,6 +27,7 @@ export function useFalteiStore() {
   const { semestreConfig } = grade;
   const planos = usePlanoStore(session);
   const recado = useAvisoGeral(session);
+  const relatos = useRelatos(session, todayStr);
   const plano = useMemo(() => planoVigente(planos.plano, semestreConfig.id), [planos.plano, semestreConfig.id]);
   // As telas veem só o semestre vigente; os anteriores ficam guardados para consulta.
   const { atuais: materias, anteriores: materiasAnteriores } = useMemo(
@@ -198,6 +200,7 @@ export function useFalteiStore() {
     loadingData: grade.loadingData,
     semestreConfig,
     catalogo: grade.catalogo,
+    catalogoLido: grade.catalogoLido,
     materias,
     materiasAnteriores,
     /** Tudo o que o aluno tem, de todos os semestres: usado no backup e no histórico. */
@@ -218,6 +221,7 @@ export function useFalteiStore() {
     salvarDisciplina: grade.salvarDisciplina,
     tirarDisciplina: grade.tirarDisciplina,
     ...recado,
+    ...relatos,
     applyDefaultPercentualAll: grade.applyDefaultPercentualAll,
 
     faltas,

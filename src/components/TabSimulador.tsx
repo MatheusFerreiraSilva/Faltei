@@ -5,7 +5,7 @@ import { quaisCenas } from '../utils/cenas';
 import { aulasDoDia, tituloDoEvento } from '../utils/aulas';
 import { dataCurta, diaCurto, faixaDeDias, maiuscula, numeroDoDia } from '../utils/datas';
 import { emenda, simularDias, veredito } from '../utils/simulacao';
-import { situacao } from '../utils/situacao';
+import { numeroPt, situacao } from '../utils/situacao';
 import { Bicho } from '../visual/bicho';
 import { Gaveta } from '../visual/Janela';
 import { MascoteVivo } from '../visual/Mascote';
@@ -105,6 +105,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
   const { store, marcarVarias, ir, planejarProxima } = useApp();
   const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
   const [escolhendo, setEscolhendo] = useState(false);
+  const [conferindo, setConferindo] = useState(false);
   const heroi = useRef<HTMLElement>(null);
   const bicho = useRef<Bicho>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -130,6 +131,14 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
   );
   const provas = eventos.filter((e) => dias.includes(e.data) && e.tipo !== 'sem_aula');
   const v = veredito(dias, efeitos, provas);
+  const passam = efeitos.filter((e) => e.d.estado === 'passou');
+  const marcar = () => {
+    setConferindo(false);
+    bicho.current?.reage();
+    void marcarVarias(
+      efeitos.flatMap((e) => e.datas.map((d) => ({ materiaId: e.antes.materia.id, ...d })))
+    ).then(() => onDias([]));
+  };
   const total = efeitos.reduce((n, e) => n + e.datas.length, 0);
 
   useLayoutEffect(() => {
@@ -318,13 +327,7 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
                     <button
                       type="button"
                       className="cheio inteiro"
-                      onClick={() => {
-                        const entradas = efeitos.flatMap((e) =>
-                          e.datas.map((d) => ({ materiaId: e.antes.materia.id, ...d }))
-                        );
-                        bicho.current?.reage();
-                        void marcarVarias(entradas).then(() => onDias([]));
-                      }}
+                      onClick={() => (passam.length > 0 ? setConferindo(true) : marcar())}
                     >
                       {total === 1 ? 'Marcar essa falta' : `Marcar essas ${total} faltas`}
                     </button>
@@ -343,6 +346,26 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
           </div>
         )}
       </div>
+      {conferindo && (
+        <Gaveta titulo="Isso passa do limite" onFechar={() => setConferindo(false)}>
+          <ul className="consequencias">
+            {passam.map((e) => (
+              <li key={e.antes.materia.id}>
+                {e.antes.materia.nome}: {numeroPt(e.depois.excedidoPor)}h acima do limite
+              </li>
+            ))}
+          </ul>
+          <p style={{ marginBottom: 18 }}>Passar do limite pode reprovar por falta. Fale antes com o professor ou a secretaria.</p>
+          <div className="pares">
+            <button type="button" className="cheio" onClick={() => setConferindo(false)}>
+              Rever os dias
+            </button>
+            <button type="button" className="contorno" onClick={marcar}>
+              Marcar mesmo assim
+            </button>
+          </div>
+        </Gaveta>
+      )}
       {escolhendo && (
         <Intervalo
           inicio={inicio}

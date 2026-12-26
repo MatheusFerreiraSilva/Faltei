@@ -13,6 +13,7 @@ import { Icone } from '../visual/Icone';
 import { anima, cascata, parado } from '../visual/movimento';
 import { ListaAulas } from './aula/ListaAulas';
 import { FaixaDias } from './hoje/FaixaDias';
+import { HorarioNovo } from './hoje/HorarioNovo';
 import { HeroiHoje } from './hoje/HeroiHoje';
 import { RecadoGeral } from './hoje/RecadoGeral';
 import { ResultadoFinal } from './hoje/ResultadoFinal';
@@ -145,6 +146,7 @@ export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> =
       <div className="folha" ref={corpo}>
         <div>
           <RecadoGeral />
+          <HorarioNovo />
           <FaixaDias dia={dia} onDia={irPara} />
           {encerrado && aulas.length === 0 ? (
             <ResultadoFinal />

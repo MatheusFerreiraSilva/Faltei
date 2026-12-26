@@ -145,6 +145,46 @@ test('só o administrador abre o próximo semestre e publica recado', async () =
   await assertSucceeds(deleteDoc(aviso(admin())));
 });
 
+const relato = (id, extra = {}) => ({
+  id,
+  data: '2026-11-18',
+  tipo: 'horario',
+  texto: 'A aula começa às 10h.',
+  semestreId: '2026.2',
+  materia: 'Bioética',
+  catalogoId: 'c1',
+  status: 'aberto',
+  criadoEm: serverTimestamp(),
+  ...extra,
+});
+test('aluno avisa um erro sem se identificar, e só o administrador lê', async () => {
+  const ana = como('ana');
+  await assertSucceeds(setDoc(doc(ana, 'relatos/r1'), relato('r1')));
+  await assertFails(setDoc(doc(ana, 'relatos/r2'), relato('r2', { userId: 'ana' })));
+  await assertFails(setDoc(doc(ana, 'relatos/r3'), relato('r3', { status: 'resolvido' })));
+  await assertFails(setDoc(doc(ana, 'relatos/r4'), relato('r4', { texto: 'x'.repeat(401) })));
+  await assertFails(setDoc(doc(como('zé', 'ze@gmail.com'), 'relatos/r5'), relato('r5')));
+  await assertFails(getDoc(doc(ana, 'relatos/r1')));
+  await assertFails(getDocs(collection(ana, 'relatos')));
+  await assertSucceeds(getDocs(collection(admin(), 'relatos')));
+});
+
+test('erro só é apagado depois de resolvido, com a correção escrita', async () => {
+  const r = (db) => doc(db, 'relatos/r6');
+  await assertSucceeds(setDoc(r(como('ana')), relato('r6')));
+  await assertFails(deleteDoc(r(admin())));
+  await assertFails(updateDoc(r(admin()), { status: 'resolvido', resolvidoEm: '2026-11-19', correcao: '' }));
+  await assertFails(updateDoc(r(admin()), { status: 'resolvido', resolvidoEm: '2026-11-19', correcao: 'Horário corrigido', texto: 'outro texto' }));
+  const pronto = { status: 'resolvido', resolvidoEm: '2026-11-19', correcao: 'Horário corrigido no catálogo' };
+  await assertFails(updateDoc(r(como('ana')), pronto));
+  await assertSucceeds(updateDoc(r(admin()), pronto));
+  await assertSucceeds(updateDoc(r(admin()), { status: 'aberto', resolvidoEm: '', correcao: '' }));
+  await assertFails(deleteDoc(r(admin())));
+  await assertSucceeds(updateDoc(r(admin()), pronto));
+  await assertFails(deleteDoc(r(como('ana'))));
+  await assertSucceeds(deleteDoc(r(admin())));
+});
+
 test('conta da UNIRIO nunca administra, nem com registro no banco', async () => {
   await env.withSecurityRulesDisabled(async (c) => {
     await setDoc(doc(c.firestore(), 'admins/leo'), { nome: 'Leo' });

@@ -44,7 +44,7 @@ O saldo é água e o mascote boia nela. Faltou, a água desce. A cor do topo diz
 - Cor nova só como variável em `visual.css`. Nunca hexadecimal solto em componente.
 
 ## Tipografia
-Só Nunito, de 500 a 900. Números com algarismos de largura fixa (`.num`). Nada abaixo de 12 px.
+Só Nunito, de 500 a 900. Números com algarismos de largura fixa (`.num`). Nada abaixo de 12 px. Tamanhos em `rem`, para acompanhar a letra do aparelho; só os números gigantes e o que mora em sete colunas têm teto. O `<meta name="text-scale">` faz o Chrome do Android repassar essa escolha; o iPhone ainda não repassa.
 
 ## Forma
 Folhas com 32 px de canto, botões em pílula ou 18 a 24 px. Sem sombra em cartão; sombra e vidro só no que flutua (menu, aviso).

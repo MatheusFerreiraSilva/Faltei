@@ -10,19 +10,12 @@ import { avisar } from '../../visual/Aviso';
 import { Icone } from '../../visual/Icone';
 import { Gaveta, Janela } from '../../visual/Janela';
 import { horariosCurtos, nomeDoPeriodo } from '../grade/EscolherMaterias';
+import { baixar } from './baixar';
+import { ErrosAvisados } from './ErrosAvisados';
 import { EditarDisciplina } from './EditarDisciplina';
 
 const data = (iso: string) => iso.split('-').reverse().join('/');
 const FALHA = 'O servidor não aceitou. Confira a internet e se as regras do Firebase estão publicadas.';
-
-function baixar(nome: string, texto: string) {
-  const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nome;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /** Uma gravação por vez, sempre com resposta na tela. */
 function useEnvio() {
@@ -298,7 +291,7 @@ const Catalogo: React.FC = () => {
   const achadas = busca.trim().length > 1 ? searchCatalogoDisciplinas(catalogo, { query: busca, diaSemana: 'all', periodo: 'all' }) : [];
   return (
     <div className="painel solto">
-      <p>A mudança vale para quem adicionar a matéria daqui em diante. Quem já tem na grade continua com o horário antigo.</p>
+      <p>Se mudar dia, hora ou sala, quem já tem a matéria vê o antes e o depois no Hoje e decide se atualiza. Nome e carga valem só para quem adicionar daqui em diante.</p>
       <label className="campo" style={{ marginTop: 0 }}>
         Procurar matéria
         <input type="search" value={busca} placeholder="Genética, Radiologia…" onChange={(e) => setBusca(e.target.value)} />
@@ -377,6 +370,8 @@ const Administracao: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {
             </div>
           ))}
         </div>
+        <h2>Erros avisados</h2>
+        <ErrosAvisados />
         <h2>Recado para todos</h2>
         <Recado />
         {acabou ? blocos : [blocos[1], null]}

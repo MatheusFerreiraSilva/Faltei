@@ -66,16 +66,18 @@ Quantos dos 10 citariam cada ponto, na estimativa da simulação.
 | Desfazer | 6 | Não dá para avisar de um erro no horário | 5 |
 | Aviso de choque | 5 | Letra não acompanha o celular | 3 |
 
-## Plano depois da simulação (Proposto; nada disto foi construído)
+## Plano depois da simulação
+**Resposta do dono (25/12/2026):** item 1 recusado; itens 2 a 6 aprovados e feitos. Os itens 7 a 9 seguem propostos.
+
 ### Primeiro: antes de liberar para a turma
 | # | Mudança | Resolve | Tamanho |
 |---|---|---|---|
-| 1 | **Atestado:** marcar a falta como justificada, guardar o prazo de entrega e explicar que o saldo só muda se o professor abonar | Júlia, Sônia | Média |
-| 2 | **Horário mudou:** quando você corrigir o catálogo, quem já tem a matéria recebe "Seu horário mudou" e decide aceitar | Bianca | Média |
-| 3 | **Passar do limite pede confirmação** no simulador, com os nomes das matérias | Caio, Marcos | Pequena |
-| 4 | **"Achei um erro":** o aluno avisa de horário, sala ou carga errada; você recebe na Administração, sem nome nem faltas dele | Todos | Média |
-| 5 | **Letra e teclado:** o texto acompanha a letra do celular e um atalho leva direto à aula | Sônia, Helena | Média |
-| 6 | **Privacidade na entrada:** "Só você vê suas faltas. Nem a coordenação, nem o dono do app" | Thiago | Pequena |
+| 1 (recusado) | **Atestado:** marcar a falta como justificada, guardar o prazo de entrega e explicar que o saldo só muda se o professor abonar | Júlia, Sônia | Média |
+| 2 (feito) | **Horário mudou:** quando você corrigir o catálogo, quem já tem a matéria recebe "Seu horário mudou" e decide aceitar | Bianca | Média |
+| 3 (feito) | **Passar do limite pede confirmação** no simulador, com os nomes das matérias | Caio, Marcos | Pequena |
+| 4 (feito) | **"Achei um erro":** o aluno avisa de horário, sala ou carga errada; você recebe na Administração, sem nome nem faltas dele | Todos | Média |
+| 5 (feito) | **Letra e teclado:** o texto acompanha a letra do celular e um atalho leva direto à aula | Sônia, Helena | Média |
+| 6 (feito) | **Privacidade na entrada:** "Suas faltas são só suas. O app não mostra a colegas, professores, coordenação nem a quem o criou." O texto diz "o app não mostra" porque o responsável técnico tem acesso ao painel do Google (`juridico/PRIVACIDADE.md`) | Thiago | Pequena |
 
 ### Depois: com a turma usando
 | # | Mudança | Resolve | Tamanho |
@@ -89,9 +91,8 @@ Quantos dos 10 citariam cada ponto, na estimativa da simulação.
 - **Aviso com o app fechado:** exige o plano pago do Firebase; "Levar para a agenda do celular" já cobre provas.
 - **Mais animações agora:** ninguém pediu. O que falta é utilidade.
 
-## Perguntas para o dono
-1. Na Medicina da UNIRIO, atestado abona a falta ou só dá direito a segunda chamada? Define o item 1.
-2. Os itens 1 a 6 entram todos antes do lançamento?
+## Pergunta para o dono
+Construir os itens 7 a 9?
 
 ## Como confirmar com gente de verdade
 Cinco alunos de períodos diferentes, 10 minutos cada, sem ajuda: montar a grade, registrar uma falta de ontem, descobrir se dá para faltar sexta. Anotar onde param. Se três travarem no mesmo ponto, ele passa à frente do plano.

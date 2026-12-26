@@ -23,6 +23,8 @@ O Faltei é um projeto independente do aluno Matheus Henrique, responsável pelo
 
 Usamos esses dados para prestar o serviço que você pediu ao criar a conta (LGPD, art. 7º, V).
 
+**Avisos de erro.** Quando você toca em "Achei um erro", guardamos o texto, a data, o tipo e a matéria, sem o seu nome, a sua conta ou as suas faltas. Não escreva dados pessoais nele: depois de conferido, o aviso pode ir para o projeto, que é público.
+
 **Não escreva informações de saúde nas observações.** O app não precisa saber por que você faltou e não aceita atestados.
 
 ## Quem tem acesso

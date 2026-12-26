@@ -112,6 +112,32 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // Erro avisado por aluno: campos fechados, para nunca levar quem enviou
+    function isValidRelatoNovo(data, relatoId) {
+      return data.keys().hasAll(['id', 'data', 'tipo', 'texto', 'semestreId', 'materia', 'catalogoId', 'status', 'criadoEm'])
+        && data.keys().hasOnly(['id', 'data', 'tipo', 'texto', 'semestreId', 'materia', 'catalogoId', 'status', 'criadoEm'])
+        && isValidId(relatoId) && data.id == relatoId
+        && isValidDateStr(data.data)
+        && data.tipo in ['horario', 'sala', 'carga', 'app', 'outro']
+        && data.texto is string && data.texto.size() >= 5 && data.texto.size() <= 400
+        && data.semestreId is string && data.semestreId.size() <= 32
+        && data.materia is string && data.materia.size() <= 160
+        && data.catalogoId is string && data.catalogoId.size() <= 128
+        && data.status == 'aberto'
+        && data.criadoEm == request.time;
+    }
+
+    // Resolver exige dizer o que foi corrigido; o relato do aluno não muda
+    function isValidMudancaRelato(data) {
+      return data.diff(existing()).affectedKeys().hasOnly(['status', 'resolvidoEm', 'correcao'])
+        && (
+          (data.status == 'resolvido'
+            && isValidDateStr(data.resolvidoEm)
+            && data.correcao is string && data.correcao.size() >= 10 && data.correcao.size() <= 400)
+          || (data.status == 'aberto' && data.resolvidoEm == '' && data.correcao == '')
+        );
+    }
+
     function isValidCatalogoDisciplina(data) {
       return data.keys().hasAll(['id', 'semestreId', 'nome', 'local', 'periodo', 'horarios', 'divisaoDiferente', 'cargaHorariaTotal'])
         && data.keys().hasOnly(['id', 'semestreId', 'nome', 'local', 'periodo', 'horarios', 'blocosAula', 'divisaoDiferente', 'cargaHorariaTotal', 'updatedAt'])
@@ -290,6 +316,14 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidId(disciplinaId) && isValidCatalogoDisciplina(incoming())
         && incoming().id == existing().id;
       allow delete: if isAdmin() && isValidId(disciplinaId);
+    }
+
+    // Erros avisados (/relatos/{id}): o aluno só envia; apagar, só depois de resolvido
+    match /relatos/{relatoId} {
+      allow create: if podeEntrar() && isValidRelatoNovo(incoming(), relatoId);
+      allow get, list: if isAdmin();
+      allow update: if isAdmin() && isValidMudancaRelato(incoming());
+      allow delete: if isAdmin() && existing().status == 'resolvido';
     }
 
     // Recursos coletivos (disciplinas_comunidade, avisos_coletivos, sem_aula_consenso) ficaram fora

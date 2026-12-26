@@ -33,6 +33,8 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `lucide-react`, Firebase (Auth, Fir
 | `components/TabCalendario.tsx` + `calendario/` | Mês, lista, dia, nova prova |
 | `components/TabSimulador.tsx`, `TabMaterias.tsx`, `TabGrade.tsx` + `grade/` | Posso faltar?, saldos, semana desenhada e edição |
 | `components/Ajustes.tsx` | Tema, animações, conta, dados, cópia |
+| `utils/relatos.ts`, `stores/useRelatos.ts`, `components/AcheiErro.tsx` | Erros avisados e formato da pasta `erros/` |
+| `utils/horarioMudou.ts`, `components/hoje/HorarioNovo.tsx` | Compara a grade com o catálogo da nuvem; "Manter o meu" fica só no aparelho |
 | `components/admin/`, `utils/administracao.ts`, `stores/useAvisoGeral.ts` | Tela do dono e recado para todos (`ADMINISTRACAO.md`) |
 | `components/PortaInstalacao.tsx`, `hooks/usePWAInstall.ts` | Convite para instalar antes da entrada, em celular e tablet |
 | `components/Apresentacao.tsx`, `public/abertura/`, `scripts/abertura-*.mjs` | Filme narrado; arquivo próprio, fora da instalação, baixado só quando toca (`ABERTURA.md`) |

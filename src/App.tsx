@@ -217,8 +217,19 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
       {/* Só leitura até a conta abrir: um toque antes disso não teria onde ser salvo. */}
       <div inert={!store.authReady}>
         <OfflineIndicator />
+        <button
+          type="button"
+          className="pular"
+          onClick={() =>
+            (
+              document.querySelector<HTMLElement>('main .aula.aberta [data-acao]') ?? document.querySelector<HTMLElement>('main')
+            )?.focus()
+          }
+        >
+          {aba === 'hoje' ? 'Ir para a aula de agora' : 'Pular o menu'}
+        </button>
         <Menu aba={aba} onIr={navegacao.ir} />
-        <main>
+        <main tabIndex={-1}>
           {!store.authReady && (
             <p role="status" className="faixaTopo">
               Abrindo sua conta…
