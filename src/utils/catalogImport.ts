@@ -242,6 +242,7 @@ export function parseStructuredCatalogInput(
       (h) => h === 'cargahorariatotal' || h === 'cargahoraria' || h === 'ch'
     );
     const idxDiv = headers.findIndex((h) => h === 'divisaodiferente' || h === 'divisao');
+    const idxLocal = headers.findIndex((h) => h === 'local' || h === 'sala');
     const idxHor = headers.findIndex((h) => h === 'horarios' || h === 'horario');
 
     for (let i = 1; i < lines.length; i += 1) {
@@ -258,6 +259,7 @@ export function parseStructuredCatalogInput(
           idxDiv >= 0
             ? ['true', '1', 'sim', 'yes'].includes((cols[idxDiv] || '').toLowerCase())
             : false,
+        local: idxLocal >= 0 ? cols[idxLocal] : '',
         horarios: idxHor >= 0 ? cols[idxHor] : '1@08:00-10:00',
       });
     }
@@ -300,6 +302,7 @@ export function parseStructuredCatalogInput(
       const rec = item as Record<string, unknown>;
       const nome = typeof rec.nome === 'string' ? rec.nome.trim().slice(0, 160) : '';
       if (nome.length < 2) return null;
+      const local = typeof rec.local === 'string' ? rec.local.trim().slice(0, 160) : '';
       const periodo = parsePeriodo(rec.periodo);
       const rawHorarios = parseHorariosFromRaw(rec.horarios);
       const horarios: HorarioAula[] =
@@ -331,10 +334,10 @@ export function parseStructuredCatalogInput(
             ? rec.semestreId.trim().slice(0, 32)
             : targetSemId,
         nome,
-        local: '',
+        local,
         periodo,
         horarios,
-        blocosAula: normalizeBlocosFromHorarios(horarios, '', safeId),
+        blocosAula: normalizeBlocosFromHorarios(horarios, local, safeId),
         divisaoDiferente,
         cargaHorariaTotal,
       };

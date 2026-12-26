@@ -130,6 +130,10 @@ function AppAberto({ store }: { store: Contexto['store'] }) {
         ir('simulador');
       },
       editarGrade: () => setJanela('grade'),
+      planejarProxima: () => {
+        setPlanejando(true);
+        ir('grade');
+      },
       abrirAjustes: () => setJanela('ajustes'),
     };
   }, []);

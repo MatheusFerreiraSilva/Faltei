@@ -114,6 +114,45 @@ test('ninguém se promove a administrador', async () => {
   await assertSucceeds(deleteDoc(doc(admin(), 'config/semestre_atual')));
 });
 
+const semestre = (id) => ({
+  id,
+  nome: `Semestre ${id}`,
+  dataInicio: '2027-03-01',
+  dataFim: '2027-07-07',
+  feriados: [{ data: '2027-04-21', nome: 'Tiradentes' }],
+  updatedAt: serverTimestamp(),
+  updatedBy: 'dono',
+});
+const recado = (extra = {}) => ({
+  id: 'a1',
+  texto: 'A inscrição de 2027.1 abre dia 11/01.',
+  ate: '2027-01-21',
+  updatedAt: serverTimestamp(),
+  ...extra,
+});
+test('só o administrador abre o próximo semestre e publica recado', async () => {
+  const config = (db) => doc(db, 'config/semestre_atual');
+  const aviso = (db) => doc(db, 'config/aviso');
+  await assertSucceeds(setDoc(config(admin()), semestre('2026.2')));
+  await assertSucceeds(setDoc(config(admin()), semestre('2027.1')));
+  await assertSucceeds(setDoc(aviso(admin()), recado()));
+  await assertSucceeds(getDoc(aviso(como('ana'))));
+  await assertFails(setDoc(config(como('ana')), semestre('2027.2')));
+  await assertFails(setDoc(aviso(como('ana')), recado()));
+  await assertFails(deleteDoc(aviso(como('ana'))));
+  await assertFails(setDoc(aviso(admin()), recado({ texto: 'x'.repeat(241) })));
+  await assertFails(setDoc(aviso(admin()), recado({ link: 'https://exemplo.com' })));
+  await assertSucceeds(deleteDoc(aviso(admin())));
+});
+
+test('conta da UNIRIO nunca administra, nem com registro no banco', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'admins/leo'), { nome: 'Leo' });
+  });
+  await assertFails(setDoc(doc(como('leo'), 'config/aviso'), recado()));
+  await assertFails(deleteDoc(doc(como('leo'), 'config/semestre_atual')));
+});
+
 test('ninguém se registra como administrador nem vê quem é', async () => {
   await assertFails(setDoc(doc(como('ana'), 'admins/ana'), { nome: 'Ana' }));
   await assertFails(setDoc(doc(admin(), 'admins/ana'), { nome: 'Ana' }));

@@ -1,11 +1,12 @@
 import React from 'react';
 import { useApp } from '../contexto';
 import { MateriaStats } from '../types/domain';
-import { porUrgencia, semRisco, situacao } from '../utils/situacao';
+import { momentoDoSemestre } from '../utils/semestre';
+import { fraseFinal, porUrgencia, semRisco, situacao } from '../utils/situacao';
 import { Icone } from '../visual/Icone';
 import { SemMaterias } from './SemMaterias';
 
-const Cartao: React.FC<{ s: MateriaStats }> = ({ s }) => {
+const Cartao: React.FC<{ s: MateriaStats; acabou: boolean }> = ({ s, acabou }) => {
   const { abrirMateria } = useApp();
   const c = situacao(s);
   return (
@@ -20,7 +21,7 @@ const Cartao: React.FC<{ s: MateriaStats }> = ({ s }) => {
       </span>
       <span>
         <strong>{s.materia.nome}</strong>
-        <span className="apoio">{c.frase}</span>
+        <span className="apoio">{acabou ? fraseFinal(s) : c.frase}</span>
       </span>
       <span className="q num">
         {c.numero}
@@ -32,16 +33,17 @@ const Cartao: React.FC<{ s: MateriaStats }> = ({ s }) => {
 };
 
 export const TabMaterias: React.FC<{ onRetrospectiva: () => void }> = ({ onRetrospectiva }) => {
-  const { stats } = useApp();
+  const { stats, store } = useApp();
+  const acabou = momentoDoSemestre(store.semestreConfig, store.todayStr) === 'encerrado';
   const lista = porUrgencia(stats);
   const grupos: Array<[string, MateriaStats[]]> = [
-    ['Pedem atenção', lista.filter((s) => !semRisco(s))],
-    ['Tranquilas', lista.filter(semRisco)],
+    [acabou ? 'No limite ou perto dele' : 'Pedem atenção', lista.filter((s) => !semRisco(s))],
+    [acabou ? 'Com folga' : 'Tranquilas', lista.filter(semRisco)],
   ];
   return (
     <div className="pag">
       <header>
-        <h1>Quanto sobra</h1>
+        <h1>{acabou ? 'Quanto sobrou' : 'Quanto sobra'}</h1>
       </header>
       {lista.length === 0 && <SemMaterias />}
       {grupos.map(
@@ -51,7 +53,7 @@ export const TabMaterias: React.FC<{ onRetrospectiva: () => void }> = ({ onRetro
               <h2>{titulo}</h2>
               <div className="painel" style={{ marginTop: 8 }}>
                 {itens.map((s) => (
-                  <Cartao key={s.materia.id} s={s} />
+                  <Cartao key={s.materia.id} s={s} acabou={acabou} />
                 ))}
               </div>
             </section>

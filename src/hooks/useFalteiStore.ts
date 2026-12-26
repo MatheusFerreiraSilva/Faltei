@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apagarCopia, lerCopia, salvarCopia } from '../stores/copiaLocal';
 import { EMPTY_SNAPSHOT, loadPreviewSnapshot } from '../stores/previewSeed';
 import { useAgendaStore } from '../stores/useAgendaStore';
+import { useAvisoGeral } from '../stores/useAvisoGeral';
 import { useAttendanceStore } from '../stores/useAttendanceStore';
 import { useComunidadeStore } from '../stores/useComunidadeStore';
 import { useCrossStoreActions } from '../stores/useCrossStoreActions';
@@ -24,6 +25,7 @@ export function useFalteiStore() {
   const grade = useGradeStore(session, comunidade);
   const { semestreConfig } = grade;
   const planos = usePlanoStore(session);
+  const recado = useAvisoGeral(session);
   const plano = useMemo(() => planoVigente(planos.plano, semestreConfig.id), [planos.plano, semestreConfig.id]);
   // As telas veem só o semestre vigente; os anteriores ficam guardados para consulta.
   const { atuais: materias, anteriores: materiasAnteriores } = useMemo(
@@ -183,7 +185,8 @@ export function useFalteiStore() {
     aceitarTermos: session.aceitarTermos,
     conferirConfirmacao: session.conferirConfirmacao,
     userProfile: session.userProfile,
-    isAdmin: session.isAdmin,
+    // No computador de quem desenvolve, ?admin=1 mostra a tela com dados locais. Não vai para o app publicado.
+    isAdmin: session.isAdmin || (import.meta.env.DEV && previewMode && location.search.includes('admin=1')),
     previewMode,
     enterPreviewMode: session.enterPreviewMode,
     exitPreviewMode: session.exitPreviewMode,
@@ -205,12 +208,16 @@ export function useFalteiStore() {
       planejamento: planos.plano,
     },
     plano,
+    estadoPlano: planos.estadoPlano,
     mudarPlano,
     importarMaterias,
     addMateria,
     updateMateria: grade.updateMateria,
     updateSemestreConfig: grade.updateSemestreConfig,
     publishCatalogUpdate: grade.publishCatalogUpdate,
+    salvarDisciplina: grade.salvarDisciplina,
+    tirarDisciplina: grade.tirarDisciplina,
+    ...recado,
     applyDefaultPercentualAll: grade.applyDefaultPercentualAll,
 
     faltas,

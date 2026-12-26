@@ -16,6 +16,7 @@ export interface Navegacao {
   novaProva: (iso?: string) => void;
   simular: (dias: string[]) => void;
   editarGrade: () => void;
+  planejarProxima: () => void;
   abrirAjustes: () => void;
 }
 

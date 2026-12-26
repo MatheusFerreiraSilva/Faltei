@@ -30,7 +30,7 @@ export async function seedSharedCatalogIfNeeded(user: User, isUserAdmin: boolean
     const isStale2026Seed =
       existing.exists() &&
       existing.data()?.id === '2026.2' &&
-      (existingDocs.length !== targetIds.size || isStale2026Catalog(existingDocs));
+      isStale2026Catalog(existingDocs);
 
     if (needsInitialSeed || isStale2026Seed) {
       await setDoc(configRef, {

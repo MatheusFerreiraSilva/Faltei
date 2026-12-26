@@ -24,7 +24,8 @@ import {
 } from '../utils/theme';
 import { aceitouAqui, Bloqueio, bloqueioDaConta, ehUnirio, guardarAceite, VERSAO_TERMOS } from '../utils/acesso';
 import { apagarCopia, lerCopia } from './copiaLocal';
-import { LocalStateSnapshot, patchLocalState } from './localState';
+import { lembrarSemConta, usaSemConta } from '../utils/semConta';
+import { LocalStateSnapshot, patchLocalState, readLocalState } from './localState';
 import { seedSharedCatalogIfNeeded } from './seedCatalog';
 
 /** O administrador é um registro em `/admins/{uid}`, criado pelo dono no console do Firebase. */
@@ -59,7 +60,11 @@ export function useSessionStore() {
   const [previewMode, setPreviewMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      return params.get('autostart') === '1';
+      if (params.get('autostart') === '1') return true;
+      return usaSemConta(() => {
+        const local = readLocalState();
+        return !lerCopia() && !local?.migratedToCloudUid && (local?.materias?.length ?? 0) > 0;
+      });
     }
     return false;
   });
@@ -89,18 +94,17 @@ export function useSessionStore() {
       return;
     }
     const aluno = ehUnirio(u.email);
-    const espera = ehAdmin(u);
-    // Aluno não espera a consulta de administrador, que só responde com internet.
-    const admin = aluno ? false : await espera;
+    // Conta da UNIRIO é sempre de aluno. Só a conta do dono, com registro no banco, administra.
+    const admin = aluno ? false : await ehAdmin(u);
     const aceitou = aluno || admin ? await aceitouTermos(u) : false;
     if (minha !== vez.current) return;
     const motivo = bloqueioDaConta({ email: u.email, confirmado: u.emailVerified, admin, aceitou });
     setIsAdmin(admin && u.emailVerified);
     setBarrada(motivo ? { email: u.email ?? '', motivo } : null);
     setFirebaseUser(motivo ? null : u);
+    lembrarSemConta(false);
     setPreviewMode(false);
     setAuthReady(true);
-    if (aluno && (await espera) && minha === vez.current) setIsAdmin(u.emailVerified);
   }, []);
   const aceitarTermos = useCallback(() => {
     const u = auth.currentUser;
@@ -234,8 +238,14 @@ export function useSessionStore() {
     });
   }, []);
 
-  const enterPreviewMode = useCallback(() => setPreviewMode(true), []);
-  const exitPreviewMode = useCallback(() => setPreviewMode(false), []);
+  const enterPreviewMode = useCallback(() => {
+    lembrarSemConta(true);
+    setPreviewMode(true);
+  }, []);
+  const exitPreviewMode = useCallback(() => {
+    lembrarSemConta(false);
+    setPreviewMode(false);
+  }, []);
 
   const updateUserPreferences = useCallback(
     async (updates: {

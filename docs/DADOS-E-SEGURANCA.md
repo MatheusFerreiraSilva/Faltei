@@ -7,6 +7,7 @@ Esquema completo: `firebase-blueprint.json`. Regras: `firestore.rules`.
 |---|---|---|
 | `/admins/{uid}` | a própria conta | ninguém: só pelo console |
 | `/config/semestre_atual` | quem pode entrar | admin |
+| `/config/aviso` | quem pode entrar | admin: recado para todos |
 | `/catalogo_disciplinas/{id}` | quem pode entrar | admin |
 | `/users/{uid}` e `materias`, `faltas`, `eventos`, `config` | **só o dono da conta** | só o dono da conta |
 | `/users/{uid}/config/planejamento` | **só o dono da conta** | só o dono da conta: matérias em que passou e até três versões da próxima grade, sem notas |
@@ -23,7 +24,7 @@ Negação por padrão. Administrador identificado por registro em `/admins`, que
 |---|---|
 | `@edu.unirio.br` com e-mail confirmado | Lê o resumo dos termos, aceita e entra |
 | `@edu.unirio.br` sem confirmar (e-mail e senha) | Tela "Confirme seu e-mail" |
-| Registro em `/admins/{uid}` | Administrador, com qualquer domínio |
+| Registro em `/admins/{uid}` | Administrador, se a conta não for da UNIRIO |
 | Outra | Recusada, com "Trocar conta" |
 
 A decisão da tela está em `src/utils/acesso.ts` e `src/stores/useSessionStore.ts`; a que vale é a de `firestore.rules` (`podeEntrar`). "Explorar sem conta" guarda tudo só no aparelho.
@@ -34,6 +35,8 @@ A decisão da tela está em `src/utils/acesso.ts` e `src/stores/useSessionStore.
 3. Publicar `firestore.rules`.
 
 Sem o passo 2, o próprio dono fica de fora com o Gmail. Enquanto as regras antigas valerem, a conta antiga só continua no aparelho em que já era usada.
+
+**Sintoma de regras antigas:** "O servidor recusou a última mudança", ao salvar regra por número de faltas, próxima grade ou qualquer coisa da Administração.
 
 ## Apagar conta
 `apagarConta` em `src/lib/firebase.ts`: confirma a identidade, apaga faltas, eventos, matérias, configurações e perfil, e por último a conta. Se cair no meio, repetir termina o serviço.

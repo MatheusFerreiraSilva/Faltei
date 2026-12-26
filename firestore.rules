@@ -40,9 +40,11 @@ service cloud.firestore {
         && request.auth.token.email.lower().matches('^[^@]+@edu[.]unirio[.]br$');
     }
 
-    // Administrador: registro em /admins/{uid}, criado só pelo console do Firebase
+    // Administrador: registro em /admins/{uid}, criado só pelo console do Firebase.
+    // Conta da UNIRIO é sempre de aluno, mesmo que alguém crie um registro para ela.
     function isAdmin() {
       return emailConfirmado()
+        && !isUnirio()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
@@ -99,6 +101,15 @@ service cloud.firestore {
         )
         && data.updatedAt == request.time
         && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128));
+    }
+
+    function isValidAviso(data) {
+      return data.keys().hasAll(['id', 'texto', 'ate', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'texto', 'ate', 'updatedAt'])
+        && isValidId(data.id)
+        && data.texto is string && data.texto.size() >= 3 && data.texto.size() <= 240
+        && isValidDateStr(data.ate)
+        && data.updatedAt == request.time;
     }
 
     function isValidCatalogoDisciplina(data) {
@@ -258,10 +269,15 @@ service cloud.firestore {
     match /config/{configId} {
       allow get: if podeEntrar() && isValidId(configId);
       allow list: if podeEntrar() && isValidId(resource.data.id);
-      allow create: if isAdmin() && isValidId(configId) && isValidSemestreConfig(incoming());
-      allow update: if isAdmin() && isValidId(configId) && isValidSemestreConfig(incoming())
-        && incoming().id == existing().id;
+      allow create: if isAdmin() && configId == 'semestre_atual' && isValidSemestreConfig(incoming());
+      // O id muda quando um semestre novo é aberto no lugar do anterior.
+      allow update: if isAdmin() && isValidId(configId) && isValidSemestreConfig(incoming());
       allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Recado do administrador para todos (/config/aviso): leitura pela regra acima
+    match /config/aviso {
+      allow create, update: if isAdmin() && isValidAviso(incoming());
     }
 
     // Shared discipline catalog (/catalogo_disciplinas/{disciplinaId})

@@ -32,7 +32,8 @@ React 19 + TypeScript + Vite 8 + Tailwind 4, `lucide-react`, Firebase (Auth, Fir
 | `components/materia/PaginaMateria.tsx` | Página da matéria no celular e painel lateral no computador |
 | `components/TabCalendario.tsx` + `calendario/` | Mês, lista, dia, nova prova |
 | `components/TabSimulador.tsx`, `TabMaterias.tsx`, `TabGrade.tsx` + `grade/` | Posso faltar?, saldos, semana desenhada e edição |
-| `components/Ajustes.tsx`, `AdminCatalogPanel.tsx` | Tema, animações, conta, dados, cópia; publicação do admin |
+| `components/Ajustes.tsx` | Tema, animações, conta, dados, cópia |
+| `components/admin/`, `utils/administracao.ts`, `stores/useAvisoGeral.ts` | Tela do dono e recado para todos (`ADMINISTRACAO.md`) |
 | `components/PortaInstalacao.tsx`, `hooks/usePWAInstall.ts` | Convite para instalar antes da entrada, em celular e tablet |
 | `components/Apresentacao.tsx`, `public/abertura/`, `scripts/abertura-*.mjs` | Filme narrado; arquivo próprio, fora da instalação, baixado só quando toca (`ABERTURA.md`) |
 | `components/cenas/CenaCurta.tsx`, `utils/cenas.ts`, `visual/sons.ts` | Cenas curtas: desenho, quem pode tocar e som opcional (`protocolos/13-cenas.md`) |

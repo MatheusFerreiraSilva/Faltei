@@ -36,6 +36,13 @@ function frasear(s: MateriaStats, estado: Estado): string {
   return aulas === 1 ? 'Só dá para faltar mais 1\u00a0aula' : `Dá para faltar mais ${quantas}`;
 }
 
+/** Depois da última aula não existe mais "dá para faltar". */
+export function fraseFinal(s: MateriaStats): string {
+  const { estado, texto } = situacao(s);
+  if (estado === 'passou') return s.excedidoPor > 0 ? 'Terminou acima do limite' : 'Passou do limite em um dos dias';
+  return estado === 'limite' ? 'Terminou no limite, sem passar' : `Terminou dentro do limite, com ${texto} de sobra`;
+}
+
 export function situacao(s: MateriaStats): Situacao {
   const estado: Estado =
     s.status === 'ESTOURADO'

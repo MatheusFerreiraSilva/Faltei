@@ -8,10 +8,12 @@ import { patchLocalState } from './localState';
 import { SessionStore } from './useSessionStore';
 
 const ESPERA_MS = 900;
+export type EstadoPlano = 'salvo' | 'salvando' | 'recusado';
 
 /** Teste da próxima grade: um documento por pessoa, que só ela lê. Não toca em matérias nem em faltas. */
 export function usePlanoStore({ authReady, firebaseUser }: SessionStore) {
   const [plano, setPlano] = useState<Planejamento | null>(null);
+  const [estadoPlano, setEstado] = useState<EstadoPlano>('salvo');
   const atual = useRef<Planejamento | null>(null);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mostrar = useCallback((p: Planejamento | null) => {
@@ -27,9 +29,11 @@ export function usePlanoStore({ authReady, firebaseUser }: SessionStore) {
     if (!uid || !atual.current) return;
     gravar(
       setDoc(doc(db, 'users', uid, 'config', 'planejamento'), { ...atual.current, updatedAt: serverTimestamp() })
-    ).catch(() => {
+    ).then(
+      () => setEstado('salvo'),
       // `gravar` já mostra o aviso de falha na tela.
-    });
+      () => setEstado('recusado')
+    );
   }, [uid]);
 
   useEffect(() => {
@@ -57,6 +61,7 @@ export function usePlanoStore({ authReady, firebaseUser }: SessionStore) {
       mostrar(novo);
       if (!uid) return patchLocalState({ planejamento: novo });
       // Vários toques seguidos viram uma gravação só.
+      setEstado('salvando');
       if (relogio.current) clearTimeout(relogio.current);
       relogio.current = setTimeout(enviar, ESPERA_MS);
     },
@@ -68,6 +73,6 @@ export function usePlanoStore({ authReady, firebaseUser }: SessionStore) {
     [salvarPlano]
   );
 
-  return { plano, hidratarPlano: mostrar, salvarPlano, mudarPlano };
+  return { plano, estadoPlano, hidratarPlano: mostrar, salvarPlano, mudarPlano };
 }
 export type PlanoStore = ReturnType<typeof usePlanoStore>;

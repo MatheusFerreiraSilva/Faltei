@@ -18,7 +18,7 @@ import { LinksLegais } from './ContaBarrada';
 import { PassosIphone } from './PassosIphone';
 import { SemestresAnteriores } from './SemestresAnteriores';
 
-const AdminCatalogPanel = React.lazy(() => import('./AdminCatalogPanel'));
+const Administracao = React.lazy(() => import('./admin/Administracao'));
 
 const TEMAS: Array<[ThemeMode, string]> = [
   ['system', 'Automático'],
@@ -72,6 +72,7 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
   const [erro, setErro] = useState<string | null>(null);
   const [backup, setBackup] = useState<{ texto: string; conteudo: ValidatedBackupResult } | null>(null);
   const [iphone, setIphone] = useState(false);
+  const [administrando, setAdministrando] = useState(false);
   const [apagando, setApagando] = useState(false);
   const arquivo = useRef<HTMLInputElement>(null);
 
@@ -137,6 +138,16 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
             <Icone nome="fecha" />
           </button>
         </header>
+
+        {store.isAdmin && (
+          <button type="button" className="painel linha admin" onClick={() => setAdministrando(true)}>
+            <span>
+              Administração
+              <span className="apoio">Semestre, catálogo e recado para todos</span>
+            </span>
+            <Icone nome="vai" />
+          </button>
+        )}
 
         <div className="painel solto">
           <h2>Tema</h2>
@@ -386,23 +397,12 @@ const Ajustes: React.FC<{ onFechar: () => void; onRever: () => void }> = ({ onFe
             {semConta ? 'Apagar os dados deste aparelho' : 'Apagar conta e dados'}
           </button>
         </div>
-
-        {store.isAdmin && (
-          <>
-            <h2>Catálogo (administrador)</h2>
-            <div className="painel solto">
-              <Suspense fallback={<p>Carregando…</p>}>
-                <AdminCatalogPanel
-                  semestreConfig={semestreConfig}
-                  catalogo={store.catalogo}
-                  onUpdateSemestreConfig={store.updateSemestreConfig}
-                  onPublishCatalogUpdate={store.publishCatalogUpdate}
-                />
-              </Suspense>
-            </div>
-          </>
-        )}
       </div>
+      {administrando && (
+        <Suspense fallback={null}>
+          <Administracao onFechar={() => setAdministrando(false)} />
+        </Suspense>
+      )}
       {apagando && <ApagarConta onBaixar={exportar} onFechar={() => setApagando(false)} />}
       {iphone && (
         <Gaveta titulo="Pôr na tela inicial" onFechar={() => setIphone(false)}>

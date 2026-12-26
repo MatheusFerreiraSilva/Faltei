@@ -102,7 +102,7 @@ function salta(dias: Array<Element | null>, bicho: Element | null) {
 }
 
 export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
-  const { store, marcarVarias } = useApp();
+  const { store, marcarVarias, ir, planejarProxima } = useApp();
   const { todayStr: hoje, semestreConfig: semestre, materias, faltas, eventos } = store;
   const [escolhendo, setEscolhendo] = useState(false);
   const heroi = useRef<HTMLElement>(null);
@@ -198,13 +198,31 @@ export const TabSimulador: React.FC<TabSimuladorProps> = ({ dias, onDias }) => {
           <h1 ref={titulo} className={v.titulo === 'Pode' ? '' : 'palavra'}>
             {acabou ? 'Acabou' : v.titulo}
           </h1>
-          <p ref={motivo}>{acabou ? 'As aulas deste semestre terminaram.' : v.motivo}</p>
+          <p ref={motivo}>{acabou ? `As aulas de ${semestre.id} foram até ${dataCurta(semestre.dataFim).split(', ').pop()}.` : v.motivo}</p>
         </div>
         <MascoteVivo className="sim" humor={v.humor} ref={bicho} />
       </header>
       <div className="folha">
         {materias.length === 0 || acabou ? (
-          <div>{materias.length === 0 && <SemMaterias />}</div>
+          <div>
+            {materias.length === 0 ? (
+              <SemMaterias />
+            ) : (
+              <div className="bloco">
+                <h2>Não há mais aula para simular</h2>
+                <p style={{ margin: '6px 0 18px' }}>
+                  O simulador volta quando o próximo semestre abrir no app. Por enquanto, dá para montar a próxima grade ou
+                  acertar uma falta que ficou para trás.
+                </p>
+                <button type="button" className="cheio inteiro" onClick={planejarProxima}>
+                  Montar a grade de {store.plano.para}
+                </button>
+                <button type="button" className="contorno inteiro" style={{ marginTop: 10 }} onClick={() => ir('materias')}>
+                  Acertar uma falta
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div>
             <div

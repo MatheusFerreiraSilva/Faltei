@@ -3,6 +3,7 @@ import { handleFirestoreError, OperationType } from '../lib/erros';
 import {
   collection,
   db,
+  deleteDoc,
   doc,
   onSnapshot,
   serverTimestamp,
@@ -385,28 +386,6 @@ export function useGradeStore(
         return;
       }
       try {
-        await setDoc(doc(db, 'config', 'semestre_atual'), {
-          id: nextSemestre.id.slice(0, 32),
-          nome: nextSemestre.nome.slice(0, 120),
-          dataInicio: nextSemestre.dataInicio,
-          dataFim: nextSemestre.dataFim,
-          feriados: nextSemestre.feriados.slice(0, 60),
-          updatedAt: serverTimestamp(),
-          updatedBy: firebaseUser.uid,
-        });
-
-        // Remove obsolete items and upsert new ones
-        const nextIds = new Set(nextDisciplinas.map((d) => d.id));
-        const toDelete = catalogo.filter((c) => !nextIds.has(c.id));
-
-        for (let i = 0; i < toDelete.length; i += 400) {
-          const batch = writeBatch(db);
-          for (const rem of toDelete.slice(i, i + 400)) {
-            batch.delete(doc(db, 'catalogo_disciplinas', rem.id));
-          }
-          await batch.commit();
-        }
-
         for (let i = 0; i < nextDisciplinas.length; i += 400) {
           const batch = writeBatch(db);
           for (const item of nextDisciplinas.slice(i, i + 400)) {
@@ -430,9 +409,66 @@ export function useGradeStore(
           }
           await batch.commit();
         }
+
+        await setDoc(doc(db, 'config', 'semestre_atual'), {
+          id: nextSemestre.id.slice(0, 32),
+          nome: nextSemestre.nome.slice(0, 120),
+          dataInicio: nextSemestre.dataInicio,
+          dataFim: nextSemestre.dataFim,
+          feriados: nextSemestre.feriados.slice(0, 60),
+          updatedAt: serverTimestamp(),
+          updatedBy: firebaseUser.uid,
+        });
+
+        // Só sai o que não existe mais, e por último: se a internet cair no meio, nada se perde.
+        const nextIds = new Set(nextDisciplinas.map((d) => d.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128)));
+        const toDelete = catalogo.filter((c) => !nextIds.has(c.id));
+
+        for (let i = 0; i < toDelete.length; i += 400) {
+          const batch = writeBatch(db);
+          for (const rem of toDelete.slice(i, i + 400)) {
+            batch.delete(doc(db, 'catalogo_disciplinas', rem.id));
+          }
+          await batch.commit();
+        }
       } catch (error) {
         handleFirestoreError(error, OperationType.WRITE, 'catalogo_disciplinas');
       }
+    },
+    [catalogo, firebaseUser]
+  );
+
+  /** Acerta ou acrescenta uma matéria só, sem mexer no resto do catálogo. */
+  const salvarDisciplina = useCallback(
+    async (d: CatalogoDisciplina) => {
+      const horarios = sanitizeHorariosList(d.horarios);
+      const item: CatalogoDisciplina = {
+        id: d.id,
+        semestreId: semestreConfig.id,
+        nome: d.nome.trim().slice(0, 160),
+        local: d.local.trim().slice(0, 160),
+        periodo: d.periodo,
+        horarios,
+        blocosAula: normalizeBlocosFromHorarios(horarios, d.local, d.id).slice(0, 14),
+        divisaoDiferente: new Set(horarios.map((h) => h.horas)).size > 1,
+        cargaHorariaTotal: Math.max(1, Math.min(1000, d.cargaHorariaTotal)),
+      };
+      if (firebaseUser) {
+        await setDoc(doc(db, 'catalogo_disciplinas', item.id), { ...item, updatedAt: serverTimestamp() });
+        return;
+      }
+      const next = [...catalogo.filter((c) => c.id !== item.id), item];
+      setCatalogo(next);
+      patchLocalState({ catalogo: next });
+    },
+    [catalogo, firebaseUser, semestreConfig.id]
+  );
+  const tirarDisciplina = useCallback(
+    async (id: string) => {
+      if (firebaseUser) return deleteDoc(doc(db, 'catalogo_disciplinas', id));
+      const next = catalogo.filter((c) => c.id !== id);
+      setCatalogo(next);
+      patchLocalState({ catalogo: next });
     },
     [catalogo, firebaseUser]
   );
@@ -482,6 +518,8 @@ export function useGradeStore(
     updateMateria,
     updateSemestreConfig,
     publishCatalogUpdate,
+    salvarDisciplina,
+    tirarDisciplina,
     applyDefaultPercentualAll,
   };
 }

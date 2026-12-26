@@ -157,6 +157,7 @@ export const RegraEditor: React.FC<RegraEditorProps> = ({
                   valor={regra.cargaHorariaTotal}
                   min={1}
                   max={1000}
+                  passo={0.5}
                   onChange={(n) => onChange({ ...regra, cargaHorariaTotal: n })}
                 />{' '}
                 h

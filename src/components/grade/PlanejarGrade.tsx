@@ -66,6 +66,18 @@ function veredito(n: number, c: Conta, acabou: boolean): { titulo: string; humor
   return { titulo: 'Cabe tudo', humor: 'folga' };
 }
 
+/** Salva sozinho a cada toque, então a tela precisa dizer isso. */
+const EstadoSalvo: React.FC = () => {
+  const { estadoPlano: e, firebaseUser } = useApp().store;
+  if (e === 'recusado') return <p className="salvo nao">Não salvou. Tente de novo.</p>;
+  return (
+    <p className="salvo">
+      {e === 'salvo' && <Icone nome="ok" />}
+      {e === 'salvando' ? 'Salvando…' : firebaseUser ? 'Salvo na sua conta' : 'Salvo neste aparelho'}
+    </p>
+  );
+};
+
 /** Teste da próxima grade. Avisa e nunca impede; não mexe na grade atual nem no saldo. */
 export const PlanejarGrade: React.FC<{ seg: React.ReactNode; onUsada: () => void }> = ({ seg, onUsada }) => {
   const { store } = useApp();
@@ -128,7 +140,7 @@ export const PlanejarGrade: React.FC<{ seg: React.ReactNode; onUsada: () => void
           plural(escolhidas.length, 'matéria', 'matérias'),
           `${numeroPt(horasPorSemana(escolhidas))}h por semana`,
           livres.length > 0 && livres.length < 5
-            ? `${livres.map((d) => DIAS[d]).join(' e ')} livre${livres.length > 1 ? 's' : ''}`
+            ? `${new Intl.ListFormat('pt-BR').format(livres.map((d) => DIAS[d]))} livre${livres.length > 1 ? 's' : ''}`
             : '',
         ]
           .filter(Boolean)
@@ -273,6 +285,7 @@ export const PlanejarGrade: React.FC<{ seg: React.ReactNode; onUsada: () => void
             <div>
               <h2 ref={titulo}>{v.titulo}</h2>
               <p>{resumo}</p>
+              {comecou && <EstadoSalvo />}
             </div>
             <MascoteVivo humor={v.humor} ref={bicho} />
             <span className="mar" />

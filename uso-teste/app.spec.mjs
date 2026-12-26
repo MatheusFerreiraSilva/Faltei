@@ -436,6 +436,54 @@ test('apresentação toca na primeira vez e pode ser pulada', async ({ page }) =
   await expect(page.locator('iframe')).toHaveCount(0);
 });
 
+test('sem conta, recarregar volta para as matérias e não para a entrada', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('faltei_apresentacao', 'vista');
+    localStorage.setItem('faltei_animacoes', 'nao');
+  });
+  await page.clock.install({ time: new Date(DIA_DE_AULA) });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explorar sem conta' }).click();
+  await page.getByRole('button', { name: '4º' }).click();
+  await page.getByRole('button', { name: 'Adicionar 10 matérias' }).click();
+  await faltei(page).click();
+  await expect(saldo(page)).toHaveAccessibleName('6 horas');
+  await page.reload();
+  await expect(saldo(page)).toHaveAccessibleName('6 horas');
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await expect(page.getByRole('button', { name: /^Administração/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Entrar na conta' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Explorar sem conta' })).toBeVisible();
+});
+
+test('semestre encerrado: o simulador leva à próxima grade, que avisa que salvou', async ({ page }) => {
+  await abrir(page, FERIAS, 'simulador');
+  await page.getByRole('button', { name: 'Montar a grade de 2027.1' }).click();
+  const lista = page.locator('.escolher');
+  await lista.getByRole('button', { name: '5º' }).click();
+  await lista.getByRole('button', { name: /^Semiologia e Propedêutica do Adulto II/ }).click();
+  await expect(page.getByText('Salvo neste aparelho')).toBeVisible();
+});
+
+test('regra aceita carga quebrada', async ({ page }) => {
+  await abrir(page, DIA_DE_AULA, 'materias');
+  await page.getByRole('button', { name: /Práticas Integradoras IV/ }).click();
+  await page.getByRole('button', { name: 'Mudar a regra' }).click();
+  await page.getByLabel('Carga horária total').fill('37.5');
+  await page.getByRole('button', { name: 'Salvar regra' }).click();
+  await expect(page.getByText('Posso faltar 25% de 37,5h').first()).toBeVisible();
+});
+
+test('a URL de administrador não abre nada no app publicado', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('faltei_apresentacao', 'vista'));
+  await page.goto('/?autostart=1&admin=1');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await expect(page.getByRole('heading', { name: 'Seus dados' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Administração/ })).toHaveCount(0);
+});
+
 test('o filme toca, pausa e tem versão parada para quem desligou as animações', async ({ page }) => {
   await abrir(page, DIA_DE_AULA, 'hoje', { animacoes: 'nao', apresentacao: false });
   await expect(page.locator('iframe')).toHaveAttribute('src', '/abertura/index.html?parado');

@@ -6,7 +6,8 @@ import { addDaysIso, getDayAttendanceOptions, getEffectiveFaltaHoras } from '../
 import { AulaDoDia, aulasDoDia, registrosDe } from '../../utils/aulas';
 import { dataCurta, DIAS, maiuscula } from '../../utils/datas';
 import { descreverRegra, RegraFalta, regraValida } from '../../utils/regra';
-import { numeroPt, situacao } from '../../utils/situacao';
+import { momentoDoSemestre } from '../../utils/semestre';
+import { fraseFinal, numeroPt, situacao } from '../../utils/situacao';
 import { avisar } from '../../visual/Aviso';
 import { Icone } from '../../visual/Icone';
 import { Gaveta, Janela } from '../../visual/Janela';
@@ -36,7 +37,13 @@ const OutraData: React.FC<{ materia: UserMateria; onFechar: () => void }> = ({ m
   const { store } = useApp();
   const { semestreConfig: semestre, todayStr } = store;
   const limite = (d: string) => (d < semestre.dataInicio ? semestre.dataInicio : d > semestre.dataFim ? semestre.dataFim : d);
-  const [data, setData] = useState(() => limite(todayStr));
+  // Abre na última aula que já aconteceu: é a que a pessoa costuma ter esquecido.
+  const [data, setData] = useState(() => {
+    const teto = limite(todayStr);
+    for (let d = teto; d >= semestre.dataInicio; d = addDaysIso(d, -1))
+      if (aulasDoDia([materia], semestre, d).length) return d;
+    return teto;
+  });
   const doDia = data ? aulasDoDia([materia], semestre, data)[0] : undefined;
   const aula: AulaDoDia = doDia ?? {
     materia,
@@ -141,7 +148,7 @@ export const DetalheMateria: React.FC<{ id: string; onFechar: () => void }> = ({
           {c.numero}
           <span className="uni">{c.unidade}</span>
         </div>
-        <p>{c.frase}</p>
+        <p>{momentoDoSemestre(semestre, hoje) === 'encerrado' ? fraseFinal(s) : c.frase}</p>
         <span className="mar" style={{ height: 36 + c.fracao * 26 }} aria-hidden="true" />
       </header>
       <div className="folha">

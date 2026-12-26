@@ -38,6 +38,11 @@ O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1
 
 **Não testado:** iPhone e Android reais, alto-falante de celular, e se alguém que nunca viu o app o entende só pelo filme.
 
+## Administração e auditoria (feitas em 25/12/2026)
+Tela do dono ([ADMINISTRACAO.md](ADMINISTRACAO.md)) e correção do que não salvava ou parecia não salvar. **Depende do dono:** registro em `/admins` e regras publicadas.
+
+**Proposto:** nove mudanças vindas da simulação com 10 alunos, em [SIMULACAO.md](SIMULACAO.md).
+
 ## A2 — Blindagem
 - Corrigir instalação e gravar lockfile; CI com tipos, testes e build.
 - Corrigir os problemas 1, 6 e 7 de `DOMINIO.md`, com teste antes. O 2 depende de resposta.

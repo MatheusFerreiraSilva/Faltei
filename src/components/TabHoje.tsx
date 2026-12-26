@@ -14,6 +14,7 @@ import { anima, cascata, parado } from '../visual/movimento';
 import { ListaAulas } from './aula/ListaAulas';
 import { FaixaDias } from './hoje/FaixaDias';
 import { HeroiHoje } from './hoje/HeroiHoje';
+import { RecadoGeral } from './hoje/RecadoGeral';
 import { ResultadoFinal } from './hoje/ResultadoFinal';
 import { CartaoSemana } from './semana/CartaoSemana';
 
@@ -102,6 +103,7 @@ export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> =
         />
         <div className="folha" ref={corpo}>
           <div className="primeira">
+            <RecadoGeral />
             <h2>Qual é o seu período?</h2>
             <Suspense fallback={null}>
               <ImportarPeriodo />
@@ -142,6 +144,7 @@ export const TabHoje: React.FC<{ onFoco: (materiaId: string | null) => void }> =
       />
       <div className="folha" ref={corpo}>
         <div>
+          <RecadoGeral />
           <FaixaDias dia={dia} onDia={irPara} />
           {encerrado && aulas.length === 0 ? (
             <ResultadoFinal />

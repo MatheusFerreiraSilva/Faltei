@@ -34,7 +34,10 @@ export async function gravar(envio: Promise<unknown>, esperaMs = ESPERA_MS): Pro
     (causa: unknown) => {
       mudar({
         pendentes: estado.pendentes - 1,
-        erro: 'Não deu para salvar a última mudança, e ela foi desfeita. Tente de novo.',
+        erro:
+          (causa as { code?: string } | null)?.code === 'permission-denied'
+            ? 'O servidor recusou a última mudança, e ela foi desfeita. Avise quem cuida do app.'
+            : 'Não deu para salvar a última mudança, e ela foi desfeita. Tente de novo.',
       });
       throw causa;
     }
