@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { handleFirestoreError, OperationType } from '../lib/erros';
 import {
   collection,
@@ -22,6 +22,7 @@ import {
 import { countScheduledMeetings, normalizeBlocosFromHorarios } from '../utils/attendance';
 import { isStale2026Catalog } from '../utils/catalogMatcher';
 import { sanitizarLimiteFixo } from '../utils/regra';
+import { comRegras, lerReserva, mudarReserva, recusado, Reserva, soRegra, usaNovidade, versaoAntiga } from '../utils/reserva';
 import { resolveDisciplinaKey, slugifyDisciplinaNome } from '../utils/disciplinaKey';
 import { lerCopia } from './copiaLocal';
 import { LocalStateSnapshot, patchLocalState } from './localState';
@@ -44,7 +45,45 @@ export function useGradeStore(
   const [catalogo, setCatalogo] = useState<CatalogoDisciplina[]>(CATALOGO_2026_2);
   // Até a nuvem responder, o catálogo na tela é o que veio no app: não serve para dizer que um horário mudou.
   const [daNuvem, setDaNuvem] = useState(false);
-  const [materias, setMaterias] = useState<UserMateria[]>([]);
+  const [doServidor, setMaterias] = useState<UserMateria[]>([]);
+  const uid = firebaseUser?.uid;
+  // Regras de falta que o servidor recusou: valem na tela e no cálculo, por cima do que ele tem.
+  const [guardadas, setGuardadas] = useState<NonNullable<Reserva['regras']>>({});
+  useEffect(() => setGuardadas(uid ? (lerReserva(uid).regras ?? {}) : {}), [uid]);
+  const materias = useMemo(() => comRegras(doServidor, guardadas), [doServidor, guardadas]);
+  const guardarRegras = useCallback(
+    (novas: Record<string, Partial<UserMateria> | undefined>) => {
+      if (!uid) return;
+      const juntas = { ...lerReserva(uid).regras, ...novas };
+      const regras = Object.fromEntries(Object.entries(juntas).filter(([, r]) => r)) as Record<string, Partial<UserMateria>>;
+      mudarReserva(uid, { regras });
+      setGuardadas(regras);
+    },
+    [uid]
+  );
+  // Uma nova tentativa por abertura: quando as regras do banco forem publicadas, vai sozinho.
+  useEffect(() => {
+    if (!authReady || !uid) return;
+    for (const [id, regra] of Object.entries(lerReserva(uid).regras ?? {}))
+      updateDoc(doc(db, 'users', uid, 'materias', id), { ...regra, updatedAt: serverTimestamp() }).then(
+        () => guardarRegras({ [id]: undefined }),
+        // Matéria excluída em outro aparelho: a regra dela não serve mais.
+        (e: unknown) => (e as { code?: string }).code === 'not-found' && guardarRegras({ [id]: undefined })
+      );
+  }, [authReady, guardarRegras, uid]);
+  /** Grava matérias; se o servidor recusar a regra por número de faltas, grava sem ela e guarda aqui. */
+  const gravarComReserva = useCallback(
+    async (lista: UserMateria[], enviar: (l: UserMateria[]) => Promise<unknown>) => {
+      try {
+        await enviar(lista);
+      } catch (causa) {
+        if (!recusado(causa) || !lista.some(usaNovidade)) throw causa;
+        await enviar(lista.map(versaoAntiga));
+        guardarRegras(Object.fromEntries(lista.filter(usaNovidade).map((m) => [m.id, soRegra(m)])));
+      }
+    },
+    [guardarRegras]
+  );
   const [loadingData, setLoadingData] = useState(true);
 
   // Shared config & catalog listeners (authenticated only per Firestore rules)
@@ -241,11 +280,13 @@ export function useGradeStore(
       const path = `users/${firebaseUser.uid}/materias/${id}`;
       try {
         await gravar(
-          setDoc(doc(db, 'users', firebaseUser.uid, 'materias', id), {
-            ...payload,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          })
+          gravarComReserva([payload], ([m]) =>
+            setDoc(doc(db, 'users', firebaseUser.uid, 'materias', id), {
+              ...m,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            })
+          )
         );
         syncedKeysRef.current.add(`${firebaseUser.uid}:${disciplinaKey}`);
         await ensureCommunityEnrollment(
@@ -260,7 +301,7 @@ export function useGradeStore(
         handleFirestoreError(error, OperationType.CREATE, path);
       }
     },
-    [applyLocalEnrollment, ensureCommunityEnrollment, firebaseUser, materias, semestreConfig, syncedKeysRef]
+    [applyLocalEnrollment, ensureCommunityEnrollment, firebaseUser, gravarComReserva, materias, semestreConfig, syncedKeysRef]
   );
 
   const updateMateria = useCallback(
@@ -332,9 +373,13 @@ export function useGradeStore(
 
         Object.assign(sanitized, sanitizarLimiteFixo(updates));
 
-        await gravar(
-          updateDoc(doc(db, 'users', firebaseUser.uid, 'materias', materiaId), sanitized)
-        );
+        const regra = soRegra(updates);
+        const mudaRegra = updates.regraModo !== undefined;
+        // Já havia uma regra guardada aqui: a nova entra no lugar na hora, sem esperar o servidor.
+        if (mudaRegra && lerReserva(firebaseUser.uid).regras?.[materiaId]) guardarRegras({ [materiaId]: regra });
+        const envio = updateDoc(doc(db, 'users', firebaseUser.uid, 'materias', materiaId), sanitized);
+        if (mudaRegra) envio.then(() => guardarRegras({ [materiaId]: undefined }), () => {});
+        await gravar(envio, mudaRegra ? { guardar: () => guardarRegras({ [materiaId]: regra }) } : {});
         if (oldKey && computedNewKey && oldKey !== computedNewKey) {
           const remaining = materias.map((m) =>
             m.id === materiaId ? { ...m, nome: nextNome, disciplinaKey: computedNewKey } : m
@@ -352,7 +397,7 @@ export function useGradeStore(
         handleFirestoreError(error, OperationType.UPDATE, path);
       }
     },
-    [applyLocalEnrollment, ensureCommunityEnrollment, firebaseUser, leaveCommunityEnrollment, materias, semestreConfig.id]
+    [applyLocalEnrollment, ensureCommunityEnrollment, firebaseUser, guardarRegras, leaveCommunityEnrollment, materias, semestreConfig.id]
   );
 
   const updateSemestreConfig = useCallback(
@@ -517,6 +562,8 @@ export function useGradeStore(
     setMaterias,
     loadingData,
     hydrateGrade,
+    gravarComReserva,
+    guardarRegras,
     importarMaterias,
     addMateria,
     updateMateria,

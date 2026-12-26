@@ -30,14 +30,14 @@ const AcheiErro: React.FC<{ materia?: UserMateria; onFechar: () => void }> = ({ 
     setOcupado(true);
     setErro(false);
     try {
-      await store.avisarErro({
+      const enviado = await store.avisarErro({
         tipo,
         texto,
         materia: materia?.nome ?? '',
         catalogoId: materia?.catalogoId ?? '',
         semestreId: store.semestreConfig.id,
       });
-      avisar('Aviso enviado. Obrigado!');
+      avisar(enviado ? 'Aviso enviado. Obrigado!' : 'Aviso guardado. Ele vai sozinho quando o servidor aceitar.');
       onFechar();
     } catch {
       setErro(true);

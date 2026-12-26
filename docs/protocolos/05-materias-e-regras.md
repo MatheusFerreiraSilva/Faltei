@@ -1,8 +1,10 @@
-# 5. Aba Matérias e regras de falta (APROVADO em 25/12/2026)
+# 5. Aba Matérias e regras de falta (APROVADO e CONSTRUÍDO na Fase B, em 25/12/2026)
+
+> "Hoje" abaixo é como o app era antes. O que ficou de fora está em `../ROADMAP.md`; o que existe, em `../FRONTEND.md`.
 
 **Pergunta da tela:** quanto sobra em cada matéria?
 
-## Hoje
+## Hoje (antes da Fase B)
 Dez cartões com cerca de sete informações cada, 3,8 telas no celular. A regra fica no fim da gaveta, com nomes como "Modo 2 — Diferente por Dia".
 
 ## Lista
@@ -39,7 +41,7 @@ Antes de salvar: "Seu saldo passa de 6h para 3h". Depois: desfazer e "voltar à 
 Os limites são os de `DOMINIO.md`; saem os cortes extras de 75 e 80%. Humor só nos dois primeiros.
 
 ## Atestado
-A falta pode ser marcada como **justificada**, para o histórico, mas **continua consumindo saldo**: a PROGRAD informa que atestado médico não abona. Regime especial concedido pela universidade entra como ajuste manual, com data e motivo curto. Nunca guardar documento médico.
+**Recusado pelo dono em 25/12/2026.** O app não registra nem justifica falta por atestado.
 
 ## Aula cancelada
 **Decidido pelo dono:** não diminui o limite. É como se todos tivessem ido: não conta falta e a carga continua a mesma.

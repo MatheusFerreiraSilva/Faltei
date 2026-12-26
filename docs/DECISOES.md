@@ -55,6 +55,8 @@
 | 25/12/2026 | Na auditoria: quem usa sem conta volta direto para as matérias; fim de semestre tem texto próprio em Matérias e saída no Simulador; próxima grade diz "Salvo" |
 | 25/12/2026 | **Atestado recusado:** o app não registra nem justifica falta por atestado. O resto do plano da simulação foi aprovado; itens 2 a 6 feitos |
 | 25/12/2026 | **Pasta de erros:** todo erro avisado tem data; qualquer IA só marca como resolvido, ou apaga, depois de plenamente resolvido (`../erros/README.md`). O banco e o `npm test` cobram isso |
+| 25/12/2026 | A próxima grade foi recusada pelo servidor na conta do dono, e ele mandou corrigir todos os erros do tipo. O que o banco recusar por permissão fica no aparelho e vai depois (`BACKEND.md`) |
+| 25/12/2026 | Pediu MD de tudo do app: design, animação, linguagem, back-end e front-end. Criados `LINGUAGEM.md`, `FRONTEND.md` e `BACKEND.md`; ampliados `DESIGN.md` e `MOTION.md` |
 
 ## Perguntas abertas
 1. 2027.1: aulas a partir de 01/03 (proposto) ou 08/03?

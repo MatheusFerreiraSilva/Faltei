@@ -335,8 +335,16 @@ const Catalogo: React.FC = () => {
 
 /** Tela do dono do app. Mexe só no que é de todos: nunca lê matéria, falta ou agenda de aluno. */
 const Administracao: React.FC<{ onFechar: () => void }> = ({ onFechar }) => {
-  const { semestreConfig, catalogo, todayStr } = useApp().store;
-  const checagens = useMemo(() => checar(semestreConfig, catalogo, todayStr), [catalogo, semestreConfig, todayStr]);
+  const { semestreConfig, catalogo, todayStr, relatosErro } = useApp().store;
+  const checagens = useMemo(
+    () => [
+      ...(relatosErro
+        ? [{ ok: false, titulo: 'Regras do Firebase desatualizadas', texto: 'Publique o arquivo firestore.rules. Até lá, a próxima grade e o limite por número de faltas ficam só no aparelho de cada aluno.' }]
+        : []),
+      ...checar(semestreConfig, catalogo, todayStr),
+    ],
+    [catalogo, relatosErro, semestreConfig, todayStr]
+  );
   const acabou = momentoDoSemestre(semestreConfig, todayStr) === 'encerrado';
   const blocos = [
     <React.Fragment key="proximo">

@@ -70,6 +70,13 @@ function veredito(n: number, c: Conta, acabou: boolean): { titulo: string; humor
 const EstadoSalvo: React.FC = () => {
   const { estadoPlano: e, firebaseUser } = useApp().store;
   if (e === 'recusado') return <p className="salvo nao">Não salvou. Tente de novo.</p>;
+  if (e === 'aparelho')
+    return (
+      <p className="salvo">
+        <Icone nome="ok" />
+        Salvo neste aparelho. Vai para a sua conta quando o servidor aceitar.
+      </p>
+    );
   return (
     <p className="salvo">
       {e === 'salvo' && <Icone nome="ok" />}

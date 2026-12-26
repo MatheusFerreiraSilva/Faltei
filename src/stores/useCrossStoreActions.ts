@@ -92,6 +92,7 @@ export function useCrossStoreActions({
         }
         batch.delete(doc(db, 'users', firebaseUser.uid, 'materias', materiaId));
         await gravar(batch.commit());
+        grade.guardarRegras({ [materiaId]: undefined });
         if (targetKey) {
           await comunidade.leaveCommunityEnrollment(firebaseUser.uid, targetKey, remainingMats);
         }
@@ -170,29 +171,31 @@ export function useCrossStoreActions({
     }
 
     try {
-      const batch = writeBatch(db);
-      for (const m of newMaterias) {
-        batch.set(doc(db, 'users', firebaseUser.uid, 'materias', m.id), {
-          ...m,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-      for (const f of newFaltas) {
-        batch.set(doc(db, 'users', firebaseUser.uid, 'faltas', f.id), {
-          ...f,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-      for (const ev of newEventos) {
-        batch.set(doc(db, 'users', firebaseUser.uid, 'eventos', ev.id), {
-          ...ev,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-      await batch.commit();
+      await grade.gravarComReserva(newMaterias, async (lista) => {
+        const batch = writeBatch(db);
+        for (const m of lista) {
+          batch.set(doc(db, 'users', firebaseUser.uid, 'materias', m.id), {
+            ...m,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+        for (const f of newFaltas) {
+          batch.set(doc(db, 'users', firebaseUser.uid, 'faltas', f.id), {
+            ...f,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+        for (const ev of newEventos) {
+          batch.set(doc(db, 'users', firebaseUser.uid, 'eventos', ev.id), {
+            ...ev,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+        await batch.commit();
+      });
 
       for (const m of newMaterias) {
         const key = resolveDisciplinaKey(m);
@@ -219,7 +222,7 @@ export function useCrossStoreActions({
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${firebaseUser.uid}`);
     }
-  }, [agenda.eventos, attendance.faltas, comunidade, firebaseUser, grade.materias, salvarPlano, temPlano]);
+  }, [agenda.eventos, attendance.faltas, comunidade, firebaseUser, grade, salvarPlano, temPlano]);
 
   const dismissLocalMigrationBanner = useCallback(() => {
     if (!firebaseUser) return;
@@ -296,15 +299,17 @@ export function useCrossStoreActions({
         ];
         // Grava matérias primeiro (para atender às regras Master Gate de faltas/eventos)
         for (let i = 0; i < restored.materias.length; i += 400) {
-          const batch = writeBatch(db);
-          for (const m of restored.materias.slice(i, i + 400)) {
-            batch.set(doc(db, 'users', firebaseUser.uid, 'materias', m.id), {
-              ...m,
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          }
-          await batch.commit();
+          await grade.gravarComReserva(restored.materias.slice(i, i + 400), async (lista) => {
+            const batch = writeBatch(db);
+            for (const m of lista) {
+              batch.set(doc(db, 'users', firebaseUser.uid, 'materias', m.id), {
+                ...m,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+            }
+            await batch.commit();
+          });
         }
 
         const dependentWrites = [
@@ -336,6 +341,7 @@ export function useCrossStoreActions({
           }
           await batch.commit();
         }
+        grade.guardarRegras(Object.fromEntries(grade.materias.map((m) => [m.id, undefined])));
 
         if (restored.profilePatch) {
           await updateUserPreferences(restored.profilePatch);

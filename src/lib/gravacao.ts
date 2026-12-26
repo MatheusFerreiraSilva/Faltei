@@ -1,3 +1,5 @@
+import { recusado } from '../utils/reserva';
+
 /**
  * Gravação sem espera. O Firestore já mostra a mudança na hora e guarda a fila no
  * aparelho; a promessa dele só termina quando o servidor responde. Aqui a tela é
@@ -26,16 +28,27 @@ export function assinarGravacao(ouvinte: () => void) {
 }
 export const limparErroGravacao = () => mudar({ erro: null });
 
-/** Resolve quando o servidor confirma ou após `esperaMs`. Rejeita só se a recusa vier antes disso. */
-export async function gravar(envio: Promise<unknown>, esperaMs = ESPERA_MS): Promise<void> {
+/**
+ * Resolve quando o servidor confirma ou após `esperaMs`. Rejeita só se a recusa vier antes disso.
+ * Com `guardar`, uma recusa por permissão não vira erro: quem chamou guarda a mudança no aparelho.
+ */
+export async function gravar(
+  envio: Promise<unknown>,
+  { esperaMs = ESPERA_MS, guardar }: { esperaMs?: number; guardar?: () => void } = {}
+): Promise<void> {
   mudar({ pendentes: estado.pendentes + 1, erro: null });
   const acompanhada = envio.then(
     () => mudar({ pendentes: estado.pendentes - 1 }),
     (causa: unknown) => {
+      if (guardar && recusado(causa)) {
+        guardar();
+        mudar({ pendentes: estado.pendentes - 1 });
+        return;
+      }
       mudar({
         pendentes: estado.pendentes - 1,
         erro:
-          (causa as { code?: string } | null)?.code === 'permission-denied'
+          recusado(causa)
             ? 'O servidor recusou a última mudança, e ela foi desfeita. Avise quem cuida do app.'
             : 'Não deu para salvar a última mudança, e ela foi desfeita. Tente de novo.',
       });

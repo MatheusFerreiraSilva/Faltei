@@ -19,6 +19,7 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | **Plano flagship: 14 protocolos, ordem e decisões (aprovado)** | `docs/protocolos/README.md` |
 | Redesenho: hierarquia, cores e etapas (histórico) | `docs/PROTOCOLO-DESIGN.md` |
 | Protótipo da Fase B (aprovado e construído) | `docs/PROTOTIPO.md` |
+| Linguagem: voz, vocabulário, avisos e erros | `docs/LINGUAGEM.md` |
 | Animação | `docs/MOTION.md` |
 | Abertura: roteiro, voz, som e arquivos (feita) | `docs/ABERTURA.md` |
 | Mascote: visual, humores, como gerar poses | `docs/MASCOTE.md` |
@@ -26,8 +27,10 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 | Regras de falta, status, glossário | `docs/DOMINIO.md` |
 | Datas letivas 2026.2, 2027.1, 2027.2 | `docs/CALENDARIO.md` |
 | Disciplinas e carga horária | `docs/CATALOGO.md` |
-| Módulos, fluxo de dados, tamanho dos arquivos | `docs/ARQUITETURA.md` |
-| Firestore, login, segurança, privacidade | `docs/DADOS-E-SEGURANCA.md` |
+| Front-end: telas, navegação, dados no aparelho, PWA, peso | `docs/FRONTEND.md` |
+| Back-end: Firebase, coleções, campos, gravação, recusa do servidor | `docs/BACKEND.md` |
+| Mapa do código: papel de cada arquivo | `docs/ARQUITETURA.md` |
+| Login, segurança, privacidade, publicar as regras | `docs/DADOS-E-SEGURANCA.md` |
 | Administração: funções e quem entra | `docs/ADMINISTRACAO.md` |
 | Simulação com 10 alunos e plano (proposto) | `docs/SIMULACAO.md` |
 | **Erros avisados por alunos: como resolver e quando apagar** | `erros/README.md` |
@@ -40,6 +43,6 @@ PWA de orçamento de faltas, exclusivo para Medicina da UNIRIO (1º ao 8º perí
 
 ## Armadilhas
 - O app é estático com Firebase; não há servidor. `walkthrough.md` é registro histórico.
-- `firestore.rules` neste repositório só vale depois de publicado no Firebase pelo dono.
+- `firestore.rules` neste repositório só vale depois de publicado no Firebase pelo dono. Gravação nova precisa funcionar também com as regras antigas (`docs/BACKEND.md`).
 - O repositório é público: não gravar e-mails, dados de alunos nem segredos.
 - Skills em `.claude/skills` são de terceiros; procedência em `.claude/skills/THIRD_PARTY.md`.

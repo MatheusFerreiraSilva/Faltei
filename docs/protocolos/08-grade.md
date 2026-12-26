@@ -1,8 +1,10 @@
-# 8. Aba Grade (APROVADO em 25/12/2026)
+# 8. Aba Grade (APROVADO e CONSTRUÍDO na Fase B, em 25/12/2026)
+
+> "Hoje" abaixo é como o app era antes. O que ficou de fora está em `../ROADMAP.md`; o que existe, em `../FRONTEND.md`.
 
 **Pergunta da tela:** como é a minha semana?
 
-## Hoje
+## Hoje (antes da Fase B)
 É uma tela de configuração: 89 controles, 82 deles pequenos, e 305 textos abaixo de 12 px. A semana desenhada está em outra aba.
 
 ## Como fica

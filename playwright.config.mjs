@@ -17,9 +17,17 @@ export default defineConfig({
       ? { launchOptions: { executablePath: process.env.NAVEGADOR } }
       : { channel: 'chrome' }),
   },
-  webServer: {
-    command: 'npx vite preview --port 4173 --strictPort --host localhost',
-    url: 'http://localhost:4173',
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'npx vite preview --port 4173 --strictPort --host localhost',
+      url: 'http://localhost:4173',
+      reuseExistingServer: false,
+    },
+    {
+      // O mesmo app com um Firebase de mentira, para testar com conta conectada.
+      command: 'npx vite build --config uso-teste/nuvem-falsa/vite.config.mjs --configLoader native && npx vite preview --config uso-teste/nuvem-falsa/vite.config.mjs --configLoader native',
+      url: 'http://localhost:4174',
+      reuseExistingServer: false,
+    },
+  ],
 });

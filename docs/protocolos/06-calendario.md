@@ -1,8 +1,10 @@
-# 6. Aba Calendário (APROVADO em 25/12/2026)
+# 6. Aba Calendário (APROVADO e CONSTRUÍDO na Fase B, em 25/12/2026)
+
+> "Hoje" abaixo é como o app era antes. O que ficou de fora está em `../ROADMAP.md`; o que existe, em `../FRONTEND.md`.
 
 **Pergunta da tela:** quando?
 
-## Hoje
+## Hoje (antes da Fase B)
 Título, três modos, navegação, cinco contadores e cinco filtros vêm antes do mês, que começa no meio da tela. A legenda tem oito símbolos. A "Grade Semanal" repete a aba Grade.
 
 ## Como fica

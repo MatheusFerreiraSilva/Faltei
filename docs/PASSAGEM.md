@@ -37,12 +37,12 @@ A `main` tem as Fases A a D. Cada fase nova parte dela.
 **Também feito:** análise do app, leitura do Calendário 2027 e do Mapa de Aulas 2026.2, análise de 6 imagens e 5 vídeos de referência, protocolo de design.
 
 ## 4. Onde paramos
-O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A, B, C e D estão feitas**. O app já tem o desenho novo, o mascote e as animações. Também está feito o teste da próxima grade, com matérias de vários períodos, choque de horário e pré-requisito (`docs/protocolos/15-planejar-grade.md`; inscrição abre em 11/01). A C trouxe entrada só com `@edu.unirio.br`, termos, apagar conta e agenda do celular; **o dono precisa criar o registro de administrador e publicar as regras** (`docs/DADOS-E-SEGURANCA.md`). A D trouxe o filme narrado de abertura e as cenas curtas (`docs/ABERTURA.md`, `docs/protocolos/13-cenas.md`). **Falta conferir em iPhone e Android reais.** Em seguida vieram a tela de administração (`docs/ADMINISTRACAO.md`) e a simulação com 10 alunos, cujos itens 2 a 6 já estão no app; atestado foi recusado (`docs/SIMULACAO.md`). Erros avisados por alunos ficam em `erros/`. O que ficou de fora da B está em `docs/ROADMAP.md`.
+O **plano flagship** está aprovado (`docs/protocolos/README.md`) e as **Fases A, B, C e D estão feitas**. O app já tem o desenho novo, o mascote e as animações. Também está feito o teste da próxima grade, com matérias de vários períodos, choque de horário e pré-requisito (`docs/protocolos/15-planejar-grade.md`; inscrição abre em 11/01). A C trouxe entrada só com `@edu.unirio.br`, termos, apagar conta e agenda do celular; **o dono precisa criar o registro de administrador e publicar as regras** (`docs/DADOS-E-SEGURANCA.md`). A D trouxe o filme narrado de abertura e as cenas curtas (`docs/ABERTURA.md`, `docs/protocolos/13-cenas.md`). **Falta conferir em iPhone e Android reais.** Em seguida vieram a tela de administração (`docs/ADMINISTRACAO.md`) e a simulação com 10 alunos, cujos itens 2 a 6 já estão no app; atestado foi recusado (`docs/SIMULACAO.md`). Erros avisados por alunos ficam em `erros/`. O que o banco recusar por permissão fica no aparelho até as regras serem publicadas (`docs/BACKEND.md`). O que ficou de fora da B está em `docs/ROADMAP.md`.
 
 O dono aprovou o mascote e o estilo da demo de 10 segundos.
 
 ## 5. Design, em resumo
-O que existe está em `DESIGN.md`; movimento em `docs/MOTION.md`; mascote em `docs/MASCOTE.md`.
+O que existe está em `DESIGN.md`; movimento em `docs/MOTION.md`; textos em `docs/LINGUAGEM.md`; mascote em `docs/MASCOTE.md`. Código: `docs/FRONTEND.md` e `docs/BACKEND.md`.
 
 - **Ideia:** um app que só responde quanto ainda dá para faltar. O saldo é a água onde o mascote nada.
 - **Cinco abas, uma pergunta cada.** Um botão principal por tela e desfazer em tudo que muda o saldo.

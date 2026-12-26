@@ -274,3 +274,26 @@ test('a dona pode apagar o próprio perfil', async () => {
   await assertSucceeds(setDoc(doc(caio, 'users/caio'), perfil('caio')));
   await assertSucceeds(deleteDoc(doc(caio, 'users/caio')));
 });
+
+// Regras anteriores à Fase C, ainda no ar em quem não publicou as novas. O app precisa saber conviver com elas.
+test('regras antigas: recusam o que o app guarda na reserva e aceitam a versão sem novidades', async () => {
+  const antigo = await initializeTestEnvironment({
+    projectId: 'demo-faltei-antigas',
+    firestore: { rules: readFileSync(new URL('./regras-antigas.rules', import.meta.url), 'utf8') },
+  });
+  try {
+    const ana = antigo.authenticatedContext('ana', { email: 'ana@edu.unirio.br', email_verified: true }).firestore();
+    const m = doc(ana, 'users/ana/materias/m1');
+    const plano = { para: '2027.1', feitas: [], planos: { A: [], B: [], C: [] }, aberto: 'A', fotos: {}, updatedAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(ana, 'users/ana'), perfil('ana')));
+    await assertFails(setDoc(doc(ana, 'users/ana/config/planejamento'), plano));
+    await assertFails(setDoc(doc(ana, 'relatos/r1'), relato('r1')));
+    await assertFails(setDoc(m, materia('ana', { regraModo: 'limite_fixo', limiteFaltas: 3 })));
+    await assertSucceeds(setDoc(m, materia('ana')));
+    await assertFails(updateDoc(m, { regraModo: 'limite_fixo', limiteFaltas: 3, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(m, { percentualLimite: 30, cargaHorariaTotal: 37.5, updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(ana, 'users/ana/faltas/f1'), falta('ana')));
+  } finally {
+    await antigo.cleanup();
+  }
+});

@@ -7,7 +7,8 @@ Todo o contexto do projeto mora aqui, separado por assunto. Antes de trabalhar e
 | **Produto** | `../PRODUCT.md` | Público, propósito, tom de voz, princípios |
 | **Regras de falta** | `DOMINIO.md` | Cota, status, casos de cálculo |
 | **Mascote** | `MASCOTE.md` | Quem é, medidas, humores, como foi feito, como não usar |
-| **Design e UI** | `../DESIGN.md` | Cores, letras e componentes que existem hoje |
+| **Design e UI** | `../DESIGN.md` | Cores, letras, peças, telas e acessibilidade |
+| **Linguagem** | `LINGUAGEM.md` | Voz, vocabulário, frases do saldo, avisos e erros |
 | **Plano flagship** | `protocolos/README.md` | Os 14 protocolos, ordem, medidas e respostas do dono |
 | **UX e redesenho** | `PROTOCOLO-DESIGN.md` | Hierarquia, cores, letras, vidro, etapas |
 | **Cada aba** | `protocolos/04` a `08` | Hoje, Matérias e regras, Calendário, Simulador, Grade |
@@ -15,10 +16,12 @@ Todo o contexto do projeto mora aqui, separado por assunto. Antes de trabalhar e
 | **Cenas dentro do app** | `protocolos/13-cenas.md` | Gatilhos, duração e frequência |
 | **Referências** | `referencias/README.md` | O que aproveitar de cada imagem e vídeo |
 | **Protótipo da Fase B** | `PROTOTIPO.md` | Por que o desenho é assim; aprovado e construído |
-| **Animações** | `MOTION.md` | Tempos, curvas, limites e receitas em JavaScript |
+| **Animações** | `MOTION.md` | O que existe no app, tempos, curvas, limites e receitas |
 | **Abertura e som** | `ABERTURA.md` | Roteiro, narração, voz, música e efeitos |
-| **Front-end e arquitetura** | `ARQUITETURA.md` | Módulos, stores, telas, débitos |
-| **Back-end, dados e segurança** | `DADOS-E-SEGURANCA.md` | Firebase, login, regras, privacidade |
+| **Front-end** | `FRONTEND.md` | Telas, caminho do dado, navegação, o que fica no aparelho, PWA, peso |
+| **Back-end** | `BACKEND.md` | Firebase, coleções, campos, gravação e o que fazer quando o servidor recusa |
+| **Mapa do código** | `ARQUITETURA.md` | O papel de cada arquivo, stores, débitos |
+| **Login, segurança e privacidade** | `DADOS-E-SEGURANCA.md` | Quem entra, publicar as regras, apagar conta, lacunas |
 | **Leis, termos e privacidade** | `juridico/README.md` | O que se aplica, termos de uso, aviso de privacidade, lista antes de lançar |
 | **Patrocínio (proposta)** | `PATROCINIO.md` | Formato recomendado, limites e o que resolver antes |
 | **Administração** | `ADMINISTRACAO.md` | O que o dono faz pelo app e o que ele não vê |

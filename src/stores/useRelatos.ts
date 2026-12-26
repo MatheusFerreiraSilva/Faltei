@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { collection, db, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from '../lib/nuvem';
 import { gravar } from '../lib/gravacao';
 import { MAX_RELATO, Relato } from '../utils/relatos';
+import { lerReserva, mudarReserva } from '../utils/reserva';
 import { generateDocId } from './materiaFactory';
 import { SessionStore } from './useSessionStore';
+
+const mandar = (r: Relato) => setDoc(doc(db, 'relatos', r.id), { ...r, criadoEm: serverTimestamp() });
 
 /** Erros avisados, em `/relatos`: o aluno só envia; ler, resolver e apagar é do administrador. */
 export function useRelatos({ firebaseUser, isAdmin }: SessionStore, hoje: string) {
@@ -21,6 +24,18 @@ export function useRelatos({ firebaseUser, isAdmin }: SessionStore, hoje: string
     );
   }, [firebaseUser, isAdmin]);
 
+  // Avisos que o servidor recusou antes: tenta uma vez por abertura.
+  useEffect(() => {
+    if (!firebaseUser) return;
+    const { uid } = firebaseUser;
+    for (const r of lerReserva(uid).relatos ?? [])
+      mandar(r).then(
+        () => mudarReserva(uid, { relatos: lerReserva(uid).relatos?.filter((x) => x.id !== r.id) }),
+        () => {}
+      );
+  }, [firebaseUser]);
+
+  /** Diz se o servidor recebeu; se recusou, o aviso fica no aparelho e vai na próxima abertura. */
   const avisarErro = useCallback(
     async (r: Pick<Relato, 'tipo' | 'texto' | 'materia' | 'catalogoId' | 'semestreId'>) => {
       const novo: Relato = {
@@ -31,8 +46,20 @@ export function useRelatos({ firebaseUser, isAdmin }: SessionStore, hoje: string
         materia: r.materia.slice(0, 160),
         status: 'aberto',
       };
-      if (!firebaseUser) return setRelatos((l) => [...l, novo]);
-      await gravar(setDoc(doc(db, 'relatos', novo.id), { ...novo, criadoEm: serverTimestamp() }));
+      if (!firebaseUser) {
+        setRelatos((l) => [...l, novo]);
+        return true;
+      }
+      const { uid } = firebaseUser;
+      let enviado = true;
+      await gravar(mandar(novo), {
+        esperaMs: 4000,
+        guardar: () => {
+          enviado = false;
+          mudarReserva(uid, { relatos: [...(lerReserva(uid).relatos ?? []), novo] });
+        },
+      });
+      return enviado;
     },
     [firebaseUser, hoje]
   );

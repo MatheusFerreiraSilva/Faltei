@@ -25,7 +25,7 @@ O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1
 **Partes dos protocolos que ficaram de fora,** para decidir se valem a pena:
 | Protocolo | O que falta |
 |---|---|
-| 5 | Falta justificada no histórico e ajuste manual de regime especial |
+| 5 | Ajuste manual de regime especial (falta justificada foi recusada) |
 | 6 | Deslizar para trocar o mês; datas acadêmicas em cinza; arrastar evento no computador |
 | 7 | Arrastar para marcar uma viagem; "Qual o melhor dia?" |
 | 8 | Tocar em um horário vazio para adicionar matéria |
@@ -42,6 +42,8 @@ O plano flagship reorganiza os antigos D1 (protocolo 2), F1 (3 a 8, 12 a 14), S1
 Tela do dono ([ADMINISTRACAO.md](ADMINISTRACAO.md)) e correção do que não salvava ou parecia não salvar. **Depende do dono:** registro em `/admins` e regras publicadas.
 
 **Feito, vindo da simulação:** aviso de horário que mudou, confirmação ao passar do limite, "Achei um erro" com pasta `erros/`, letra do aparelho e atalho de teclado, privacidade na entrada.
+
+**Feito, a pedido do dono:** a próxima grade, o limite por número de faltas e o "Achei um erro" não se perdem mais quando o servidor recusa; ficam no aparelho e vão depois ([BACKEND.md](BACKEND.md)).
 
 **Proposto:** compartilhar a grade em imagem, desfazer ao excluir matéria e prazos da UNIRIO no calendário ([SIMULACAO.md](SIMULACAO.md), itens 7 a 9).
 

@@ -1,8 +1,10 @@
-# 7. Aba Simulador (APROVADO em 25/12/2026)
+# 7. Aba Simulador (APROVADO e CONSTRUÍDO na Fase B, em 25/12/2026)
+
+> "Hoje" abaixo é como o app era antes. O que ficou de fora está em `../ROADMAP.md`; o que existe, em `../FRONTEND.md`.
 
 **Pergunta da tela:** posso faltar?
 
-## Hoje
+## Hoje (antes da Fase B)
 Funciona, mas é um formulário com campo de data e texto. Sem aula no dia, não explica o motivo.
 
 ## Como fica
